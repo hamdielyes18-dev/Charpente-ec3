@@ -6,3 +6,5 @@ out/
 .env*.local
 .DS_Store
 *.log
+# version page unique (claude.ai)
+artifact/dist/

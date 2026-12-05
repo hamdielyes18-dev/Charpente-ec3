@@ -69,3 +69,9 @@ Points à valider :
 - W_pl,z calculé sans congés (≈ 1 % sous le catalogue, côté sécurité) ;
 - section : moments maximaux supposés simultanés (côté sécurité) ; effort tranchant non pris en compte ;
 - non traités : UPN (sections non symétriques), classe 4, charges transversales en travée, conditions d'encastrement.
+
+## Version page unique (claude.ai)
+
+`npm run artifact` construit dans `artifact/dist/` une version autonome de l'application (accueil + calculs dans une
+seule page, navigation par ancre `#poutre`, `#poteau`, …), publiée comme page privée sur claude.ai. Elle reprend les
+mêmes composants et calculs que l'application Next.js (`artifact/entree.js`, regroupement par esbuild).
