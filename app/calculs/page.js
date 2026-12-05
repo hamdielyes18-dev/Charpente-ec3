@@ -10,7 +10,7 @@ export const metadata = {
 
 const dir = path.join(process.cwd(), "app", "calculs");
 const css = fs.readFileSync(path.join(dir, "calculs.css"), "utf8");
-const MODULES_ORIGINE = ["pluvial", "silo"];
+const MODULES_ORIGINE = ["silo"];
 const fragments = Object.fromEntries(MODULES_ORIGINE.map(id =>
   [id, fs.readFileSync(path.join(dir, "legacy", `${id}.html`), "utf8")]));
 

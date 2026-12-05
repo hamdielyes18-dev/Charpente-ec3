@@ -1,4 +1,4 @@
-// Script d'origine (calculs_charpente_ec3.html) en cours de migration vers React : les modules Poutre, Poteau, Charges neige / vent et Assemblage boulonné sont passés dans lib/ec3/ et app/calculs/.
+// Script d'origine (calculs_charpente_ec3.html) en cours de migration vers React : seul le module Silo y reste ; les modules Poutre, Poteau, Charges neige / vent, Assemblage boulonné et Eaux pluviales sont passés dans lib/ec3/ et app/calculs/.
 window.initEc3 = function initEc3() {
 const $ = id => document.getElementById(id);
 const fmt = (x, d = 1) => Number(x).toLocaleString("fr-FR", { minimumFractionDigits:d, maximumFractionDigits:d });
@@ -10,113 +10,6 @@ function erreur(prefix, msg) {
 }
 
 const valide = (...xs) => xs.every(x => Number.isFinite(x));
-
-// ============ MODULE 5 : EAUX PLUVIALES (DTU 60.11, partie II) ============
-// Tableau 1 : section de gouttière demi-circulaire (cm²), surface en plan (m²) x pente (mm/m)
-const PENTES_DTU = [1, 2, 3, 5, 7, 10, 15, 20];
-const DTU_GOUTTIERE = [
-  [20,  [65,50,45,35,35,30,25,20]],     [30,  [85,70,60,50,45,40,35,30]],
-  [40,  [105,80,70,60,55,50,40,35]],    [50,  [120,95,85,70,65,55,50,45]],
-  [60,  [140,110,95,80,70,60,55,50]],   [70,  [155,120,105,90,80,70,60,55]],
-  [80,  [170,135,115,95,85,75,65,60]],  [90,  [185,145,125,100,95,85,70,65]],
-  [100, [200,155,135,115,100,90,80,70]], [110, [215,170,145,120,110,95,85,75]],
-  [120, [230,180,155,130,115,100,90,80]], [130, [240,190,165,135,120,105,95,85]],
-  [140, [255,200,170,145,130,115,100,90]], [150, [265,210,180,150,135,120,105,95]],
-  [160, [280,220,190,160,140,125,110,100]], [170, [290,230,200,165,145,130,115,100]],
-  [180, [305,240,205,170,150,135,120,105]], [200, [330,255,220,185,165,145,125,115]],
-  [250, [385,300,260,215,190,170,145,135]], [300, [440,340,295,245,220,195,165,150]],
-  [350, [490,380,330,275,245,215,185,170]], [400, [540,420,365,305,270,235,205,185]],
-  [450, [585,460,395,330,290,255,225,200]], [500, [635,490,425,355,315,275,240,215]],
-  [600, [720,560,485,405,360,315,275,245]], [700, [805,630,540,450,400,350,305,275]],
-  [800, [890,690,595,495,440,385,335,305]], [900, [965,750,650,540,480,420,365,330]],
-  [1000,[1045,810,700,585,515,455,395,355]]
-];
-
-// Tableaux 2 et 3 : diamètre intérieur (cm) -> surface en plan desservie maximale (m²)
-const DTU_DESCENTE = {
-  "31":  [[6,40],[7,55],[8,71],[9,91],[10,113],[11,136],[12,161],[13,190],[14,220],[15,253],[16,287]],
-  "32m": [[17,287],[18,287],[19,287],[20,314],[21,346],[22,380],[23,415],[24,452],[25,490],[26,530],[27,570],[28,615],[29,660],[30,700],[31,755],[32,805],[33,855],[34,908],[35,960],[36,1000]],
-  "32c": [[17,324],[18,363],[19,406],[20,449],[21,494],[22,543],[23,593],[24,646],[25,700],[26,758],[27,815],[28,880],[29,945],[30,1000]]
-};
-
-
-function calcGouttiere() {
-  const S = +$("v-S").value, debit = +$("v-debit").value, ng = +$("v-ng").value;
-  const p = +$("v-pente").value, f = +$("v-forme").value, cs = +$("v-cs").value;
-  const sp = $("v-sprop").value.trim();
-  if (!valide(S, debit, ng, p, f, cs) || S <= 0 || debit <= 0 || ng < 1 || p <= 0 || cs <= 0)
-    return $("v-res-g").innerHTML = `<div class="verdict ko"><span>✖</span><div>Vérifiez les données (surface, débit, nombre de gouttières, pente positifs).</div></div>`;
-
-  const Seff = (S / ng) * (debit / 3) * cs;     // surface équivalente à 3 l/min/m², par gouttière
-  if (Seff > 1000) return $("v-res-g").innerHTML = `<div class="verdict ko"><span>✖</span><div>Surface par gouttière supérieure à 1000 m² : hors tableau, calcul par la formule de Bazin (DTU 60.11, partie I §3.3).</div></div>`;
-  const [sRet, sections] = DTU_GOUTTIERE.find(r => Seff <= r[0]);
-  let col = 0;
-  PENTES_DTU.forEach((pc, i) => { if (pc <= p) col = i; });
-  const pRet = PENTES_DTU[col];
-  const base = sections[col], requise = base * f;
-  const libForme = { "1":"demi-circulaire", "1.1":"rectangulaire ou trapézoïdale", "1.2":"triangulaire" }[String(f)];
-
-  let verdict = `<div class="verdict ok"><span>✔</span><div>Section requise : ${fmt(requise, 0)} cm² par gouttière
-      <small>Forme ${libForme}, pente retenue ${pRet} mm/m, ${ng} gouttière(s), surface équivalente ${fmt(Seff, 0)} m² par gouttière.</small></div></div>`;
-  let ligneSp = "";
-  if (sp !== "") {
-    const sprop = +sp, ok = sprop >= requise;
-    verdict = `<div class="verdict ${ok ? "ok" : "ko"}"><span>${ok ? "✔" : "✖"}</span><div>Section proposée ${fmt(sprop, 0)} cm² : ${ok ? "suffisante" : "insuffisante"}
-      <small>Section requise ${fmt(requise, 0)} cm² par gouttière.</small></div></div>`;
-    ligneSp = `<tr><td>Section proposée</td><td class="num">${fmt(sprop, 0)} cm²</td></tr>`;
-  }
-  $("v-res-g").innerHTML = verdict + `
-    <table><thead><tr><th>Donnée</th><th>Valeur</th></tr></thead><tbody>
-      <tr><td>Surface équivalente par gouttière</td><td class="num">${fmt(Seff, 1)} m²</td></tr>
-      <tr><td>Ligne du tableau 1 retenue</td><td class="num">${sRet} m²</td></tr>
-      <tr><td>Colonne de pente retenue</td><td class="num">${pRet} mm/m</td></tr>
-      <tr><td>Section de base (demi-circulaire)</td><td class="num">${base} cm²</td></tr>
-      <tr><td>Majoration de forme × coefficient de sécurité</td><td class="num">× ${f} × ${cs}</td></tr>
-      <tr><td><strong>Section requise par gouttière</strong></td><td class="num"><strong>${fmt(requise, 0)} cm²</strong></td></tr>
-      ${ligneSp}
-    </tbody></table>`;
-}
-
-function calcDescente() {
-  const S = +$("v-S").value, debit = +$("v-debit").value, nd = +$("v-nd").value;
-  const mode = $("v-mode").value, cs = +$("v-cs2").value, dmin = +$("v-dmin").value;
-  const dp = $("v-dprop").value.trim();
-  if (!valide(S, debit, nd, cs, dmin) || S <= 0 || debit <= 0 || nd < 1 || cs <= 0)
-    return $("v-res-d").innerHTML = `<div class="verdict ko"><span>✖</span><div>Vérifiez les données (surface, débit, nombre de descentes positifs).</div></div>`;
-
-  const Seff = (S / nd) * (debit / 3) * cs;      // surface équivalente à 3 l/min/m², par descente
-  const ligne = DTU_DESCENTE[mode].find(r => Seff <= r[1]);
-  if (!ligne) return $("v-res-d").innerHTML = `<div class="verdict ko"><span>✖</span><div>Surface par descente trop grande pour un seul tuyau : augmenter le nombre de descentes ou regrouper (DTU 60.11, partie II, §5).</div></div>`;
-  let dcm = ligne[0];
-  const dcmMin = Math.ceil(dmin / 10);
-  if (dcm < dcmMin) dcm = dcmMin;
-  const capacite = dcm === ligne[0] ? ligne[1] : `≥ ${ligne[1]}`;   // diamètre imposé par dmin : capacité au moins égale
-  const section = Math.PI * (dcm / 2) ** 2;      // cm²
-  const cas = { "31":"sans revêtement d'étanchéité (tableau 2)", "32m":"revêtement d'étanchéité, moignon cylindrique (tableau 3)", "32c":"revêtement d'étanchéité, large cône ou cuvette (tableau 3)" }[mode];
-
-  let verdict = `<div class="verdict ok"><span>✔</span><div>Diamètre intérieur retenu : ${dcm * 10} mm
-      <small>${cas} — ${nd} descente(s), surface équivalente ${fmt(Seff, 0)} m² par descente.</small></div></div>`;
-  let ligneDp = "";
-  if (dp !== "") {
-    const dprop = +dp, ok = dprop >= dcm * 10;
-    verdict = `<div class="verdict ${ok ? "ok" : "ko"}"><span>${ok ? "✔" : "✖"}</span><div>Diamètre proposé ${dprop} mm : ${ok ? "suffisant" : "insuffisant"}
-      <small>Diamètre minimal requis : ${dcm * 10} mm.</small></div></div>`;
-    ligneDp = `<tr><td>Diamètre proposé</td><td class="num">${dprop} mm</td></tr>`;
-  }
-  $("v-res-d").innerHTML = verdict + `
-    <table><thead><tr><th>Donnée</th><th>Valeur</th></tr></thead><tbody>
-      <tr><td>Surface équivalente par descente</td><td class="num">${fmt(Seff, 1)} m²</td></tr>
-      <tr><td>Capacité du diamètre retenu</td><td class="num">${capacite} m²</td></tr>
-      <tr><td>Section intérieure du tuyau</td><td class="num">${fmt(section, 1)} cm²</td></tr>
-      <tr><td><strong>Diamètre intérieur retenu</strong></td><td class="num"><strong>${dcm * 10} mm</strong></td></tr>
-      ${ligneDp}
-    </tbody></table>`;
-}
-
-function calcPluvial() {
-  calcGouttiere();
-  calcDescente();
-}
 
 // ============ MODULE 6 : SILO RECTANGULAIRE (EN 1991-4, §5.2.1 et §5.7) ============
 // Tableau E.1 : [nom, γ max (kN/m³), K moyen, μ moyen (D1, D2, D3), Cop]
@@ -208,7 +101,7 @@ function calcSilo() {
 // ============ NAVIGATION ============
 // Les onglets et l'ouverture par #ancre sont gérés par React (app/calculs/Calculs.js),
 // qui appelle window.EC3_CALC[module]() à l'affichage d'un onglet.
-const CALC = { pluvial: calcPluvial, silo: calcSilo };
+const CALC = { silo: calcSilo };
 window.EC3_CALC = CALC;
 // Seulement les modules de ce script (les modules React gèrent leurs propres champs).
 document.querySelectorAll(".panel input, .panel select").forEach(el => {

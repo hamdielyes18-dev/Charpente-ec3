@@ -26,7 +26,8 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 | Poteau | **Migré** | `lib/ec3/poteau.js` | `app/calculs/poteau/` |
 | Charges neige / vent | **Migré** | `lib/ec3/charges.js` | `app/calculs/charges/` |
 | Assemblage boulonné | **Migré** | `lib/ec3/assemblage.js` | `app/calculs/assemblage/` |
-| Eaux pluviales, Silo | Script d'origine | `public/legacy/ec3.js` | `app/calculs/legacy/*.html` |
+| Eaux pluviales | **Migré** | `lib/ec3/pluvial.js` | `app/calculs/pluvial/` |
+| Silo | Script d'origine | `public/legacy/ec3.js` | `app/calculs/legacy/*.html` |
 
 - `lib/ec3/profils.js` : bibliothèque de profilés (IPE, HEA, HEB, HEM, UPN).
 - `lib/ec3/commun.js` : constantes et fonctions EC3 communes (γM, courbes α, χ, χLT, inerties de torsion).
@@ -51,6 +52,16 @@ script d'origine sur quatre jeux de données (`tests/assemblage.test.js`), et co
 tableaux de boulons (M16 8.8 : 60,3 kN par plan ; M20 8.8 : 94,1 kN par plan, 141,1 kN en traction). Le détail affiche en
 plus les trois termes du minimum de α_b. Limites inchangées : catégorie A seulement, k1 = 2,5 (pince e2 et entraxes non
 vérifiés), boulon de rive seulement (pas de α_d = p1/3d0 − 1/4), trou normal d0 = d + 2 mm.
+
+## Module Eaux pluviales
+
+Migré sans changement de tableau ni de méthode : sections, diamètres et verdicts identiques à ceux du script d'origine sur
+sept jeux de données (`tests/pluvial.test.js`), dont les cas limites (diamètre minimal imposé, pente hors tableau, surface hors
+tableau). Ajouts d'affichage : avertissement quand la pente est inférieure à 1 mm/m (la colonne 1 mm/m est alors retenue, ce
+qui sous-estime la section), et mention du diamètre lu dans le tableau quand le diamètre minimal saisi l'emporte.
+
+Point à vérifier : les listes du tableau 3 (revêtement d'étanchéité) commencent à 170 mm. Pour une petite toiture-terrasse,
+le module retient donc 170 mm même quand un diamètre plus faible suffirait au sens du tableau 2.
 
 ## Écarts volontaires avec le script d'origine (module Poutre)
 
