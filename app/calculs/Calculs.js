@@ -54,7 +54,7 @@ export default function Calculs({ fragments }) {
 
   return (
     <div className="wrap">
-      <h1>Calculs de charpente métallique</h1>
+      <h1>Calculs de charpente métallique - Version 2</h1>
       <div className="sub">
         Eurocode 3 (EN 1993-1-1 / 1-8) et Eurocodes 1 — annexes nationales françaises (γM0 = γM1 = 1,00 ; γM2 = 1,25).
         Outil d'essai, à valider avant tout usage professionnel.

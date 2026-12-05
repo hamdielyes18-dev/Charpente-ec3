@@ -48,7 +48,7 @@ export default function Accueil() {
       <div className="voile" aria-hidden="true" />
       <div className="wrap">
         <img className="logo" src="/assets/logo-atm.webp" alt="ATM Conception industrielle" />
-        <h1>Calculs de charpente métallique</h1>
+        <h1>Calculs de charpente métallique - Version 2</h1>
         <div className="sub">Eurocodes EN 1993 / EN 1991 — choisissez le calcul</div>
 
         <nav className="grille">
