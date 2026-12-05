@@ -1,12 +1,12 @@
 "use client";
 
 // Page des calculs : onglets gérés par React.
-// - Poutre : composant React (calculs dans lib/ec3/poutre.js).
+// - Poutre et Poteau : composants React (calculs dans lib/ec3/).
 // - Autres modules : balisage d'origine (app/calculs/legacy/*.html) piloté par le script d'origine
 //   public/legacy/ec3.js, en attendant leur migration.
 import { useEffect, useRef, useState } from "react";
-import { PROFILS } from "../../lib/ec3/profils.js";
 import ModulePoutre from "./poutre/ModulePoutre.js";
+import ModulePoteau from "./poteau/ModulePoteau.js";
 
 export const ONGLETS = [
   { id: "poutre", titre: "Poutre" },
@@ -17,10 +17,10 @@ export const ONGLETS = [
   { id: "silo", titre: "Silo rectangulaire" },
 ];
 const ongletValide = id => ONGLETS.some(o => o.id === id);
+const MODULES_REACT = { poutre: ModulePoutre, poteau: ModulePoteau };
 
 // Charge le script d'origine une seule fois, puis l'initialise sur le balisage posé dans la page.
 function lancerScriptOrigine() {
-  window.EC3_PROFILS = PROFILS;   // bibliothèque partagée, une seule source
   if (window.initEc3) { window.initEc3(); return; }
   const script = document.createElement("script");
   script.src = "/legacy/ec3.js";
@@ -68,8 +68,10 @@ export default function Calculs({ fragments }) {
         ))}
       </nav>
 
-      <div hidden={onglet !== "poutre"}><ModulePoutre /></div>
-      {ONGLETS.filter(o => o.id !== "poutre").map(o => (
+      {Object.entries(MODULES_REACT).map(([id, Module]) => (
+        <div key={id} hidden={onglet !== id}><Module /></div>
+      ))}
+      {ONGLETS.filter(o => !MODULES_REACT[o.id]).map(o => (
         <div key={o.id} hidden={onglet !== o.id} ref={el => { if (el) conteneurs.current[o.id] = el; }} />
       ))}
     </div>

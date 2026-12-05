@@ -7,31 +7,10 @@ import { calculerPoutre, LIMITES_FLECHE } from "../../../lib/ec3/poutre.js";
 import { fmt } from "../../../lib/format.js";
 import Diagramme from "./Diagramme.js";
 import SchemaPoutre from "./SchemaPoutre.js";
+import { Sym, Verdict, LigneVerif, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
 
 const INDEX_DEFAUT = PROFILS.findIndex(p => p.n === "IPE 300");
 const nombre = s => +s;   // même conversion que le script d'origine (champ vide → 0)
-
-// "M_c,Rd" → M<sub>c,Rd</sub>
-function Sym({ s }) {
-  const [base, indice] = s.split("_");
-  return indice ? <>{base}<sub>{indice}</sub></> : <>{base}</>;
-}
-
-function LigneVerif({ v }) {
-  const ok = v.taux <= 1, pct = Math.min(v.taux * 100, 100);
-  return (
-    <tr>
-      <td>{v.nom}</td>
-      <td className="num"><Sym s={v.sym} /> = {fmt(v.sol, 1)} {v.unite}</td>
-      <td className="num"><Sym s={v.symR} /> = {fmt(v.res, 1)} {v.unite}</td>
-      <td className="num"><strong>{fmt(v.taux * 100, 0)} %</strong></td>
-      <td style={{ minWidth: 110 }}>
-        <div className="bar"><span className={ok ? "" : "ko"} style={{ width: `${pct}%` }} /></div>
-        <span className={`badge ${ok ? "ok" : "ko"}`}>{ok ? "OK" : "NON VÉRIFIÉ"}</span>
-      </td>
-    </tr>
-  );
-}
 
 function Detail({ r }) {
   const p = r.profil;
@@ -60,7 +39,6 @@ export default function ModulePoutre() {
   const [qk, setQk] = useState("6");
   const [lim, setLim] = useState("250");
   const [charges, setCharges] = useState([]);   // valeurs saisies (texte) : { id, type, valeur, position, nature }
-  const [copie, setCopie] = useState(false);
   const refResultats = useRef(null), refDetail = useRef(null);
 
   const chargesNum = charges.map(c => ({ ...c, valeur: nombre(c.valeur), position: nombre(c.position) }));
@@ -73,23 +51,6 @@ export default function ModulePoutre() {
     { id: prochainId++, type, valeur: type === "p" ? "10" : "2", position: "3", nature: "Q" }]);
   const modifier = (id, champ, val) => setCharges(cs => cs.map(c => c.id === id ? { ...c, [champ]: val } : c));
   const supprimer = id => setCharges(cs => cs.filter(c => c.id !== id));
-
-  const copier = () => {
-    const verdict = refResultats.current.querySelector(".verdict")?.innerText ?? "";
-    const tableau = refResultats.current.querySelector("table")?.innerText ?? "";
-    const txt = [verdict, tableau, refDetail.current?.innerText ?? ""].join("\n\n");
-    navigator.clipboard.writeText(txt).then(
-      () => { setCopie(true); setTimeout(() => setCopie(false), 1500); },
-      () => alert(txt));
-  };
-
-  const champ = (id, label, val, set, attrs = {}, aide) => (
-    <div>
-      <label htmlFor={id}>{label}</label>
-      <input id={id} type="number" value={val} onChange={e => set(e.target.value)} {...attrs} />
-      {aide && <div className="hint">{aide}</div>}
-    </div>
-  );
 
   return (
     <section id="poutre" className="panel active">
@@ -105,14 +66,14 @@ export default function ModulePoutre() {
           <div>
             <label htmlFor="p-nuance">Nuance d'acier</label>
             <select id="p-nuance" value={fy} onChange={e => setFy(e.target.value)}>
-              <option value="235">S235</option><option value="275">S275</option><option value="355">S355</option>
+              {NUANCES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
             </select>
           </div>
-          {champ("p-L", "Portée L (m)", L, setL, { min: 0.5, step: 0.1 })}
-          {champ("p-Lc", "Longueur libre de déversement Lc (m)", Lc, setLc, { min: 0.5, step: 0.1 },
-            "Distance entre maintiens latéraux. Par défaut : égale à L (pas de maintien).")}
-          {champ("p-gk", <>Charge permanente g<sub>k</sub> (kN/m)</>, gk, setGk, { min: 0, step: 0.1 })}
-          {champ("p-qk", <>Charge d'exploitation q<sub>k</sub> (kN/m)</>, qk, setQk, { min: 0, step: 0.1 })}
+          <Champ id="p-L" label="Portée L (m)" valeur={L} onChange={setL} min="0.5" step="0.1" />
+          <Champ id="p-Lc" label="Longueur libre de déversement Lc (m)" valeur={Lc} onChange={setLc} min="0.5" step="0.1"
+            aide="Distance entre maintiens latéraux. Par défaut : égale à L (pas de maintien)." />
+          <Champ id="p-gk" label={<>Charge permanente g<sub>k</sub> (kN/m)</>} valeur={gk} onChange={setGk} min="0" step="0.1" />
+          <Champ id="p-qk" label={<>Charge d'exploitation q<sub>k</sub> (kN/m)</>} valeur={qk} onChange={setQk} min="0" step="0.1" />
           <div>
             <label htmlFor="p-flech">Limite de flèche</label>
             <select id="p-flech" value={lim} onChange={e => setLim(e.target.value)}>
@@ -161,16 +122,15 @@ export default function ModulePoutre() {
 
       <div className="card" ref={refResultats}>
         <h2>2. Résultats</h2>
-        <div id="p-verdict">
-          {r.erreur
-            ? <div className="verdict ko"><span>✖</span><div>{r.erreur}</div></div>
-            : <div className={`verdict ${r.ok ? "ok" : "ko"}`}><span>{r.ok ? "✔" : "✖"}</span>
-                <div>{r.ok ? "Vérification satisfaite" : "Vérification non satisfaite"}<small>Taux maximal : {fmt(r.tauxMax * 100, 0)} %</small></div></div>}
-        </div>
+        <div id="p-verdict"><Verdict erreur={r.erreur} ok={r.ok} tauxMax={r.tauxMax} /></div>
         <div style={{ overflowX: "auto" }}>
           <table>
             <thead><tr><th>Vérification</th><th>Sollicitation</th><th>Résistance</th><th>Taux</th><th></th></tr></thead>
-            <tbody id="p-res">{!r.erreur && r.verifs.map(v => <LigneVerif key={v.cle} v={v} />)}</tbody>
+            <tbody id="p-res">{!r.erreur && r.verifs.map(v => (
+              <LigneVerif key={v.cle} nom={v.nom} taux={v.taux}
+                sol={<><Sym s={v.sym} /> = {fmt(v.sol, 1)} {v.unite}</>}
+                res={<><Sym s={v.symR} /> = {fmt(v.res, 1)} {v.unite}</>} />
+            ))}</tbody>
           </table>
         </div>
         <div id="p-notes">
@@ -184,7 +144,7 @@ export default function ModulePoutre() {
           )}
         </div>
         <div className="actions">
-          <button className="copy" onClick={copier} disabled={!!r.erreur}>{copie ? "Copié ✔" : "Copier la note de calcul"}</button>
+          <BoutonCopier refResultats={refResultats} refDetail={refDetail} desactive={!!r.erreur} />
         </div>
       </div>
 
