@@ -50,3 +50,22 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
   calculée avec la section brute, n'est pas valable (largeurs efficaces non traitées).
 - Iz affiché « = » (et non « ≈ ») quand il vient du catalogue (HE, UPN).
 - Données invalides : les graphiques ne sont plus affichés (l'ancien script laissait ceux du calcul précédent).
+
+## Poteau : interaction flexion + compression (N–M)
+
+Saisie : moments d'extrémité M_y et M_z en tête et en pied (diagramme linéaire), longueur entre maintiens au déversement,
+poteau sensible ou non au déversement, nœuds fixes ou déplaçables par axe. Tous les moments à 0 : compression centrée seule.
+
+Vérifications (EN 1993-1-1) :
+- section sous N + M (§6.2.9.1 plastique pour les classes 1 et 2, §6.2.9.2 élastique pour la classe 3) ;
+- élément, éq. (6.61) et (6.62), facteurs k_ij de l'**annexe B** (méthode 2), tableaux B.1, B.2 (k_zy si sensible au déversement) et B.3 ;
+- χ_LT par l'éq. (6.57), moment critique avec C1 du diagramme linéaire.
+
+Tests : `tests/poteau-nm.test.js`, valeurs attendues issues d'un calcul indépendant (script Python écrit à part).
+
+Points à valider :
+- choix de la méthode (annexe A ou B) au regard de l'annexe nationale française ;
+- C1 = 1,88 − 1,40ψ + 0,52ψ² ≤ 2,70 : formule approchée usuelle, absente de l'EN 1993-1-1 ;
+- W_pl,z calculé sans congés (≈ 1 % sous le catalogue, côté sécurité) ;
+- section : moments maximaux supposés simultanés (côté sécurité) ; effort tranchant non pris en compte ;
+- non traités : UPN (sections non symétriques), classe 4, charges transversales en travée, conditions d'encastrement.

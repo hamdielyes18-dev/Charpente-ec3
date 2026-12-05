@@ -72,7 +72,7 @@ export function FormesFlambement({ Ly, Lz }) {
 }
 
 // Schéma indicatif : effort normal et longueurs de flambement saisies
-export function SchemaPoteau({ N, Ly, Lz }) {
+export function SchemaPoteau({ N, Ly, Lz, moments }) {
   const W = 640, H = 270, xc = 320, yt = 80, yb = 230, ym = (yt + yb) / 2 + 4;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: W }} xmlns="http://www.w3.org/2000/svg">
@@ -99,6 +99,12 @@ export function SchemaPoteau({ N, Ly, Lz }) {
       <text x={xc + 100} y={ym} textAnchor="start" style={st("var(--muted)", 12)}>
         L<tspan baselineShift="sub" fontSize="9">cr,z</tspan> = {fmt(Lz, 2)} m
       </text>
+      {moments && (
+        <g style={st("#b42318", 12)}>
+          <text x={xc + 104} y={yt + 4}>M<tspan baselineShift="sub" fontSize="9">y</tspan> = {fmt(moments.MyT, 1)} ; M<tspan baselineShift="sub" fontSize="9">z</tspan> = {fmt(moments.MzT, 1)} kN·m</text>
+          <text x={xc + 104} y={yb + 4}>M<tspan baselineShift="sub" fontSize="9">y</tspan> = {fmt(moments.MyP, 1)} ; M<tspan baselineShift="sub" fontSize="9">z</tspan> = {fmt(moments.MzP, 1)} kN·m</text>
+        </g>
+      )}
       <text x={xc} y={H - 8} textAnchor="middle" style={st("var(--muted)", 11)}>
         Schéma indicatif : longueurs de flambement saisies par l'utilisateur (plan y-y et z-z)
       </text>

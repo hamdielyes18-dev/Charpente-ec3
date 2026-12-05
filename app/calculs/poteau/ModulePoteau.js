@@ -26,6 +26,38 @@ function Detail({ r }) {
   );
 }
 
+const kNm = x => fmt(x / 1e6, 1);   // N·mm → kN·m
+
+function DetailInteraction({ r }) {
+  const i = r.interaction, s = i.section, lt = i.LT;
+  return (
+    <div className="formula" style={{ marginTop: 12 }}>
+      <strong>Interaction N–M (annexe B, méthode 2)</strong> — section de classe {r.classes.classe} :
+      modules {i.plastique ? "plastiques" : "élastiques"}<br />
+      W<sub>y</sub> = {fmt(i.Wy / 1e3, 1)} cm³ ; W<sub>z</sub> = {fmt(i.Wz / 1e3, 1)} cm³{i.plastique && " (Wpl,z approché, sans congés)"} ;
+      M<sub>y,Rk</sub> = {kNm(i.MyRk)} kN·m ; M<sub>z,Rk</sub> = {kNm(i.MzRk)} kN·m<br />
+      M<sub>y,Ed</sub> = {kNm(i.MyEd)} kN·m (ψ<sub>y</sub> = {fmt(i.psiY, 2)}) ; M<sub>z,Ed</sub> = {kNm(i.MzEd)} kN·m (ψ<sub>z</sub> = {fmt(i.psiZ, 2)})<br />
+      C<sub>my</sub> = {fmt(i.Cmy, 3)}{i.deplacableY && " (nœuds déplaçables)"} ; C<sub>mz</sub> = {fmt(i.Cmz, 3)}{i.deplacableZ && " (nœuds déplaçables)"} ;
+      C<sub>mLT</sub> = {fmt(i.CmLT, 3)} — tableau B.3 : C<sub>m</sub> = 0,6 + 0,4ψ ≥ 0,4<br />
+      {i.sensibleDeversement
+        ? <>Déversement : L<sub>LT</sub> = {fmt(i.LLT, 2)} m ; C<sub>1</sub> = {fmt(lt.C1, 3)} (formule approchée, à vérifier) ;
+            M<sub>cr</sub> = {kNm(lt.Mcr)} kN·m ; λ̄<sub>LT</sub> = {fmt(lt.lam, 3)} — courbe {lt.courbe} → <strong>χ<sub>LT</sub> = {fmt(lt.chi, 3)}</strong><br /></>
+        : <>Élément non sensible au déversement (maintenu) : χ<sub>LT</sub> = 1, tableau B.1<br /></>}
+      n<sub>y</sub> = N<sub>Ed</sub>/(χ<sub>y</sub>·N<sub>Rk</sub>/γ<sub>M1</sub>) = {fmt(i.ny, 3)} ;
+      n<sub>z</sub> = N<sub>Ed</sub>/(χ<sub>z</sub>·N<sub>Rk</sub>/γ<sub>M1</sub>) = {fmt(i.nz, 3)}<br />
+      k<sub>yy</sub> = {fmt(i.kyy, 3)} ; k<sub>yz</sub> = {fmt(i.kyz, 3)} ; k<sub>zy</sub> = {fmt(i.kzy, 3)}{i.sensibleDeversement && " (tableau B.2)"} ; k<sub>zz</sub> = {fmt(i.kzz, 3)}<br />
+      (6.61) : n<sub>y</sub> + k<sub>yy</sub>·M<sub>y,Ed</sub>/(χ<sub>LT</sub>·M<sub>y,Rk</sub>/γ<sub>M1</sub>) + k<sub>yz</sub>·M<sub>z,Ed</sub>/(M<sub>z,Rk</sub>/γ<sub>M1</sub>)
+      = {fmt(i.ny, 3)} + {fmt(i.kyy, 3)}·{fmt(i.termeMy, 3)} + {fmt(i.kyz, 3)}·{fmt(i.termeMz, 3)} = <strong>{fmt(i.eq661, 3)}</strong><br />
+      (6.62) : n<sub>z</sub> + k<sub>zy</sub>·M<sub>y,Ed</sub>/(χ<sub>LT</sub>·M<sub>y,Rk</sub>/γ<sub>M1</sub>) + k<sub>zz</sub>·M<sub>z,Ed</sub>/(M<sub>z,Rk</sub>/γ<sub>M1</sub>)
+      = {fmt(i.nz, 3)} + {fmt(i.kzy, 3)}·{fmt(i.termeMy, 3)} + {fmt(i.kzz, 3)}·{fmt(i.termeMz, 3)} = <strong>{fmt(i.eq662, 3)}</strong><br />
+      {s.methode === "plastique"
+        ? <>Section (§6.2.9.1) : n = {fmt(s.n, 3)} ; a = {fmt(s.a, 3)} ; M<sub>N,y,Rd</sub> = {kNm(s.MNy)} kN·m ; M<sub>N,z,Rd</sub> = {kNm(s.MNz)} kN·m ;
+            (M<sub>y</sub>/M<sub>N,y</sub>)<sup>2</sup> + (M<sub>z</sub>/M<sub>N,z</sub>)<sup>{fmt(s.beta, 2)}</sup> = <strong>{fmt(s.taux, 3)}</strong></>
+        : <>Section (§6.2.9.2) : σ = N/A + M<sub>y</sub>/W<sub>el,y</sub> + M<sub>z</sub>/W<sub>el,z</sub> = <strong>{fmt(s.sigma, 1)} MPa</strong> ≤ f<sub>y</sub>/γ<sub>M0</sub> = {r.fy} MPa</>}
+    </div>
+  );
+}
+
 function ClassesSection({ c, upn }) {
   const ligne = (nom, e) => (
     <tr>
@@ -68,20 +100,38 @@ export default function ModulePoteau() {
   const [N, setN] = useState("600");
   const [Ly, setLy] = useState("4");
   const [Lz, setLz] = useState("4");
+  const [MyT, setMyT] = useState("0"), [MyP, setMyP] = useState("0");
+  const [MzT, setMzT] = useState("0"), [MzP, setMzP] = useState("0");
+  const [LLT, setLLT] = useState("");
+  const [sensible, setSensible] = useState(true);
+  const [depY, setDepY] = useState(false), [depZ, setDepZ] = useState(false);
   const refResultats = useRef(null), refDetail = useRef(null);
 
   const p = PROFILS[+profil];
   const r = useMemo(() => calculerPoteau({
     profil: p, fy: nombre(fy), N: nombre(N), Lcry: nombre(Ly), Lcrz: nombre(Lz),
-  }), [p, fy, N, Ly, Lz]);
+    moments: {
+      MyTete: nombre(MyT), MyPied: nombre(MyP), MzTete: nombre(MzT), MzPied: nombre(MzP),
+      LLT: nombre(LLT) || nombre(Lz), sensibleDeversement: sensible, deplacableY: depY, deplacableZ: depZ,
+    },
+  }), [p, fy, N, Ly, Lz, MyT, MyP, MzT, MzP, LLT, sensible, depY, depZ]);
   const classes = useMemo(() => classesSection(p, nombre(fy)), [p, fy]);
 
   const fmtN = x => fmt(x, 0);
-  const lignes = r.erreur ? [] : r.verifs.map(v => (
-    <LigneVerif key={v.cle} nom={v.nom} taux={v.taux}
-      sol={<>N<sub>Ed</sub> = {fmtN(r.N)} kN</>}
-      res={v.chi !== undefined ? <><Sym s={v.symR} /> = {fmt(v.chi, 3)}</> : <><Sym s={v.symR} /> = {fmtN(v.res)} kN</>} />
-  ));
+  const i = r.interaction;
+  const cellules = v => {
+    if (v.cle === "section-nm") return i.section.methode === "plastique"
+      ? [<>M<sub>y</sub> = {kNm(i.MyEd)} ; M<sub>z</sub> = {kNm(i.MzEd)} kN·m</>, <>M<sub>N,y,Rd</sub> = {kNm(i.section.MNy)} kN·m</>]
+      : [<>σ = {fmt(i.section.sigma, 1)} MPa</>, <>f<sub>y</sub>/γ<sub>M0</sub> = {r.fy} MPa</>];
+    if (v.cle === "eq661") return [<>k<sub>yy</sub> = {fmt(i.kyy, 3)} ; k<sub>yz</sub> = {fmt(i.kyz, 3)}</>, <>χ<sub>LT</sub> = {fmt(i.LT.chi, 3)}</>];
+    if (v.cle === "eq662") return [<>k<sub>zy</sub> = {fmt(i.kzy, 3)} ; k<sub>zz</sub> = {fmt(i.kzz, 3)}</>, <>χ<sub>z</sub> = {fmt(r.chiZ, 3)}</>];
+    return [<>N<sub>Ed</sub> = {fmtN(r.N)} kN</>,
+      v.chi !== undefined ? <><Sym s={v.symR} /> = {fmt(v.chi, 3)}</> : <><Sym s={v.symR} /> = {fmtN(v.res)} kN</>];
+  };
+  const lignes = r.erreur ? [] : r.verifs.map(v => {
+    const [sol, res] = cellules(v);
+    return <LigneVerif key={v.cle} nom={v.nom} taux={v.taux} sol={sol} res={res} />;
+  });
 
   return (
     <section id="poteau" className="panel active">
@@ -109,6 +159,28 @@ export default function ModulePoteau() {
         </div>
       </div>
 
+      <div className="card">
+        <h2>Moments et maintiens (interaction N–M)</h2>
+        <div className="grid">
+          <Champ id="t-MyT" label={<>M<sub>y,Ed</sub> en tête (kN·m)</>} valeur={MyT} onChange={setMyT} step="5" />
+          <Champ id="t-MyP" label={<>M<sub>y,Ed</sub> en pied (kN·m)</>} valeur={MyP} onChange={setMyP} step="5" />
+          <Champ id="t-MzT" label={<>M<sub>z,Ed</sub> en tête (kN·m)</>} valeur={MzT} onChange={setMzT} step="1" />
+          <Champ id="t-MzP" label={<>M<sub>z,Ed</sub> en pied (kN·m)</>} valeur={MzP} onChange={setMzP} step="1" />
+          <Champ id="t-LLT" label={<>Longueur entre maintiens au déversement L<sub>LT</sub> (m)</>} valeur={LLT} onChange={setLLT}
+            min="0.5" step="0.1" placeholder={`= Lcr,z (${Lz} m)`} aide="Vide : égale à Lcr,z." />
+        </div>
+        <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 12, fontSize: ".88rem" }}>
+          <label className="case"><input type="checkbox" checked={sensible} onChange={e => setSensible(e.target.checked)} /> <span>Poteau sensible au déversement (tableau B.2)</span></label>
+          <label className="case"><input type="checkbox" checked={depY} onChange={e => setDepY(e.target.checked)} /> <span>Nœuds déplaçables selon y (C<sub>my</sub> = 0,9)</span></label>
+          <label className="case"><input type="checkbox" checked={depZ} onChange={e => setDepZ(e.target.checked)} /> <span>Nœuds déplaçables selon z (C<sub>mz</sub> = 0,9)</span></label>
+        </div>
+        <div className="hint" style={{ marginTop: 10 }}>
+          Moments d'extrémité, diagramme linéaire entre tête et pied, sans charge transversale en travée.
+          Mêmes signes en tête et en pied : courbure simple (moment uniforme si égaux) ; signes opposés : courbure double.
+          Tous les moments à 0 : compression centrée seule.
+        </div>
+      </div>
+
       <div className="card" ref={refResultats}>
         <h2>2. Résultats</h2>
         <div id="t-verdict">
@@ -124,8 +196,13 @@ export default function ModulePoteau() {
         <div id="t-notes">
           {!r.erreur && (
             <div className="note">
-              <strong>Hypothèses :</strong> section de classe 1, 2 ou 3 supposée, compression pure seulement.{" "}
-              <strong>L'interaction flexion + compression (N–M, EC3 §6.3.3) n'est pas calculée</strong> : un poteau soumis à des moments doit être vérifié séparément.
+              <strong>Hypothèses :</strong> classe de section du tableau 5.2 en compression pure (côté sécurité en flexion composée).{" "}
+              {r.avecMoments && !r.classe4
+                ? <>Interaction N–M selon l'annexe B (méthode 2) de l'EN 1993-1-1 : choix de la méthode à confirmer avec l'annexe nationale.
+                    C<sub>1</sub> par formule approchée (à vérifier) ; W<sub>pl,z</sub> approché. Section : moments maximaux supposés simultanés.
+                    Effort tranchant et charges transversales en travée non pris en compte.</>
+                : <>Compression centrée seule (aucun moment saisi).</>}
+              {" "}Conditions d'encastrement non modélisées : les longueurs de flambement sont à saisir.
               {r.classe4 && <> <strong>Section de classe 4 : les résistances ci-dessus, calculées avec la section brute, ne sont pas valables.</strong></>}
             </div>
           )}
@@ -134,13 +211,13 @@ export default function ModulePoteau() {
       </div>
 
       <div className="card"><h2>Détail des calculs</h2>
-        <div id="t-detail" ref={refDetail}>{!r.erreur && <Detail r={r} />}</div>
+        <div id="t-detail" ref={refDetail}>{!r.erreur && <><Detail r={r} />{i && !i.erreur && <DetailInteraction r={r} />}</>}</div>
       </div>
 
       {!r.erreur && (
         <>
           <div className="card"><h2>Schéma des charges et longueurs de flambement</h2>
-            <div id="t-schema"><SchemaPoteau N={r.N} Ly={r.Ly} Lz={r.Lz} /></div>
+            <div id="t-schema"><SchemaPoteau N={r.N} Ly={r.Ly} Lz={r.Lz} moments={r.avecMoments ? { MyT: nombre(MyT), MyP: nombre(MyP), MzT: nombre(MzT), MzP: nombre(MzP) } : null} /></div>
           </div>
           <div className="card"><h2>Flambement : courbes de réduction et formes</h2>
             <div id="t-diagChi"><DiagrammeChi lamY={r.lamY} lamZ={r.lamZ} chiY={r.chiY} chiZ={r.chiZ} cY={r.cY} cZ={r.cZ} /></div>
