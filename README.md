@@ -24,7 +24,8 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 |---|---|---|---|
 | Poutre | **Migré** | `lib/ec3/poutre.js` | `app/calculs/poutre/` |
 | Poteau | **Migré** | `lib/ec3/poteau.js` | `app/calculs/poteau/` |
-| Charges neige / vent, Assemblage, Eaux pluviales, Silo | Script d'origine | `public/legacy/ec3.js` | `app/calculs/legacy/*.html` |
+| Charges neige / vent | **Migré** | `lib/ec3/charges.js` | `app/calculs/charges/` |
+| Assemblage, Eaux pluviales, Silo | Script d'origine | `public/legacy/ec3.js` | `app/calculs/legacy/*.html` |
 
 - `lib/ec3/profils.js` : bibliothèque de profilés (IPE, HEA, HEB, HEM, UPN).
 - `lib/ec3/commun.js` : constantes et fonctions EC3 communes (γM, courbes α, χ, χLT, inerties de torsion).
@@ -32,8 +33,15 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 - `lib/format.js` : format des nombres en français.
 - `tests/` : tests `node:test`, sans dépendance.
 - `app/calculs/Calculs.js` : onglets (React). Pose le balisage d'origine des modules non migrés et lance `public/legacy/ec3.js`.
-- `app/calculs/calculs.css` : CSS d'origine du calcul.
-- `public/assets/` : photo de fond et logo.
+- `app/calculs/calculs.css` : styles de la page des calculs.
+- `public/assets/` : photo de structure (accueil) et logo.
+
+## Module Charges neige / vent
+
+Migré sans changement de formule ni de valeur : les cinq résultats (s, qb, ce(z), qp, w) sont identiques à ceux du script
+d'origine sur cinq jeux de données (`tests/charges.test.js`). Le détail des calculs affiche en plus z0, zmin et kr, et signale
+quand z est remplacé par zmin. La recherche par code postal du cahier des charges n'est pas faite : elle attend le fichier
+`communes_charges_lookup.json`.
 
 ## Écarts volontaires avec le script d'origine (module Poutre)
 

@@ -1,4 +1,4 @@
-// Script d'origine (calculs_charpente_ec3.html) en cours de migration vers React : les modules Poutre et Poteau sont passés dans lib/ec3/ et app/calculs/.
+// Script d'origine (calculs_charpente_ec3.html) en cours de migration vers React : les modules Poutre, Poteau et Charges neige / vent sont passés dans lib/ec3/ et app/calculs/.
 window.initEc3 = function initEc3() {
 // ============ DONNÉES ============
 // Boulons : aire résistante As (mm²), diamètre d, trou d0 = d + 2 mm
@@ -6,39 +6,11 @@ const BOLT = { 12:{As:84.3,d:12}, 16:{As:157,d:16}, 20:{As:245,d:20}, 24:{As:353
 const FUB = { "4.6":400, "8.8":800, "10.9":1000 };
 const ALPHA_V = { "4.6":0.6, "8.8":0.6, "10.9":0.5 };
 
-// Neige (EN 1991-1-3, annexe nationale) : sk0 par zone, kN/m², altitude ≤ 200 m
-const SK0 = { A1:0.45, A2:0.45, B1:0.55, B2:0.55, C1:0.65, C2:0.65, D:0.90, E:1.40 };
-// Vent : vb,0 par région (m/s) et paramètres de terrain (z0 en m, zmin en m)
-const VB0 = { 1:22, 2:24, 3:26, 4:28 };
-const TERRAIN = { "0":[0.005,1], "II":[0.05,2], "IIIa":[0.2,5], "IIIb":[0.5,9], "IV":[1,15] };
-
 const GM2 = 1.25;
 const $ = id => document.getElementById(id);
 const fmt = (x, d = 1) => Number(x).toLocaleString("fr-FR", { minimumFractionDigits:d, maximumFractionDigits:d });
 
 // ============ UTILITAIRES DE CALCUL ============
-// Surcharge de neige d'altitude (annexe nationale), A en m
-function deltaS(zone, A) {
-  if (A <= 200) return 0;
-  if (zone === "E") {
-    if (A <= 500) return 1.5 * A / 1000 - 0.30;
-    if (A <= 1000) return 3.5 * A / 1000 - 1.30;
-    return 7.0 * A / 1000 - 4.80;
-  }
-  if (A <= 500) return A / 1000 - 0.20;
-  if (A <= 1000) return 1.5 * A / 1000 - 0.45;
-  return 3.5 * A / 1000 - 2.45;
-}
-
-// Coefficient d'exposition ce(z), EN 1991-1-4 (éq. 4.7, à vérifier dans le texte)
-function coefExpo(z, cat) {
-  const [z0, zmin] = TERRAIN[cat];
-  const zz = Math.max(z, zmin);
-  const kr = 0.19 * Math.pow(z0 / 0.05, 0.07);
-  const ln = Math.log(zz / z0);
-  return kr * kr * ln * (7 + ln);
-}
-
 // Rendu générique : lignes [nom, sollicitation, résistance, taux]
 function ligne(nom, sol, res, taux) {
   const ok = taux <= 1, pct = Math.min(taux * 100, 100);
@@ -64,49 +36,6 @@ function erreur(prefix, msg) {
 }
 
 const valide = (...xs) => xs.every(x => Number.isFinite(x));
-
-// ============ MODULE 3 : CHARGES NEIGE / VENT ============
-function calcCharges() {
-  // Neige
-  const zone = $("c-zone").value, A = +$("c-alt").value;
-  const mu = +$("c-mu").value, ceN = +$("c-ce").value, ct = +$("c-ct").value;
-  // Vent
-  const reg = +$("c-region").value, cat = $("c-terrain").value;
-  const z = +$("c-z").value, cpe = +$("c-cpe").value;
-
-  if (!valide(A, mu, ceN, ct, z, cpe) || A < 0 || A > 2000 || z <= 0)
-    return erreur("c", "Vérifiez les données : altitude entre 0 et 2000 m, hauteur z > 0.");
-
-  const sk0 = SK0[zone], dS = deltaS(zone, A), sk = sk0 + dS;   // kN/m²
-  const s = mu * ceN * ct * sk;                                    // kN/m²  (EN 1991-1-3 §5.2)
-
-  const vb = VB0[reg];
-  const rho = 1.225;
-  const qb = 0.5 * rho * vb * vb / 1000;                           // kN/m²
-  const ceZ = coefExpo(z, cat);
-  const qp = ceZ * qb;                                             // kN/m²
-  const w = qp * cpe;                                              // kN/m²
-
-  const rows = [
-    ["Neige sur toiture", `s = μ·C<sub>e</sub>·C<sub>t</sub>·s<sub>k</sub>`, `${fmt(s, 3)} kN/m²`],
-    ["Pression de base du vent", `q<sub>b</sub> = ½·ρ·v<sub>b</sub>²`, `${fmt(qb, 3)} kN/m²`],
-    ["Coefficient d'exposition", `c<sub>e</sub>(z)`, `${fmt(ceZ, 3)}`],
-    ["Pression de pointe", `q<sub>p</sub> = c<sub>e</sub>(z)·q<sub>b</sub>`, `${fmt(qp, 3)} kN/m²`],
-    ["Pression sur surface", `w = c<sub>pe</sub>·q<sub>p</sub>`, `${fmt(w, 3)} kN/m²`]
-  ];
-
-  $("c-verdict").innerHTML = `<div class="verdict ok"><span>ℹ</span><div>Charges de référence calculées
-    <small>À combiner avec les coefficients de combinaison et les cas de charge (EN 1990).</small></div></div>`;
-  $("c-res").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="formula">${r[1]}</td><td class="num"><strong>${r[2]}</strong></td></tr>`).join("");
-  $("c-notes").innerHTML = `<div class="note"><strong>À confirmer :</strong> zone de neige, région de vent et leurs valeurs (s<sub>k0</sub>, v<sub>b,0</sub>) doivent être reprises de l'annexe nationale française pour votre département. Les lois d'altitude et le coefficient ce(z) (éq. 4.7 de l'EN 1991-1-4) sont à vérifier dans le texte. Le vent ne traite pas ici les effets de site, la dépression sur acrotère ni les cas combinés de toiture.</div>`;
-  $("c-detail").innerHTML = `
-    Neige : s<sub>k</sub> = s<sub>k0</sub> + δ<sub>s</sub> = ${fmt(sk0, 2)} + ${fmt(dS, 3)} = <strong>${fmt(sk, 3)} kN/m²</strong> (zone ${zone}, A = ${fmt(A, 0)} m)<br>
-    s = ${fmt(mu, 2)} × ${fmt(ceN, 2)} × ${fmt(ct, 2)} × ${fmt(sk, 3)} = <strong>${fmt(s, 3)} kN/m²</strong><br><br>
-    Vent : q<sub>b</sub> = 0,5 × 1,225 × ${fmt(vb, 0)}² / 1000 = <strong>${fmt(qb, 3)} kN/m²</strong> (région ${reg})<br>
-    c<sub>e</sub>(z) à z = ${fmt(z, 1)} m, terrain ${cat} → <strong>${fmt(ceZ, 3)}</strong><br>
-    q<sub>p</sub> = ${fmt(ceZ, 3)} × ${fmt(qb, 3)} = <strong>${fmt(qp, 3)} kN/m²</strong><br>
-    w = ${fmt(cpe, 2)} × ${fmt(qp, 3)} = <strong>${fmt(w, 3)} kN/m²</strong>`;
-}
 
 // ============ MODULE 4 : ASSEMBLAGE BOULONNÉ ============
 function calcAssemblage() {
@@ -344,7 +273,7 @@ function calcSilo() {
 // ============ NAVIGATION ============
 // Les onglets et l'ouverture par #ancre sont gérés par React (app/calculs/Calculs.js),
 // qui appelle window.EC3_CALC[module]() à l'affichage d'un onglet.
-const CALC = { charges: calcCharges, assemblage: calcAssemblage, pluvial: calcPluvial, silo: calcSilo };
+const CALC = { assemblage: calcAssemblage, pluvial: calcPluvial, silo: calcSilo };
 window.EC3_CALC = CALC;
 // Seulement les modules de ce script (les modules React gèrent leurs propres champs).
 document.querySelectorAll(".panel input, .panel select").forEach(el => {
