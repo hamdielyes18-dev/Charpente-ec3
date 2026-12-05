@@ -19,7 +19,7 @@ const r = await build({
   format: "iife",
   target: "es2020",
   jsx: "automatic",
-  loader: { ".js": "jsx", ".css": "text", ".html": "text" },
+  loader: { ".js": "jsx", ".css": "text" },
   define: { "process.env.NODE_ENV": '"production"' },
   logLevel: "error",
 });

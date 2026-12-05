@@ -1,46 +1,30 @@
 "use client";
 
-// Page des calculs : onglets gérés par React.
-// - Poutre, Poteau, Charges neige / vent, Assemblage boulonné, Eaux pluviales : composants React (calculs dans lib/ec3/).
-// - Autres modules : balisage d'origine (app/calculs/legacy/*.html) piloté par le script d'origine
-//   public/legacy/ec3.js, en attendant leur migration.
+// Page des calculs : onglets gérés par React. Chaque module est un composant React ;
+// ses calculs sont des fonctions pures dans lib/ec3/ (testées dans tests/).
 import { useEffect, useRef, useState } from "react";
 import ModulePoutre from "./poutre/ModulePoutre.js";
 import ModulePoteau from "./poteau/ModulePoteau.js";
 import ModuleCharges from "./charges/ModuleCharges.js";
 import ModuleAssemblage from "./assemblage/ModuleAssemblage.js";
 import ModulePluvial from "./pluvial/ModulePluvial.js";
+import ModuleSilo from "./silo/ModuleSilo.js";
 
 export const ONGLETS = [
-  { id: "poutre", titre: "Poutre" },
-  { id: "poteau", titre: "Poteau" },
-  { id: "charges", titre: "Charges neige / vent" },
-  { id: "assemblage", titre: "Assemblage boulonné" },
-  { id: "pluvial", titre: "Eaux pluviales" },
-  { id: "silo", titre: "Silo rectangulaire" },
+  { id: "poutre", titre: "Poutre", Module: ModulePoutre },
+  { id: "poteau", titre: "Poteau", Module: ModulePoteau },
+  { id: "charges", titre: "Charges neige / vent", Module: ModuleCharges },
+  { id: "assemblage", titre: "Assemblage boulonné", Module: ModuleAssemblage },
+  { id: "pluvial", titre: "Eaux pluviales", Module: ModulePluvial },
+  { id: "silo", titre: "Silo rectangulaire", Module: ModuleSilo },
 ];
 const ongletValide = id => ONGLETS.some(o => o.id === id);
-const MODULES_REACT = { poutre: ModulePoutre, poteau: ModulePoteau, charges: ModuleCharges, assemblage: ModuleAssemblage, pluvial: ModulePluvial };
 
-// Charge le script d'origine une seule fois, puis l'initialise sur le balisage posé dans la page.
-function lancerScriptOrigine() {
-  if (window.initEc3) { window.initEc3(); return; }
-  const script = document.createElement("script");
-  script.src = "/legacy/ec3.js";
-  script.onload = () => window.initEc3();
-  document.body.appendChild(script);
-}
-
-export default function Calculs({ fragments, accueil = "/" }) {
+export default function Calculs({ accueil = "/" }) {
   const [onglet, setOnglet] = useState("poutre");
-  const conteneurs = useRef({});
   const refOnglets = useRef(null);
 
   useEffect(() => {
-    // Le balisage d'origine est posé ici, hors de React : React ne le réécrit jamais ensuite
-    // (sinon il effacerait les résultats et les écouteurs posés par le script d'origine).
-    for (const [id, el] of Object.entries(conteneurs.current)) el.innerHTML = fragments[id];
-    lancerScriptOrigine();
     const lireAncre = () => {
       const id = location.hash.slice(1);
       if (ongletValide(id)) { setOnglet(id); window.scrollTo({ top: 0 }); }   // l'onglet s'ouvre en haut de page
@@ -48,7 +32,7 @@ export default function Calculs({ fragments, accueil = "/" }) {
     lireAncre();
     window.addEventListener("hashchange", lireAncre);
     return () => window.removeEventListener("hashchange", lireAncre);
-  }, [fragments]);
+  }, []);
 
   // Sur petit écran, garde l'onglet actif visible dans la barre défilante.
   useEffect(() => {
@@ -59,7 +43,6 @@ export default function Calculs({ fragments, accueil = "/" }) {
   const choisir = id => {
     setOnglet(id);
     history.replaceState(history.state, "", `#${id}`);
-    window.EC3_CALC?.[id]?.();   // recalcule un module d'origine à son affichage
     if (window.scrollY > 0) window.scrollTo({ top: 0 });
   };
 
@@ -89,11 +72,8 @@ export default function Calculs({ fragments, accueil = "/" }) {
           Outil d'essai, à valider avant tout usage professionnel.
         </div>
 
-        {Object.entries(MODULES_REACT).map(([id, Module]) => (
+        {ONGLETS.map(({ id, Module }) => (
           <div key={id} hidden={onglet !== id}><Module /></div>
-        ))}
-        {ONGLETS.filter(o => !MODULES_REACT[o.id]).map(o => (
-          <div key={o.id} hidden={onglet !== o.id} ref={el => { if (el) conteneurs.current[o.id] = el; }} />
         ))}
       </main>
     </>

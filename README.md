@@ -17,7 +17,8 @@ npm test         # tests des calculs (formules fermées et non-régression)
 
 ## Organisation
 
-Migration vers React en cours, module par module. Chaque module migré est séparé en deux couches :
+Migration vers React terminée : les six modules sont en React, le script d'origine (`public/legacy/ec3.js`) est supprimé.
+Chaque module est séparé en deux couches :
 les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 
 | Module | État | Calculs | Interface |
@@ -27,14 +28,15 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 | Charges neige / vent | **Migré** | `lib/ec3/charges.js` | `app/calculs/charges/` |
 | Assemblage boulonné | **Migré** | `lib/ec3/assemblage.js` | `app/calculs/assemblage/` |
 | Eaux pluviales | **Migré** | `lib/ec3/pluvial.js` | `app/calculs/pluvial/` |
-| Silo | Script d'origine | `public/legacy/ec3.js` | `app/calculs/legacy/*.html` |
+| Silo rectangulaire | **Migré (formules corrigées)** | `lib/ec3/silo.js` | `app/calculs/silo/` |
 
 - `lib/ec3/profils.js` : bibliothèque de profilés (IPE, HEA, HEB, HEM, UPN).
 - `lib/ec3/commun.js` : constantes et fonctions EC3 communes (γM, courbes α, χ, χLT, inerties de torsion).
 - `app/calculs/commun/Resultats.js` : affichage commun (verdict, ligne de vérification, copie de la note, champs).
 - `lib/format.js` : format des nombres en français.
 - `tests/` : tests `node:test`, sans dépendance.
-- `app/calculs/Calculs.js` : onglets (React). Pose le balisage d'origine des modules non migrés et lance `public/legacy/ec3.js`.
+- `app/calculs/Calculs.js` : en-tête et onglets (React).
+- `next.config.mjs` : `reactStrictMode` réactivé (il était coupé pour le script d'origine).
 - `app/calculs/calculs.css` : styles de la page des calculs.
 - `public/assets/` : photo de structure (accueil) et logo.
 
@@ -62,6 +64,35 @@ qui sous-estime la section), et mention du diamètre lu dans le tableau quand le
 
 Point à vérifier : les listes du tableau 3 (revêtement d'étanchéité) commencent à 170 mm. Pour une petite toiture-terrasse,
 le module retient donc 170 mm même quand un diamètre plus faible suffirait au sens du tableau 2.
+
+## Module Silo rectangulaire
+
+Migré **avec trois corrections de formules** (EN 1991-4, §5.2.1, remplissage des silos élancés). L'ancien script donnait
+des résultats faux, ce que montre l'équilibre vertical du grain (poids = p_v·A + U·n_zSk) : sur le cas par défaut (blé,
+6 × 6 m, h_c = 15 m, paroi D2), l'ancien script donnait 106,18·36 + 24·567,71 ≈ 17 447 kN pour un poids de 4 860 kN.
+
+1. p_ho = γ·K·z_o (éq. 5.4) : le script prenait γ·z_o (facteur K oublié).
+2. n_zSk = μ·p_ho·(z − z_o·Y_J) (éq. 5.7) : le facteur μ manquait.
+3. s = π·d_c/16 ≈ 0,2·d_c (éq. 5.12) : le script prenait d_c/16.
+
+| Cas par défaut, à la base | Ancien script | Nouveau |
+|---|---|---|
+| p_hf (kN/m²) | 57,34 | 30,96 |
+| p_wf (kN/m²) | 21,79 | 11,77 |
+| p_vf (kN/m²) | 106,18 | 57,34 |
+| n_zSk (kN/m) | 567,71 | 116,49 |
+| p_pf (kN/m²) | 5,39 | 2,91 |
+| p_pf,nc (kN/m²) | 1,94 | 1,05 |
+| s (m) | 0,38 | 1,18 |
+
+Tests (`tests/silo.test.js`) : asymptotes de Janssen, équilibre vertical à toute profondeur, pression hydrostatique près de
+la surface, valeurs de référence d'un calcul indépendant (script Python écrit à part). Le détail affiche le contrôle
+d'équilibre.
+
+Points à vérifier : d_c pris égal à 4A/U (figure 1.1d à confirmer pour une section rectangulaire) ; K et μ moyens du
+tableau E.1, alors que le tableau 3.1 demande pour la pression horizontale maximale K majoré (a_K) et μ minoré (a_μ) —
+les pressions sont donc probablement un peu sous-estimées. Non traités : silos intermédiaires et peu élancés (§5.3),
+charges de vidange (§5.2.2), coefficients partiels.
 
 ## Écarts volontaires avec le script d'origine (module Poutre)
 

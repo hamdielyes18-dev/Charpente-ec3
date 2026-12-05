@@ -3,13 +3,10 @@
 // Les composants sont ceux de l'application Next.js, sans modification.
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
-import "../public/legacy/ec3.js";               // définit window.initEc3 (modules non encore migrés)
 import Accueil from "../app/page.js";
 import Calculs, { ONGLETS } from "../app/calculs/Calculs.js";
 import css from "../app/calculs/calculs.css";
-import silo from "../app/calculs/legacy/silo.html";
 
-const fragments = { silo };
 const estCalcul = h => ONGLETS.some(o => o.id === h);
 
 function App() {
@@ -33,7 +30,7 @@ function App() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <Calculs fragments={fragments} accueil="#accueil" />
+      <Calculs accueil="#accueil" />
     </>
   );
 }
