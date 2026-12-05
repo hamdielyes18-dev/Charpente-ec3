@@ -35,16 +35,10 @@ function App() {
   if (vue === "accueil") return <div onClick={versCalcul}><Accueil /></div>;
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: css + RETOUR_CSS }} />
-      <a className="retour" href="#accueil">← Accueil</a>
-      <Calculs fragments={fragments} />
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <Calculs fragments={fragments} accueil="#accueil" />
     </>
   );
 }
-
-const RETOUR_CSS = `
-.retour { display:inline-block; margin:14px 0 0; font-size:.88rem; color:var(--accent); text-decoration:none; }
-.retour:hover { text-decoration:underline; }
-@media (min-width:930px) { .retour { position:absolute; left:max(14px, calc(50% - 450px)); top:0; } }`;
 
 createRoot(document.getElementById("app")).render(<App />);

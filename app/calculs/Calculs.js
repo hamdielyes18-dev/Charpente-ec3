@@ -28,9 +28,10 @@ function lancerScriptOrigine() {
   document.body.appendChild(script);
 }
 
-export default function Calculs({ fragments }) {
+export default function Calculs({ fragments, accueil = "/" }) {
   const [onglet, setOnglet] = useState("poutre");
   const conteneurs = useRef({});
+  const refOnglets = useRef(null);
 
   useEffect(() => {
     // Le balisage d'origine est posé ici, hors de React : React ne le réécrit jamais ensuite
@@ -39,41 +40,59 @@ export default function Calculs({ fragments }) {
     lancerScriptOrigine();
     const lireAncre = () => {
       const id = location.hash.slice(1);
-      if (ongletValide(id)) setOnglet(id);
+      if (ongletValide(id)) { setOnglet(id); window.scrollTo({ top: 0 }); }   // l'onglet s'ouvre en haut de page
     };
     lireAncre();
     window.addEventListener("hashchange", lireAncre);
     return () => window.removeEventListener("hashchange", lireAncre);
   }, [fragments]);
 
+  // Sur petit écran, garde l'onglet actif visible dans la barre défilante.
+  useEffect(() => {
+    const barre = refOnglets.current, actif = barre?.querySelector("button.active");
+    if (actif) barre.scrollLeft = actif.offsetLeft - (barre.clientWidth - actif.offsetWidth) / 2;   // sans défiler la page
+  }, [onglet]);
+
   const choisir = id => {
     setOnglet(id);
     history.replaceState(history.state, "", `#${id}`);
     window.EC3_CALC?.[id]?.();   // recalcule un module d'origine à son affichage
+    if (window.scrollY > 0) window.scrollTo({ top: 0 });
   };
 
   return (
-    <div className="wrap">
-      <h1>Calculs de charpente métallique - Version 2</h1>
-      <div className="sub">
-        Eurocode 3 (EN 1993-1-1 / 1-8) et Eurocodes 1 — annexes nationales françaises (γM0 = γM1 = 1,00 ; γM2 = 1,25).
-        Outil d'essai, à valider avant tout usage professionnel.
-      </div>
+    <>
+      <header className="entete">
+        <div className="entete-in">
+          <div className="entete-haut">
+            <a className="marque" href={accueil}><img src="/assets/logo-atm-bandeau.webp" alt="ATM Conception industrielle" width="92" height="38" /></a>
+            <h1>Calculs de charpente métallique - Version 2</h1>
+            <a className="lien-accueil" href={accueil}>← Accueil</a>
+          </div>
+          <nav className="tabs" ref={refOnglets} aria-label="Modules de calcul">
+            {ONGLETS.map(o => (
+              <button key={o.id} data-tab={o.id} className={onglet === o.id ? "active" : ""} aria-current={onglet === o.id ? "page" : undefined}
+                onClick={() => choisir(o.id)}>
+                {o.titre}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
 
-      <nav className="tabs">
-        {ONGLETS.map(o => (
-          <button key={o.id} data-tab={o.id} className={onglet === o.id ? "active" : ""} onClick={() => choisir(o.id)}>
-            {o.titre}
-          </button>
+      <main className="wrap">
+        <div className="sub">
+          Eurocode 3 (EN 1993-1-1 / 1-8) et Eurocodes 1 — annexes nationales françaises (γM0 = γM1 = 1,00 ; γM2 = 1,25).
+          Outil d'essai, à valider avant tout usage professionnel.
+        </div>
+
+        {Object.entries(MODULES_REACT).map(([id, Module]) => (
+          <div key={id} hidden={onglet !== id}><Module /></div>
         ))}
-      </nav>
-
-      {Object.entries(MODULES_REACT).map(([id, Module]) => (
-        <div key={id} hidden={onglet !== id}><Module /></div>
-      ))}
-      {ONGLETS.filter(o => !MODULES_REACT[o.id]).map(o => (
-        <div key={o.id} hidden={onglet !== o.id} ref={el => { if (el) conteneurs.current[o.id] = el; }} />
-      ))}
-    </div>
+        {ONGLETS.filter(o => !MODULES_REACT[o.id]).map(o => (
+          <div key={o.id} hidden={onglet !== o.id} ref={el => { if (el) conteneurs.current[o.id] = el; }} />
+        ))}
+      </main>
+    </>
   );
 }
