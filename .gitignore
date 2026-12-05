@@ -1,0 +1,8 @@
+# dépendances et builds
+node_modules/
+.next/
+out/
+# environnement
+.env*.local
+.DS_Store
+*.log

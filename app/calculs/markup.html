@@ -1,0 +1,265 @@
+<div class="wrap">
+  <h1>Calculs de charpente métallique</h1>
+  <div class="sub">Eurocode 3 (EN 1993-1-1 / 1-8) et Eurocodes 1 — annexes nationales françaises (γM0 = γM1 = 1,00 ; γM2 = 1,25). Outil d'essai, à valider avant tout usage professionnel.</div>
+
+  <nav class="tabs">
+    <button data-tab="poutre" class="active">Poutre</button>
+    <button data-tab="poteau">Poteau</button>
+    <button data-tab="charges">Charges neige / vent</button>
+    <button data-tab="assemblage">Assemblage boulonné</button>
+    <button data-tab="pluvial">Eaux pluviales</button>
+    <button data-tab="silo">Silo rectangulaire</button>
+  </nav>
+
+  <!-- ============ POUTRE ============ -->
+  <section id="poutre" class="panel active">
+    <div class="card">
+      <h2>1. Profilé, matériau, chargement</h2>
+      <div class="grid">
+        <div><label for="p-profil">Profilé</label><select id="p-profil" data-fill></select></div>
+        <div><label for="p-nuance">Nuance d'acier</label>
+          <select id="p-nuance"><option value="235">S235</option><option value="275" selected>S275</option><option value="355">S355</option></select></div>
+        <div><label for="p-L">Portée L (m)</label><input id="p-L" type="number" min="0.5" step="0.1" value="6"></div>
+        <div><label for="p-Lc">Longueur libre de déversement Lc (m)</label><input id="p-Lc" type="number" min="0.5" step="0.1" value="6">
+          <div class="hint">Distance entre maintiens latéraux. Par défaut : égale à L (pas de maintien).</div></div>
+        <div><label for="p-gk">Charge permanente g<sub>k</sub> (kN/m)</label><input id="p-gk" type="number" min="0" step="0.1" value="4"></div>
+        <div><label for="p-qk">Charge d'exploitation q<sub>k</sub> (kN/m)</label><input id="p-qk" type="number" min="0" step="0.1" value="6"></div>
+        <div><label for="p-flech">Limite de flèche</label>
+          <select id="p-flech"><option value="200">L/200</option><option value="250" selected>L/250</option><option value="300">L/300</option><option value="400">L/400</option><option value="500">L/500</option></select></div>
+      </div>
+      <div class="hint" style="margin-top:10px">Charge uniforme, appui simple. ELU : 1,35·g<sub>k</sub> + 1,50·q<sub>k</sub> ; ELS : g<sub>k</sub> + q<sub>k</sub>.</div>
+    </div>
+    <div class="card">
+      <h2>Charges ponctuelles et triangulaires</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Valeur</th><th>Position a (m)</th><th>Nature</th><th></th></tr></thead><tbody id="p-list"></tbody></table></div>
+      <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="copy" id="p-add-p">+ Charge ponctuelle</button>
+        <button class="copy" id="p-add-t">+ Charge triangulaire</button>
+      </div>
+      <div class="hint" style="margin-top:8px">Ponctuelle : valeur F en kN, position a depuis l'appui gauche. Triangulaire : valeur w en kN/m à l'appui droit, nulle à gauche, sur toute la portée. Les charges g<sub>k</sub> et q<sub>k</sub> de la section 1 restent uniformes.</div>
+    </div>
+    <div class="card">
+      <h2>2. Résultats</h2>
+      <div id="p-verdict"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Vérification</th><th>Sollicitation</th><th>Résistance</th><th>Taux</th><th></th></tr></thead><tbody id="p-res"></tbody></table></div>
+      <div id="p-notes"></div>
+      <div class="actions"><button class="copy" data-copy="p">Copier la note de calcul</button></div>
+    </div>
+    <div class="card"><h2>Détail des calculs</h2><div id="p-detail" class="formula"></div></div>
+    <div class="card"><h2>Schéma des charges</h2><div id="p-schema"></div></div>
+    <div class="card"><h2>Diagrammes des efforts</h2>
+      <div id="p-diagV"></div>
+      <div id="p-diagM" style="margin-top:10px"></div>
+      <div class="hint" style="margin-top:8px">Traits pointillés : résistance V<sub>pl,Rd</sub> (tranchant) et M<sub>c,Rd</sub> (moment). Le moment est tracé positif vers le haut (fibres tendues en partie basse).</div>
+      <div id="p-web" class="note" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- ============ POTEAU ============ -->
+  <section id="poteau" class="panel">
+    <div class="card">
+      <h2>1. Profilé, matériau, efforts</h2>
+      <div class="grid">
+        <div><label for="t-profil">Profilé</label><select id="t-profil" data-fill></select></div>
+        <div><label for="t-nuance">Nuance d'acier</label>
+          <select id="t-nuance"><option value="235">S235</option><option value="275" selected>S275</option><option value="355">S355</option></select></div>
+        <div><label for="t-N">Effort normal de compression N<sub>Ed</sub> (kN)</label><input id="t-N" type="number" min="0" step="10" value="600"></div>
+        <div><label for="t-Ly">Longueur de flambement L<sub>cr,y</sub> (m)</label><input id="t-Ly" type="number" min="0.5" step="0.1" value="4"></div>
+        <div><label for="t-Lz">Longueur de flambement L<sub>cr,z</sub> (m)</label><input id="t-Lz" type="number" min="0.5" step="0.1" value="4"></div>
+      </div>
+      <div class="hint" style="margin-top:10px">Courbes de flambement EC3 Tab. 6.2 pour profilés I laminés : h/b &gt; 1,2 et t<sub>f</sub> ≤ 40 mm → axe y-y courbe a, axe z-z courbe b.</div>
+    </div>
+    <div class="card">
+      <h2>2. Résultats</h2>
+      <div id="t-verdict"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Vérification</th><th>Sollicitation</th><th>Résistance</th><th>Taux</th><th></th></tr></thead><tbody id="t-res"></tbody></table></div>
+      <div id="t-notes"></div>
+      <div class="actions"><button class="copy" data-copy="t">Copier la note de calcul</button></div>
+    </div>
+    <div class="card"><h2>Détail des calculs</h2><div id="t-detail" class="formula"></div></div>
+    <div class="card"><h2>Schéma des charges et longueurs de flambement</h2><div id="t-schema"></div></div>
+    <div class="card"><h2>Flambement : courbes de réduction et formes</h2>
+      <div id="t-diagChi"></div>
+      <div id="t-diagForme" style="margin-top:10px"></div>
+      <div class="hint" style="margin-top:8px">Les points marquent (λ̄, χ) pour chaque axe. Plus le point est bas sur la courbe, plus la réduction de résistance est forte. Les formes de flambement sont schématiques (demi-sinusoïde), elles ne sont pas un calcul modal.</div>
+    </div>
+    <div class="card"><h2>Voilement local (classes de section)</h2>
+      <div id="t-voil"></div>
+    </div>
+  </section>
+
+  <!-- ============ CHARGES ============ -->
+  <section id="charges" class="panel">
+    <div class="card">
+      <h2>1. Neige (EN 1991-1-3)</h2>
+      <div class="grid">
+        <div><label for="c-zone">Zone de neige</label>
+          <select id="c-zone">
+            <option value="A1">A1</option><option value="A2" selected>A2</option><option value="B1">B1</option><option value="B2">B2</option>
+            <option value="C1">C1</option><option value="C2">C2</option><option value="D">D</option><option value="E">E</option>
+          </select>
+          <div class="hint">Zone à confirmer d'après l'annexe nationale et la carte de votre département.</div></div>
+        <div><label for="c-alt">Altitude du site A (m)</label><input id="c-alt" type="number" min="0" max="2000" step="10" value="150">
+          <div class="hint">Surcharge d'altitude ajoutée à s<sub>k0</sub> au-delà de 200 m (0 à 2000 m).</div></div>
+        <div><label for="c-mu">Coefficient de forme μ<sub>1</sub></label><input id="c-mu" type="number" min="0" max="1" step="0.05" value="0.8">
+          <div class="hint">0,8 pour toiture à pente ≤ 30°.</div></div>
+        <div><label for="c-ce">Coefficient d'exposition C<sub>e</sub></label><input id="c-ce" type="number" min="0.6" max="1.4" step="0.05" value="1"></div>
+        <div><label for="c-ct">Coefficient thermique C<sub>t</sub></label><input id="c-ct" type="number" min="0.5" max="1" step="0.05" value="1"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Vent (EN 1991-1-4)</h2>
+      <div class="grid">
+        <div><label for="c-region">Région de vent</label>
+          <select id="c-region">
+            <option value="1">Région 1 — v<sub>b,0</sub> 22 m/s</option>
+            <option value="2" selected>Région 2 — 24 m/s</option>
+            <option value="3">Région 3 — 26 m/s</option>
+            <option value="4">Région 4 — 28 m/s</option>
+          </select>
+          <div class="hint">Région à confirmer d'après la carte de l'annexe nationale.</div></div>
+        <div><label for="c-terrain">Catégorie de terrain</label>
+          <select id="c-terrain">
+            <option value="0">0 — mer, côte</option>
+            <option value="II" selected>II — campagne plate</option>
+            <option value="IIIa">IIIa — zone rurale boisée</option>
+            <option value="IIIb">IIIb — zone urbaine</option>
+            <option value="IV">IV — zone très urbaine</option>
+          </select></div>
+        <div><label for="c-z">Hauteur de référence z (m)</label><input id="c-z" type="number" min="1" step="0.5" value="8">
+          <div class="hint">Hauteur du point étudié (ex. hauteur à l'égout ou au faîtage).</div></div>
+        <div><label for="c-cpe">Coefficient de pression c<sub>pe</sub></label><input id="c-cpe" type="number" step="0.1" value="0.8">
+          <div class="hint">Positif = pression, négatif = dépression.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. Résultats</h2>
+      <div id="c-verdict"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Charge</th><th>Formule</th><th>Valeur</th></tr></thead><tbody id="c-res"></tbody></table></div>
+      <div id="c-notes"></div>
+      <div class="actions"><button class="copy" data-copy="c">Copier la note de calcul</button></div>
+    </div>
+    <div class="card"><h2>Détail des calculs</h2><div id="c-detail" class="formula"></div></div>
+  </section>
+
+  <!-- ============ ASSEMBLAGE ============ -->
+  <section id="assemblage" class="panel">
+    <div class="card">
+      <h2>1. Boulons et plaque</h2>
+      <div class="grid">
+        <div><label for="a-d">Diamètre du boulon</label>
+          <select id="a-d"><option value="12">M12</option><option value="16" selected>M16</option><option value="20">M20</option><option value="24">M24</option></select></div>
+        <div><label for="a-classe">Classe de boulon</label>
+          <select id="a-classe"><option value="4.6">4.6</option><option value="8.8" selected>8.8</option><option value="10.9">10.9</option></select></div>
+        <div><label for="a-plans">Plans de cisaillement m</label>
+          <select id="a-plans"><option value="1">1</option><option value="2" selected>2</option></select></div>
+        <div><label for="a-n">Nombre de boulons n</label><input id="a-n" type="number" min="1" step="1" value="4"></div>
+        <div><label for="a-e1">Distance de bord e<sub>1</sub> (mm)</label><input id="a-e1" type="number" min="10" step="5" value="40"></div>
+        <div><label for="a-t">Épaisseur de la plaque t (mm)</label><input id="a-t" type="number" min="3" step="1" value="10"></div>
+        <div><label for="a-fu">Résistance plaque f<sub>u</sub> (MPa)</label>
+          <select id="a-fu"><option value="360" selected>S235 (360)</option><option value="430">S275 (430)</option><option value="510">S355 (510)</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Efforts sur l'assemblage</h2>
+      <div class="grid">
+        <div><label for="a-V">Effort de cisaillement V<sub>Ed</sub> (kN)</label><input id="a-V" type="number" min="0" step="5" value="120"></div>
+        <div><label for="a-N">Effort de traction N<sub>Ed</sub> (kN)</label><input id="a-N" type="number" min="0" step="5" value="0"></div>
+      </div>
+      <div class="hint" style="margin-top:8px">Efforts totaux répartis également entre les boulons.</div>
+    </div>
+    <div class="card">
+      <h2>3. Résultats</h2>
+      <div id="a-verdict"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Vérification (par boulon)</th><th>Sollicitation</th><th>Résistance</th><th>Taux</th><th></th></tr></thead><tbody id="a-res"></tbody></table></div>
+      <div id="a-notes"></div>
+      <div class="actions"><button class="copy" data-copy="a">Copier la note de calcul</button></div>
+    </div>
+    <div class="card"><h2>Détail des calculs</h2><div id="a-detail" class="formula"></div></div>
+  </section>
+
+  <!-- ============ EAUX PLUVIALES ============ -->
+  <section id="pluvial" class="panel">
+    <div class="card">
+      <h2>1. Données générales</h2>
+      <div class="grid">
+        <div><label for="v-S">Surface de toiture en plan (m²)</label><input id="v-S" type="number" min="1" step="5" value="100"></div>
+        <div><label for="v-debit">Débit de pluie de calcul (l/min par m²)</label><input id="v-debit" type="number" min="0.5" step="0.5" value="3">
+          <div class="hint">DTU 60.11 : 3 l/min par m². Une valeur plus forte augmente les sections requises.</div></div>
+        <div><label for="v-ng">Nombre de gouttières ou chéneaux</label><input id="v-ng" type="number" min="1" step="1" value="1"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Chéneau ou gouttière (DTU 60.11, partie II, §2, tableau 1)</h2>
+      <div class="grid">
+        <div><label for="v-pente">Pente du conduit (mm/m)</label><input id="v-pente" type="number" min="0.5" max="20" step="0.5" value="5">
+          <div class="hint">Entre 1 et 20 mm/m. La colonne retenue est la pente tabulée immédiatement inférieure (calcul par excès).</div></div>
+        <div><label for="v-forme">Forme de la section</label>
+          <select id="v-forme">
+            <option value="1" selected>Demi-circulaire (tableau 1 tel quel)</option>
+            <option value="1.1">Rectangulaire ou trapézoïdale (+10 %)</option>
+            <option value="1.2">Triangulaire (+20 %)</option>
+          </select></div>
+        <div><label for="v-cs">Coefficient de sécurité sur le débit</label><input id="v-cs" type="number" min="1" step="0.05" value="1">
+          <div class="hint">1 = valeur de référence du DTU. Par exemple 1,2 pour majorer de 20 % la surface collectée.</div></div>
+        <div><label for="v-sprop">Section proposée (cm²) — facultatif</label><input id="v-sprop" type="number" min="1" step="1" placeholder="ex. 150">
+          <div class="hint">Si renseignée, le logiciel vérifie la section.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. Résultat gouttière / chéneau</h2>
+      <div id="v-res-g"></div>
+    </div>
+    <div class="card">
+      <h2>4. Tuyau de descente (DTU 60.11, partie II, §3)</h2>
+      <div class="grid">
+        <div><label for="v-nd">Nombre de descentes</label><input id="v-nd" type="number" min="1" step="1" value="1"></div>
+        <div><label for="v-mode">Cas de couverture</label>
+          <select id="v-mode">
+            <option value="31" selected>Sans revêtement d'étanchéité (tableau 2)</option>
+            <option value="32m">Revêtement d'étanchéité, moignon cylindrique (tableau 3)</option>
+            <option value="32c">Revêtement d'étanchéité, large cône ou cuvette (tableau 3)</option>
+          </select></div>
+        <div><label for="v-dmin">Diamètre intérieur minimal (mm)</label><input id="v-dmin" type="number" min="60" step="10" value="60">
+          <div class="hint">Minimum réglementaire : 60 mm.</div></div>
+        <div><label for="v-cs2">Coefficient de sécurité sur le débit</label><input id="v-cs2" type="number" min="1" step="0.05" value="1"></div>
+        <div><label for="v-dprop">Diamètre proposé (mm) — facultatif</label><input id="v-dprop" type="number" min="60" step="10" placeholder="ex. 100"></div>
+      </div>
+      <div class="hint" style="margin-top:10px">La surface desservie est celle de la toiture saisie en 1 ; elle est répartie entre les descentes. Au-delà de la capacité d'un tuyau, regrouper les descentes (§5).</div>
+    </div>
+    <div class="card">
+      <h2>5. Résultat descente</h2>
+      <div id="v-res-d"></div>
+    </div>
+    <div class="note"><strong>Source :</strong> DTU 60.11 partie II, tableaux 1, 2 et 3, lus sur les images du document (valeurs à vérifier). Le tableau 1 est établi pour des conduits demi-circulaires. Les tableaux 4 et 5 (trop-pleins, regroupements) ne sont pas encore intégrés.</div>
+  </section>
+
+  <!-- ============ SILO RECTANGULAIRE ============ -->
+  <section id="silo" class="panel">
+    <div class="card">
+      <h2>1. Géométrie et matériau (EN 1991-4, silo élancé, §5.2.1)</h2>
+      <div class="grid">
+        <div><label for="s-mat">Matériau ensilé (tableau E.1)</label><select id="s-mat" data-fill-silo></select></div>
+        <div><label for="s-mu">Type de paroi (frottement μ)</label>
+          <select id="s-mu"><option value="0">D1</option><option value="1" selected>D2</option><option value="2">D3</option></select></div>
+        <div><label for="s-a">Côté a en plan (m)</label><input id="s-a" type="number" min="0.5" step="0.1" value="6"></div>
+        <div><label for="s-b">Côté b en plan (m)</label><input id="s-b" type="number" min="0.5" step="0.1" value="6"></div>
+        <div><label for="s-hc">Hauteur de remplissage hc (m)</label><input id="s-hc" type="number" min="0.5" step="0.1" value="15"></div>
+        <div><label for="s-ef">Excentrement du talus ef (m)</label><input id="s-ef" type="number" min="0" step="0.05" value="0">
+          <div class="hint">0 si le remplissage est centré.</div></div>
+      </div>
+      <div class="hint" style="margin-top:10px">Valeurs caractéristiques : γ = poids spécifique maximal, K = coefficient moyen de contrainte latérale, μ = frottement moyen de paroi, C<sub>op</sub> = coefficient de référence (tableau E.1).</div>
+    </div>
+    <div class="card">
+      <h2>2. Résultats</h2>
+      <div id="s-verdict"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Grandeur</th><th>Formule</th><th>Valeur</th></tr></thead><tbody id="s-res"></tbody></table></div>
+      <div id="s-notes"></div>
+    </div>
+    <div class="card"><h2>Pressions en fonction de la profondeur (remplissage, valeurs caractéristiques)</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>z (m)</th><th>p<sub>hf</sub> (kN/m²)</th><th>p<sub>wf</sub> (kN/m²)</th><th>p<sub>vf</sub> (kN/m²)</th><th>n<sub>zSk</sub> (kN/m)</th></tr></thead><tbody id="s-prof"></tbody></table></div>
+    </div>
+    <div class="card"><h2>Détail des calculs</h2><div id="s-detail" class="formula"></div></div>
+    <div class="note"><strong>Limites :</strong> seuls les silos élancés (h<sub>c</sub>/d<sub>c</sub> ≥ 2) sont traités ; les silos d'élancement intermédiaire et peu élancés (§5.3) ne le sont pas. Les silos à angles arrondis sont hors norme (quatre faces planes supposées). La charge de vidange (§5.2.2) n'est pas calculée. Les coefficients partiels de charge (EN 1990) ne sont pas appliqués. Le coefficient C<sub>pf</sub> (éq. 5.9) et la valeur de μ sont à vérifier dans le texte de la norme.</div>
+  </section>
+</div>
