@@ -25,7 +25,8 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 | Poutre | **Migré** | `lib/ec3/poutre.js` | `app/calculs/poutre/` |
 | Poteau | **Migré** | `lib/ec3/poteau.js` | `app/calculs/poteau/` |
 | Charges neige / vent | **Migré** | `lib/ec3/charges.js` | `app/calculs/charges/` |
-| Assemblage, Eaux pluviales, Silo | Script d'origine | `public/legacy/ec3.js` | `app/calculs/legacy/*.html` |
+| Assemblage boulonné | **Migré** | `lib/ec3/assemblage.js` | `app/calculs/assemblage/` |
+| Eaux pluviales, Silo | Script d'origine | `public/legacy/ec3.js` | `app/calculs/legacy/*.html` |
 
 - `lib/ec3/profils.js` : bibliothèque de profilés (IPE, HEA, HEB, HEM, UPN).
 - `lib/ec3/commun.js` : constantes et fonctions EC3 communes (γM, courbes α, χ, χLT, inerties de torsion).
@@ -42,6 +43,14 @@ Migré sans changement de formule ni de valeur : les cinq résultats (s, qb, ce(
 d'origine sur cinq jeux de données (`tests/charges.test.js`). Le détail des calculs affiche en plus z0, zmin et kr, et signale
 quand z est remplacé par zmin. La recherche par code postal du cahier des charges n'est pas faite : elle attend le fichier
 `communes_charges_lookup.json`.
+
+## Module Assemblage boulonné
+
+Migré sans changement de formule ni de valeur : résistances F_v,Rd, F_b,Rd, F_t,Rd et les quatre taux identiques à ceux du
+script d'origine sur quatre jeux de données (`tests/assemblage.test.js`), et contrôlées sur les valeurs usuelles des
+tableaux de boulons (M16 8.8 : 60,3 kN par plan ; M20 8.8 : 94,1 kN par plan, 141,1 kN en traction). Le détail affiche en
+plus les trois termes du minimum de α_b. Limites inchangées : catégorie A seulement, k1 = 2,5 (pince e2 et entraxes non
+vérifiés), boulon de rive seulement (pas de α_d = p1/3d0 − 1/4), trou normal d0 = d + 2 mm.
 
 ## Écarts volontaires avec le script d'origine (module Poutre)
 

@@ -7,11 +7,10 @@ import "../public/legacy/ec3.js";               // définit window.initEc3 (modu
 import Accueil from "../app/page.js";
 import Calculs, { ONGLETS } from "../app/calculs/Calculs.js";
 import css from "../app/calculs/calculs.css";
-import assemblage from "../app/calculs/legacy/assemblage.html";
 import pluvial from "../app/calculs/legacy/pluvial.html";
 import silo from "../app/calculs/legacy/silo.html";
 
-const fragments = { assemblage, pluvial, silo };
+const fragments = { pluvial, silo };
 const estCalcul = h => ONGLETS.some(o => o.id === h);
 
 function App() {

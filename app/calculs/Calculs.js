@@ -1,13 +1,14 @@
 "use client";
 
 // Page des calculs : onglets gérés par React.
-// - Poutre, Poteau, Charges neige / vent : composants React (calculs dans lib/ec3/).
+// - Poutre, Poteau, Charges neige / vent, Assemblage boulonné : composants React (calculs dans lib/ec3/).
 // - Autres modules : balisage d'origine (app/calculs/legacy/*.html) piloté par le script d'origine
 //   public/legacy/ec3.js, en attendant leur migration.
 import { useEffect, useRef, useState } from "react";
 import ModulePoutre from "./poutre/ModulePoutre.js";
 import ModulePoteau from "./poteau/ModulePoteau.js";
 import ModuleCharges from "./charges/ModuleCharges.js";
+import ModuleAssemblage from "./assemblage/ModuleAssemblage.js";
 
 export const ONGLETS = [
   { id: "poutre", titre: "Poutre" },
@@ -18,7 +19,7 @@ export const ONGLETS = [
   { id: "silo", titre: "Silo rectangulaire" },
 ];
 const ongletValide = id => ONGLETS.some(o => o.id === id);
-const MODULES_REACT = { poutre: ModulePoutre, poteau: ModulePoteau, charges: ModuleCharges };
+const MODULES_REACT = { poutre: ModulePoutre, poteau: ModulePoteau, charges: ModuleCharges, assemblage: ModuleAssemblage };
 
 // Charge le script d'origine une seule fois, puis l'initialise sur le balisage posé dans la page.
 function lancerScriptOrigine() {

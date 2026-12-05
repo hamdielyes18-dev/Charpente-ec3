@@ -1,80 +1,15 @@
-// Script d'origine (calculs_charpente_ec3.html) en cours de migration vers React : les modules Poutre, Poteau et Charges neige / vent sont passés dans lib/ec3/ et app/calculs/.
+// Script d'origine (calculs_charpente_ec3.html) en cours de migration vers React : les modules Poutre, Poteau, Charges neige / vent et Assemblage boulonné sont passés dans lib/ec3/ et app/calculs/.
 window.initEc3 = function initEc3() {
-// ============ DONNÉES ============
-// Boulons : aire résistante As (mm²), diamètre d, trou d0 = d + 2 mm
-const BOLT = { 12:{As:84.3,d:12}, 16:{As:157,d:16}, 20:{As:245,d:20}, 24:{As:353,d:24} };
-const FUB = { "4.6":400, "8.8":800, "10.9":1000 };
-const ALPHA_V = { "4.6":0.6, "8.8":0.6, "10.9":0.5 };
-
-const GM2 = 1.25;
 const $ = id => document.getElementById(id);
 const fmt = (x, d = 1) => Number(x).toLocaleString("fr-FR", { minimumFractionDigits:d, maximumFractionDigits:d });
 
 // ============ UTILITAIRES DE CALCUL ============
-// Rendu générique : lignes [nom, sollicitation, résistance, taux]
-function ligne(nom, sol, res, taux) {
-  const ok = taux <= 1, pct = Math.min(taux * 100, 100);
-  return `<tr><td>${nom}</td><td class="num">${sol}</td><td class="num">${res}</td>
-    <td class="num"><strong>${fmt(taux * 100, 0)} %</strong></td>
-    <td style="min-width:110px"><div class="bar"><span class="${ok ? "" : "ko"}" style="width:${pct}%"></span></div>
-    <span class="badge ${ok ? "ok" : "ko"}">${ok ? "OK" : "NON VÉRIFIÉ"}</span></td></tr>`;
-}
-
-function afficher(prefix, rows, notes, detail) {
-  const max = Math.max(...rows.map(r => r[3]));
-  const ok = max <= 1;
-  $(prefix + "-verdict").innerHTML = `<div class="verdict ${ok ? "ok" : "ko"}"><span>${ok ? "✔" : "✖"}</span>
-    <div>${ok ? "Vérification satisfaite" : "Vérification non satisfaite"}<small>Taux maximal : ${fmt(max * 100, 0)} %</small></div></div>`;
-  $(prefix + "-res").innerHTML = rows.map(r => ligne(...r)).join("");
-  $(prefix + "-notes").innerHTML = notes ? `<div class="note">${notes}</div>` : "";
-  $(prefix + "-detail").innerHTML = detail;
-}
-
 function erreur(prefix, msg) {
   $(prefix + "-verdict").innerHTML = `<div class="verdict ko"><span>✖</span><div>${msg}</div></div>`;
   $(prefix + "-res").innerHTML = ""; $(prefix + "-notes").innerHTML = ""; $(prefix + "-detail").innerHTML = "";
 }
 
 const valide = (...xs) => xs.every(x => Number.isFinite(x));
-
-// ============ MODULE 4 : ASSEMBLAGE BOULONNÉ ============
-function calcAssemblage() {
-  const d = +$("a-d").value, b = BOLT[d];
-  const cls = $("a-classe").value, fub = FUB[cls], av = ALPHA_V[cls];
-  const m = +$("a-plans").value, n = +$("a-n").value, e1 = +$("a-e1").value;
-  const t = +$("a-t").value, fu = +$("a-fu").value;
-  const V = +$("a-V").value, N = +$("a-N").value;
-  if (!valide(n, e1, t, V, N) || n < 1 || t <= 0) return erreur("a", "Vérifiez les données (nombre de boulons ≥ 1, épaisseur > 0).");
-
-  const d0 = d + 2;
-  const Fv = av * fub * b.As * m / GM2 / 1000;           // kN par boulon (cisaillement, section résistante)
-  const alphaB = Math.min(e1 / (3 * d0), fub / fu, 1);   // EC3 Tab. 3.4 (direction de l'effort)
-  const Fb = 2.5 * alphaB * fu * d * t / GM2 / 1000;     // kN par boulon (pression diamétrale, k1 = 2,5)
-  const Ft = 0.9 * fub * b.As / GM2 / 1000;              // kN par boulon (traction, k2 = 0,9)
-
-  const Fvd = V / n, Ftd = N / n;                        // kN par boulon
-  const tauxV = Fvd / Fv, tauxB = Fvd / Fb, tauxT = Ftd / Ft;
-  const tauxI = Fvd / Fv + Ftd / (1.4 * Ft);             // EC3 Tab. 3.4 : interaction cisaillement-traction
-
-  const rows = [
-    ["Cisaillement du boulon", `F<sub>v,Ed</sub> = ${fmt(Fvd, 1)} kN`, `F<sub>v,Rd</sub> = ${fmt(Fv, 1)} kN`, tauxV],
-    ["Pression diamétrale", `F<sub>v,Ed</sub> = ${fmt(Fvd, 1)} kN`, `F<sub>b,Rd</sub> = ${fmt(Fb, 1)} kN`, tauxB],
-    ["Traction du boulon", `F<sub>t,Ed</sub> = ${fmt(Ftd, 1)} kN`, `F<sub>t,Rd</sub> = ${fmt(Ft, 1)} kN`, tauxT],
-    ["Interaction cis. + trac.", `F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>)`, `≤ 1`, tauxI]
-  ];
-
-  const notes = `<strong>Hypothèses :</strong> boulons non précontraints (catégorie A), section résistante A<sub>s</sub> prise pour le cisaillement (plan dans les filets, prudent). Distance e<sub>1</sub> donnée par l'utilisateur ; pas de vérification des pinces e<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub>, ni de la section nette de la plaque, ni de l'effet de levier en traction.`;
-
-  const detail = `
-    d = M${d}, classe ${cls} → f<sub>ub</sub> = ${fub} MPa, A<sub>s</sub> = ${b.As} mm², d<sub>0</sub> = ${d0} mm<br>
-    F<sub>v,Rd</sub> = α<sub>v</sub>·f<sub>ub</sub>·A<sub>s</sub>·m/γ<sub>M2</sub> = ${av}·${fub}·${b.As}·${m}/1,25 = <strong>${fmt(Fv, 1)} kN</strong><br>
-    α<sub>b</sub> = min(e<sub>1</sub>/(3d<sub>0</sub>) ; f<sub>ub</sub>/f<sub>u</sub> ; 1) = <strong>${fmt(alphaB, 3)}</strong><br>
-    F<sub>b,Rd</sub> = 2,5·α<sub>b</sub>·f<sub>u</sub>·d·t/γ<sub>M2</sub> = <strong>${fmt(Fb, 1)} kN</strong><br>
-    F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub> = <strong>${fmt(Ft, 1)} kN</strong><br>
-    Efforts par boulon : V/n = ${fmt(V, 1)}/${n} = ${fmt(Fvd, 2)} kN ; N/n = ${fmt(Ftd, 2)} kN`;
-
-  afficher("a", rows, notes, detail);
-}
 
 // ============ MODULE 5 : EAUX PLUVIALES (DTU 60.11, partie II) ============
 // Tableau 1 : section de gouttière demi-circulaire (cm²), surface en plan (m²) x pente (mm/m)
@@ -273,7 +208,7 @@ function calcSilo() {
 // ============ NAVIGATION ============
 // Les onglets et l'ouverture par #ancre sont gérés par React (app/calculs/Calculs.js),
 // qui appelle window.EC3_CALC[module]() à l'affichage d'un onglet.
-const CALC = { assemblage: calcAssemblage, pluvial: calcPluvial, silo: calcSilo };
+const CALC = { pluvial: calcPluvial, silo: calcSilo };
 window.EC3_CALC = CALC;
 // Seulement les modules de ce script (les modules React gèrent leurs propres champs).
 document.querySelectorAll(".panel input, .panel select").forEach(el => {
@@ -281,17 +216,6 @@ document.querySelectorAll(".panel input, .panel select").forEach(el => {
   if (!calc) return;
   el.addEventListener("input", calc);
   el.addEventListener("change", calc);
-});
-document.querySelectorAll("button.copy[data-copy]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const pre = btn.dataset.copy;
-    const tbl = $(pre + "-res").closest("table");
-    const txt = [$(pre + "-verdict").innerText, tbl ? tbl.innerText : "", $(pre + "-detail").innerText].join("\n\n");
-    navigator.clipboard.writeText(txt).then(
-      () => { btn.textContent = "Copié ✔"; setTimeout(() => btn.textContent = "Copier la note de calcul", 1500); },
-      () => alert(txt)
-    );
-  });
 });
 Object.values(CALC).forEach(f => f());
 };
