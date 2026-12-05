@@ -1,0 +1,222 @@
+"use client";
+
+// Module Poutre en React. Les calculs sont dans lib/ec3/poutre.js ; ce composant ne fait que la saisie et l'affichage.
+import { useMemo, useRef, useState } from "react";
+import { PROFILS } from "../../../lib/ec3/profils.js";
+import { calculerPoutre, LIMITES_FLECHE } from "../../../lib/ec3/poutre.js";
+import { fmt } from "../../../lib/format.js";
+import Diagramme from "./Diagramme.js";
+import SchemaPoutre from "./SchemaPoutre.js";
+
+const INDEX_DEFAUT = PROFILS.findIndex(p => p.n === "IPE 300");
+const nombre = s => +s;   // même conversion que le script d'origine (champ vide → 0)
+
+// "M_c,Rd" → M<sub>c,Rd</sub>
+function Sym({ s }) {
+  const [base, indice] = s.split("_");
+  return indice ? <>{base}<sub>{indice}</sub></> : <>{base}</>;
+}
+
+function LigneVerif({ v }) {
+  const ok = v.taux <= 1, pct = Math.min(v.taux * 100, 100);
+  return (
+    <tr>
+      <td>{v.nom}</td>
+      <td className="num"><Sym s={v.sym} /> = {fmt(v.sol, 1)} {v.unite}</td>
+      <td className="num"><Sym s={v.symR} /> = {fmt(v.res, 1)} {v.unite}</td>
+      <td className="num"><strong>{fmt(v.taux * 100, 0)} %</strong></td>
+      <td style={{ minWidth: 110 }}>
+        <div className="bar"><span className={ok ? "" : "ko"} style={{ width: `${pct}%` }} /></div>
+        <span className={`badge ${ok ? "ok" : "ko"}`}>{ok ? "OK" : "NON VÉRIFIÉ"}</span>
+      </td>
+    </tr>
+  );
+}
+
+function Detail({ r }) {
+  const p = r.profil;
+  return (
+    <div className="formula">
+      Charges ELU : 1,35·G + 1,50·Q (G : g<sub>k</sub> et charges permanentes ; Q : q<sub>k</sub> et charges d'exploitation)<br />
+      M<sub>Ed</sub> = max |M(x)| = <strong>{fmt(r.MEd, 2)} kN·m</strong> ; V<sub>Ed</sub> = max |V(x)| = <strong>{fmt(r.VEd, 2)} kN</strong><br />
+      M<sub>c,Rd</sub> = W<sub>pl,y</sub>·f<sub>y</sub>/γ<sub>M0</sub> = {fmt(p.Wpl, 1)}·10³·{r.fy}/1,00 = <strong>{fmt(r.MRd, 2)} kN·m</strong><br /><br />
+      I<sub>z</sub> = {fmt(r.g.Iz / 1e4, 1)} cm⁴ — I<sub>t</sub> ≈ {fmt(r.g.It / 1e4, 2)} cm⁴ — I<sub>w</sub> ≈ {fmt(r.g.Iw / 1e6, 0)}·10³ cm⁶<br />
+      M<sub>cr</sub> = <strong>{fmt(r.Mcr / 1e6, 1)} kN·m</strong> ; λ̄<sub>LT</sub> = <strong>{fmt(r.lamLT, 3)}</strong> — courbe {r.cLT} (α<sub>LT</sub> = {r.alphaLT})<br />
+      χ<sub>LT</sub> = <strong>{fmt(r.chi, 3)}</strong> ; M<sub>b,Rd</sub> = <strong>{fmt(r.MbRd, 2)} kN·m</strong><br /><br />
+      h<sub>w</sub> = {fmt(r.hw, 1)} mm ; A<sub>v</sub> retenu = <strong>{fmt(r.Av / 100, 2)} cm²</strong> → V<sub>pl,Rd</sub> = <strong>{fmt(r.VplRd, 2)} kN</strong><br /><br />
+      δ<sub>max</sub> (ELS, G + Q) = <strong>{fmt(r.delta, 2)} mm</strong> ; δ<sub>adm</sub> = L/{r.lim} = {fmt(r.deltaAdm, 2)} mm
+    </div>
+  );
+}
+
+let prochainId = 1;
+
+export default function ModulePoutre() {
+  const [profil, setProfil] = useState(String(INDEX_DEFAUT));
+  const [fy, setFy] = useState("275");
+  const [L, setL] = useState("6");
+  const [Lc, setLc] = useState("6");
+  const [gk, setGk] = useState("4");
+  const [qk, setQk] = useState("6");
+  const [lim, setLim] = useState("250");
+  const [charges, setCharges] = useState([]);   // valeurs saisies (texte) : { id, type, valeur, position, nature }
+  const [copie, setCopie] = useState(false);
+  const refResultats = useRef(null), refDetail = useRef(null);
+
+  const chargesNum = charges.map(c => ({ ...c, valeur: nombre(c.valeur), position: nombre(c.position) }));
+  const r = useMemo(() => calculerPoutre({
+    profil: PROFILS[+profil], fy: nombre(fy), L: nombre(L), Lc: nombre(Lc) || nombre(L),
+    gk: nombre(gk), qk: nombre(qk), limFleche: nombre(lim), charges: chargesNum,
+  }), [profil, fy, L, Lc, gk, qk, lim, charges]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ajouter = type => setCharges(cs => [...cs,
+    { id: prochainId++, type, valeur: type === "p" ? "10" : "2", position: "3", nature: "Q" }]);
+  const modifier = (id, champ, val) => setCharges(cs => cs.map(c => c.id === id ? { ...c, [champ]: val } : c));
+  const supprimer = id => setCharges(cs => cs.filter(c => c.id !== id));
+
+  const copier = () => {
+    const verdict = refResultats.current.querySelector(".verdict")?.innerText ?? "";
+    const tableau = refResultats.current.querySelector("table")?.innerText ?? "";
+    const txt = [verdict, tableau, refDetail.current?.innerText ?? ""].join("\n\n");
+    navigator.clipboard.writeText(txt).then(
+      () => { setCopie(true); setTimeout(() => setCopie(false), 1500); },
+      () => alert(txt));
+  };
+
+  const champ = (id, label, val, set, attrs = {}, aide) => (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type="number" value={val} onChange={e => set(e.target.value)} {...attrs} />
+      {aide && <div className="hint">{aide}</div>}
+    </div>
+  );
+
+  return (
+    <section id="poutre" className="panel active">
+      <div className="card">
+        <h2>1. Profilé, matériau, chargement</h2>
+        <div className="grid">
+          <div>
+            <label htmlFor="p-profil">Profilé</label>
+            <select id="p-profil" value={profil} onChange={e => setProfil(e.target.value)}>
+              {PROFILS.map((p, i) => <option key={p.n} value={i}>{p.n}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="p-nuance">Nuance d'acier</label>
+            <select id="p-nuance" value={fy} onChange={e => setFy(e.target.value)}>
+              <option value="235">S235</option><option value="275">S275</option><option value="355">S355</option>
+            </select>
+          </div>
+          {champ("p-L", "Portée L (m)", L, setL, { min: 0.5, step: 0.1 })}
+          {champ("p-Lc", "Longueur libre de déversement Lc (m)", Lc, setLc, { min: 0.5, step: 0.1 },
+            "Distance entre maintiens latéraux. Par défaut : égale à L (pas de maintien).")}
+          {champ("p-gk", <>Charge permanente g<sub>k</sub> (kN/m)</>, gk, setGk, { min: 0, step: 0.1 })}
+          {champ("p-qk", <>Charge d'exploitation q<sub>k</sub> (kN/m)</>, qk, setQk, { min: 0, step: 0.1 })}
+          <div>
+            <label htmlFor="p-flech">Limite de flèche</label>
+            <select id="p-flech" value={lim} onChange={e => setLim(e.target.value)}>
+              {LIMITES_FLECHE.map(n => <option key={n} value={n}>L/{n}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="hint" style={{ marginTop: 10 }}>
+          Charge uniforme, appui simple. ELU : 1,35·g<sub>k</sub> + 1,50·q<sub>k</sub> ; ELS : g<sub>k</sub> + q<sub>k</sub>.
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>Charges ponctuelles et triangulaires</h2>
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>Type</th><th>Valeur</th><th>Position a (m)</th><th>Nature</th><th></th></tr></thead>
+            <tbody id="p-list">
+              {charges.map(c => (
+                <tr key={c.id} data-type={c.type}>
+                  <td>{c.type === "p" ? "Ponctuelle" : "Triangulaire"}</td>
+                  <td><input className="pv" type="number" step="0.5" value={c.valeur} onChange={e => modifier(c.id, "valeur", e.target.value)} /></td>
+                  {c.type === "p"
+                    ? <td><input className="pa" type="number" min="0" step="0.1" value={c.position} onChange={e => modifier(c.id, "position", e.target.value)} /></td>
+                    : <td className="hint">toute la portée</td>}
+                  <td>
+                    <select className="pc" value={c.nature} onChange={e => modifier(c.id, "nature", e.target.value)}>
+                      <option value="Q">Exploitation Q</option><option value="G">Permanente G</option>
+                    </select>
+                  </td>
+                  <td><button className="del" title="Supprimer" onClick={() => supprimer(c.id)}>✕</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="actions" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="copy" id="p-add-p" onClick={() => ajouter("p")}>+ Charge ponctuelle</button>
+          <button className="copy" id="p-add-t" onClick={() => ajouter("t")}>+ Charge triangulaire</button>
+        </div>
+        <div className="hint" style={{ marginTop: 8 }}>
+          Ponctuelle : valeur F en kN, position a depuis l'appui gauche. Triangulaire : valeur w en kN/m à l'appui droit,
+          nulle à gauche, sur toute la portée. Les charges g<sub>k</sub> et q<sub>k</sub> de la section 1 restent uniformes.
+        </div>
+      </div>
+
+      <div className="card" ref={refResultats}>
+        <h2>2. Résultats</h2>
+        <div id="p-verdict">
+          {r.erreur
+            ? <div className="verdict ko"><span>✖</span><div>{r.erreur}</div></div>
+            : <div className={`verdict ${r.ok ? "ok" : "ko"}`}><span>{r.ok ? "✔" : "✖"}</span>
+                <div>{r.ok ? "Vérification satisfaite" : "Vérification non satisfaite"}<small>Taux maximal : {fmt(r.tauxMax * 100, 0)} %</small></div></div>}
+        </div>
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>Vérification</th><th>Sollicitation</th><th>Résistance</th><th>Taux</th><th></th></tr></thead>
+            <tbody id="p-res">{!r.erreur && r.verifs.map(v => <LigneVerif key={v.cle} v={v} />)}</tbody>
+          </table>
+        </div>
+        <div id="p-notes">
+          {!r.erreur && (
+            <div className="note">
+              <strong>Hypothèses :</strong> classe de section 1 ou 2 supposée. Déversement pour une longueur libre
+              L<sub>c</sub> = {fmt(r.Lc, 2)} m ; C<sub>1</sub> = 1,132 valable pour une charge uniforme seulement
+              {r.c1Approche && " : pour les charges ponctuelles et triangulaires, le moment critique est approché (à valider)"}.
+              {r.g.catalogue ? " Iz, It et Iw du catalogue." : " It approximatif (côté sécurité)."} Voilement de l'âme et assemblages non traités.
+            </div>
+          )}
+        </div>
+        <div className="actions">
+          <button className="copy" onClick={copier} disabled={!!r.erreur}>{copie ? "Copié ✔" : "Copier la note de calcul"}</button>
+        </div>
+      </div>
+
+      <div className="card"><h2>Détail des calculs</h2>
+        <div id="p-detail" ref={refDetail}>{!r.erreur && <Detail r={r} />}</div>
+      </div>
+
+      {!r.erreur && (
+        <>
+          <div className="card"><h2>Schéma des charges</h2>
+            <div id="p-schema"><SchemaPoutre L={r.L} gk={r.gk} qk={r.qk} charges={chargesNum} /></div>
+          </div>
+          <div className="card"><h2>Diagrammes des efforts</h2>
+            <div id="p-diagV">
+              <Diagramme titre="Effort tranchant V(x) (kN)" X={r.elu.X} Y={r.elu.V} unite="kN" couleur="#1f5fa8" resistance={r.VplRd} symetrique />
+            </div>
+            <div id="p-diagM" style={{ marginTop: 10 }}>
+              <Diagramme titre="Moment fléchissant M(x) (kN·m)" X={r.elu.X} Y={r.elu.M} unite="kN·m" couleur="#b42318" resistance={r.MRd} />
+            </div>
+            <div className="hint" style={{ marginTop: 8 }}>
+              Traits pointillés : résistance V<sub>pl,Rd</sub> (tranchant) et M<sub>c,Rd</sub> (moment).
+              Le moment est tracé positif vers le haut (fibres tendues en partie basse).
+            </div>
+            <div id="p-web" className="note">
+              <strong>Voilement de l'âme en cisaillement :</strong> h<sub>w</sub>/t<sub>w</sub> = {fmt(r.ame.ratio, 1)} ;
+              limite sans raidisseur 72ε/η = {fmt(r.ame.lim, 1)} → {r.ame.ok
+                ? "pas de voilement à vérifier (EN 1993-1-5)"
+                : "limite dépassée : vérification du voilement par cisaillement à conduire (raidisseurs ou calcul complet)"}.
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

@@ -1,125 +1,8 @@
-// Généré à partir de calculs_charpente_ec3.html : script d'origine inchangé (lignes 329-1271).
+// Script d'origine (calculs_charpente_ec3.html) en cours de migration vers React : le module Poutre est passé dans lib/ec3/poutre.js et app/calculs/poutre/.
 window.initEc3 = function initEc3() {
 // ============ DONNÉES ============
-// Profilés IPE : caractéristiques indicatives (catalogue usuel). À valider sur le catalogue fournisseur.
-// h, b, tw, tf, r en mm ; A en cm² ; Iy en cm⁴ ; Wpl,y en cm³ ; m en kg/m
-const IPE = [
-  { n:"IPE 100", h:100, b:55,  tw:4.1, tf:5.7,  r:7,  A:10.3, Iy:171,   Wpl:39.4,  m:8.1 },
-  { n:"IPE 120", h:120, b:64,  tw:4.4, tf:6.3,  r:7,  A:13.2, Iy:318,   Wpl:60.7,  m:10.4 },
-  { n:"IPE 140", h:140, b:73,  tw:4.7, tf:6.9,  r:7,  A:16.4, Iy:541,   Wpl:88.3,  m:12.9 },
-  { n:"IPE 160", h:160, b:82,  tw:5.0, tf:7.4,  r:9,  A:20.1, Iy:869,   Wpl:124,   m:15.8 },
-  { n:"IPE 180", h:180, b:91,  tw:5.3, tf:8.0,  r:9,  A:23.9, Iy:1317,  Wpl:166,   m:18.8 },
-  { n:"IPE 200", h:200, b:100, tw:5.6, tf:8.5,  r:12, A:28.5, Iy:1943,  Wpl:221,   m:22.4 },
-  { n:"IPE 220", h:220, b:110, tw:5.9, tf:9.2,  r:12, A:33.4, Iy:2772,  Wpl:285,   m:26.2 },
-  { n:"IPE 240", h:240, b:120, tw:6.2, tf:9.8,  r:15, A:39.1, Iy:3892,  Wpl:367,   m:30.7 },
-  { n:"IPE 270", h:270, b:135, tw:6.6, tf:10.2, r:15, A:45.9, Iy:5790,  Wpl:484,   m:36.1 },
-  { n:"IPE 300", h:300, b:150, tw:7.1, tf:10.7, r:15, A:53.8, Iy:8356,  Wpl:628,   m:42.2 },
-  { n:"IPE 330", h:330, b:160, tw:7.5, tf:11.5, r:18, A:62.6, Iy:11770, Wpl:804,   m:49.1 },
-  { n:"IPE 360", h:360, b:170, tw:8.0, tf:12.7, r:18, A:72.7, Iy:16270, Wpl:1019,  m:57.1 },
-  { n:"IPE 400", h:400, b:180, tw:8.6, tf:13.5, r:21, A:84.5, Iy:23130, Wpl:1307,  m:66.3 },
-  { n:"IPE 450", h:450, b:190, tw:9.4, tf:14.6, r:21, A:98.8, Iy:33740, Wpl:1702,  m:77.6 },
-  { n:"IPE 500", h:500, b:200, tw:10.2,tf:16,   r:21, A:116,  Iy:48200, Wpl:2194,  m:90.7 }
-];
-
-// UPN : valeurs du catalogue ArcelorMittal (PROFIL_LAMINE_A_CHAUD.pdf), S235-S355.
-// Iz, It en cm⁴ ; Iw en cm⁶ (catalogue). Profilés en U : méthode de flambement et de déversement à valider (voir courbeFl et courbeLT).
-const UPN = [
-  { n:"UPN 50",  t:"UPN", h:50,  b:38,  tw:5.0,  tf:7.0,  r:7.0,  A:7.12,  Iy:26.4,  Wpl:13.1,  Iz:9.12,  It:1.12, Iw:30,     m:5.59 },
-  { n:"UPN 65",  t:"UPN", h:65,  b:42,  tw:5.5,  tf:7.5,  r:7.5,  A:9.03,  Iy:57.5,  Wpl:21.7,  Iz:14.1,  It:1.61, Iw:80,     m:7.09 },
-  { n:"UPN 80",  t:"UPN", h:80,  b:45,  tw:6.0,  tf:8.0,  r:8.0,  A:11.0,  Iy:106,   Wpl:32.3,  Iz:19.4,  It:2.20, Iw:180,    m:8.64 },
-  { n:"UPN 100", t:"UPN", h:100, b:50,  tw:6.0,  tf:8.5,  r:8.5,  A:13.5,  Iy:206,   Wpl:49.0,  Iz:29.3,  It:2.81, Iw:410,    m:10.6 },
-  { n:"UPN 120", t:"UPN", h:120, b:55,  tw:7.0,  tf:9.0,  r:9.0,  A:17.0,  Iy:364,   Wpl:72.6,  Iz:43.2,  It:4.15, Iw:900,    m:13.4 },
-  { n:"UPN 140", t:"UPN", h:140, b:60,  tw:7.0,  tf:10.0, r:10.0, A:20.4,  Iy:605,   Wpl:103,   Iz:62.7,  It:5.68, Iw:1800,   m:16.0 },
-  { n:"UPN 160", t:"UPN", h:160, b:65,  tw:7.5,  tf:10.5, r:10.5, A:24.0,  Iy:925,   Wpl:138,   Iz:85.3,  It:7.39, Iw:3260,   m:18.8 },
-  { n:"UPN 180", t:"UPN", h:180, b:70,  tw:8.0,  tf:11.0, r:11.0, A:28.0,  Iy:1350,  Wpl:179,   Iz:114,   It:9.55, Iw:5570,   m:22.0 },
-  { n:"UPN 200", t:"UPN", h:200, b:75,  tw:8.5,  tf:11.5, r:11.5, A:32.2,  Iy:1910,  Wpl:228,   Iz:148,   It:11.9, Iw:9070,   m:25.3 },
-  { n:"UPN 220", t:"UPN", h:220, b:80,  tw:9.0,  tf:12.5, r:12.5, A:37.4,  Iy:2690,  Wpl:292,   Iz:197,   It:16.0, Iw:14600,  m:29.4 },
-  { n:"UPN 240", t:"UPN", h:240, b:85,  tw:9.5,  tf:13.0, r:13.0, A:42.3,  Iy:3600,  Wpl:358,   Iz:248,   It:19.7, Iw:22100,  m:33.2 },
-  { n:"UPN 260", t:"UPN", h:260, b:90,  tw:10.0, tf:14.0, r:14.0, A:48.3,  Iy:4820,  Wpl:442,   Iz:317,   It:25.5, Iw:33300,  m:37.9 },
-  { n:"UPN 280", t:"UPN", h:280, b:95,  tw:10.0, tf:15.0, r:15.0, A:53.3,  Iy:6280,  Wpl:532,   Iz:399,   It:31.0, Iw:48500,  m:41.8 },
-  { n:"UPN 300", t:"UPN", h:300, b:100, tw:10.0, tf:16.0, r:16.0, A:58.8,  Iy:8030,  Wpl:632,   Iz:495,   It:37.4, Iw:69100,  m:46.2 },
-  { n:"UPN 320", t:"UPN", h:320, b:100, tw:14.0, tf:17.5, r:17.5, A:75.8,  Iy:10870, Wpl:826,   Iz:597,   It:66.7, Iw:96100,  m:59.5 },
-  { n:"UPN 350", t:"UPN", h:350, b:100, tw:14.0, tf:16.0, r:16.0, A:77.3,  Iy:12840, Wpl:918,   Iz:570,   It:61.2, Iw:114000, m:60.6 },
-  { n:"UPN 380", t:"UPN", h:380, b:102, tw:13.5, tf:16.0, r:16.0, A:80.4,  Iy:15760, Wpl:1010,  Iz:615,   It:59.1, Iw:146000, m:63.1 },
-  { n:"UPN 400", t:"UPN", h:400, b:110, tw:14.0, tf:18.0, r:18.0, A:91.5,  Iy:20350, Wpl:1240,  Iz:846,   It:81.6, Iw:221000, m:71.8 }
-];
-// HE A, HE B, HE M : valeurs du catalogue ArcelorMittal (dimensions et valeurs statiques). Iz, It en cm⁴ ; Iw en cm⁶.
-const HE = [
-  { n:"HEA 100", t:"HE", h:96, b:100, tw:5, tf:8, r:12, A:21.2, Iy:349.2, Wpl:83.01, Iz:133.8, It:5.24, Iw:2580, m:16.7 },
-  { n:"HEB 100", t:"HE", h:100, b:100, tw:6, tf:10, r:12, A:26, Iy:449.5, Wpl:104.2, Iz:167.3, It:9.25, Iw:3380, m:20.4 },
-  { n:"HEM 100", t:"HE", h:120, b:106, tw:12, tf:20, r:12, A:53.2, Iy:1143, Wpl:235.8, Iz:399.2, It:68.21, Iw:9930, m:41.8 },
-  { n:"HEA 120", t:"HE", h:114, b:120, tw:5, tf:8, r:12, A:25.3, Iy:606.2, Wpl:119.5, Iz:230.9, It:5.99, Iw:6470, m:19.9 },
-  { n:"HEB 120", t:"HE", h:120, b:120, tw:6.5, tf:11, r:12, A:34, Iy:864.4, Wpl:165.2, Iz:317.5, It:13.84, Iw:9410, m:26.7 },
-  { n:"HEM 120", t:"HE", h:140, b:126, tw:12.5, tf:21, r:12, A:66.4, Iy:2018, Wpl:350.6, Iz:702.8, It:91.66, Iw:24790, m:52.1 },
-  { n:"HEA 140", t:"HE", h:133, b:140, tw:5.5, tf:8.5, r:12, A:31.4, Iy:1033, Wpl:173.5, Iz:389.3, It:8.13, Iw:15060, m:24.7 },
-  { n:"HEB 140", t:"HE", h:140, b:140, tw:7, tf:12, r:12, A:43, Iy:1509, Wpl:245.4, Iz:549.7, It:20.06, Iw:22480, m:33.7 },
-  { n:"HEM 140", t:"HE", h:160, b:146, tw:13, tf:22, r:12, A:80.6, Iy:3291, Wpl:493.8, Iz:1144, It:120, Iw:54330, m:63.2 },
-  { n:"HEA 160", t:"HE", h:152, b:160, tw:6, tf:9, r:15, A:38.8, Iy:1673, Wpl:245.1, Iz:615.6, It:12.19, Iw:31410, m:30.4 },
-  { n:"HEB 160", t:"HE", h:160, b:160, tw:8, tf:13, r:15, A:54.3, Iy:2492, Wpl:354, Iz:889.2, It:31.24, Iw:47940, m:42.6 },
-  { n:"HEM 160", t:"HE", h:180, b:166, tw:14, tf:23, r:15, A:97.1, Iy:5098, Wpl:674.6, Iz:1759, It:162.4, Iw:108100, m:76.2 },
-  { n:"HEA 180", t:"HE", h:171, b:180, tw:6, tf:9.5, r:15, A:45.3, Iy:2510, Wpl:324.9, Iz:924.6, It:14.8, Iw:60210, m:35.5 },
-  { n:"HEB 180", t:"HE", h:180, b:180, tw:8.5, tf:14, r:15, A:65.3, Iy:3831, Wpl:481.4, Iz:1363, It:42.16, Iw:93750, m:51.2 },
-  { n:"HEM 180", t:"HE", h:200, b:186, tw:14.5, tf:24, r:15, A:113.3, Iy:7483, Wpl:883.4, Iz:2580, It:203.3, Iw:199300, m:88.9 },
-  { n:"HEA 200", t:"HE", h:190, b:200, tw:6.5, tf:10, r:18, A:53.8, Iy:3692, Wpl:429.5, Iz:1336, It:20.98, Iw:108000, m:42.3 },
-  { n:"HEB 200", t:"HE", h:200, b:200, tw:9, tf:15, r:18, A:78.1, Iy:5696, Wpl:642.5, Iz:2003, It:59.28, Iw:171100, m:61.3 },
-  { n:"HEM 200", t:"HE", h:220, b:206, tw:15, tf:25, r:18, A:131.3, Iy:10640, Wpl:1135, Iz:3651, It:259.4, Iw:346300, m:103 },
-  { n:"HEA 220", t:"HE", h:210, b:220, tw:7, tf:11, r:18, A:64.3, Iy:5410, Wpl:568.5, Iz:1955, It:28.46, Iw:193300, m:50.5 },
-  { n:"HEB 220", t:"HE", h:220, b:220, tw:9.5, tf:16, r:18, A:91, Iy:8091, Wpl:827, Iz:2843, It:76.57, Iw:295400, m:71.5 },
-  { n:"HEM 220", t:"HE", h:240, b:226, tw:15.5, tf:26, r:18, A:149.4, Iy:14600, Wpl:1419, Iz:5012, It:315.3, Iw:572700, m:117 },
-  { n:"HEA 240", t:"HE", h:230, b:240, tw:7.5, tf:12, r:21, A:76.8, Iy:7763, Wpl:744.6, Iz:2769, It:41.55, Iw:328500, m:60.3 },
-  { n:"HEB 240", t:"HE", h:240, b:240, tw:10, tf:17, r:21, A:106, Iy:11260, Wpl:1053, Iz:3923, It:102.7, Iw:486900, m:83.2 },
-  { n:"HEM 240", t:"HE", h:270, b:248, tw:18, tf:32, r:21, A:199.6, Iy:24290, Wpl:2117, Iz:8153, It:627.9, Iw:1.152e+06, m:157 },
-  { n:"HEA 260", t:"HE", h:250, b:260, tw:7.5, tf:12.5, r:24, A:86.8, Iy:10450, Wpl:919.8, Iz:3668, It:52.37, Iw:516400, m:68.2 },
-  { n:"HEB 260", t:"HE", h:260, b:260, tw:10, tf:17.5, r:24, A:118.4, Iy:14920, Wpl:1283, Iz:5135, It:123.8, Iw:753700, m:93 },
-  { n:"HEM 260", t:"HE", h:290, b:268, tw:18, tf:32.5, r:24, A:219.6, Iy:31310, Wpl:2524, Iz:10450, It:719, Iw:1.728e+06, m:172 },
-  { n:"HEA 280", t:"HE", h:270, b:280, tw:8, tf:13, r:24, A:97.3, Iy:13670, Wpl:1112, Iz:4763, It:62.1, Iw:785400, m:76.4 },
-  { n:"HEB 280", t:"HE", h:280, b:280, tw:10.5, tf:18, r:24, A:131.4, Iy:19270, Wpl:1534, Iz:6595, It:143.7, Iw:1.13e+06, m:103 },
-  { n:"HEM 280", t:"HE", h:310, b:288, tw:18.5, tf:33, r:24, A:240.2, Iy:39550, Wpl:2966, Iz:13160, It:807.3, Iw:2.52e+06, m:189 },
-  { n:"HEA 300", t:"HE", h:290, b:300, tw:8.5, tf:14, r:27, A:112.5, Iy:18260, Wpl:1383, Iz:6310, It:85.17, Iw:1.2e+06, m:88.3 },
-  { n:"HEB 300", t:"HE", h:300, b:300, tw:11, tf:19, r:27, A:149.1, Iy:25170, Wpl:1869, Iz:8563, It:185, Iw:1.688e+06, m:117 },
-  { n:"HEM 300", t:"HE", h:340, b:310, tw:21, tf:39, r:27, A:303.1, Iy:59200, Wpl:4078, Iz:19400, It:1408, Iw:4.386e+06, m:238 },
-  { n:"HEA 320", t:"HE", h:310, b:300, tw:9, tf:15.5, r:27, A:124.4, Iy:22930, Wpl:1628, Iz:6985, It:108, Iw:1.512e+06, m:97.6 },
-  { n:"HEB 320", t:"HE", h:320, b:300, tw:11.5, tf:20.5, r:27, A:161.3, Iy:30820, Wpl:2149, Iz:9239, It:225.1, Iw:2.069e+06, m:127 },
-  { n:"HEM 320", t:"HE", h:359, b:309, tw:21, tf:40, r:27, A:312, Iy:68130, Wpl:4435, Iz:19710, It:1501, Iw:5.004e+06, m:245 },
-  { n:"HEA 340", t:"HE", h:330, b:300, tw:9.5, tf:16.5, r:27, A:133.5, Iy:27690, Wpl:1850, Iz:7436, It:127.2, Iw:1.824e+06, m:105 },
-  { n:"HEB 340", t:"HE", h:340, b:300, tw:12, tf:21.5, r:27, A:170.9, Iy:36660, Wpl:2408, Iz:9690, It:257.2, Iw:2.454e+06, m:134 },
-  { n:"HEM 340", t:"HE", h:377, b:309, tw:21, tf:40, r:27, A:315.8, Iy:76370, Wpl:4718, Iz:19710, It:1506, Iw:5.584e+06, m:248 },
-  { n:"HEA 360", t:"HE", h:350, b:300, tw:10, tf:17.5, r:27, A:142.8, Iy:33090, Wpl:2088, Iz:7887, It:148.8, Iw:2.177e+06, m:112 },
-  { n:"HEB 360", t:"HE", h:360, b:300, tw:12.5, tf:22.5, r:27, A:180.6, Iy:43190, Wpl:2683, Iz:10140, It:292.5, Iw:2.883e+06, m:142 },
-  { n:"HEM 360", t:"HE", h:395, b:308, tw:21, tf:40, r:27, A:318.8, Iy:84870, Wpl:4989, Iz:19520, It:1507, Iw:6.137e+06, m:250 },
-  { n:"HEA 400", t:"HE", h:390, b:300, tw:11, tf:19, r:27, A:159, Iy:45070, Wpl:2562, Iz:8564, It:189, Iw:2.942e+06, m:125 },
-  { n:"HEB 400", t:"HE", h:400, b:300, tw:13.5, tf:24, r:27, A:197.8, Iy:57680, Wpl:3232, Iz:10820, It:355.7, Iw:3.817e+06, m:155 },
-  { n:"HEM 400", t:"HE", h:432, b:307, tw:21, tf:40, r:27, A:325.8, Iy:104100, Wpl:5571, Iz:19340, It:1515, Iw:7.41e+06, m:256 },
-  { n:"HEA 450", t:"HE", h:440, b:300, tw:11.5, tf:21, r:27, A:178, Iy:63720, Wpl:3216, Iz:9465, It:243.8, Iw:4.148e+06, m:140 },
-  { n:"HEB 450", t:"HE", h:450, b:300, tw:14, tf:26, r:27, A:218, Iy:79890, Wpl:3982, Iz:11720, It:440.5, Iw:5.258e+06, m:171 },
-  { n:"HEM 450", t:"HE", h:478, b:307, tw:21, tf:40, r:27, A:335.4, Iy:131500, Wpl:6331, Iz:19340, It:1529, Iw:9.251e+06, m:263 },
-  { n:"HEA 500", t:"HE", h:490, b:300, tw:12, tf:23, r:27, A:197.5, Iy:86970, Wpl:3949, Iz:10370, It:309.3, Iw:5.643e+06, m:155 },
-  { n:"HEB 500", t:"HE", h:500, b:300, tw:14.5, tf:28, r:27, A:238.6, Iy:107200, Wpl:4815, Iz:12620, It:538.4, Iw:7.018e+06, m:187 },
-  { n:"HEM 500", t:"HE", h:524, b:306, tw:21, tf:40, r:27, A:344.3, Iy:161900, Wpl:7094, Iz:19150, It:1539, Iw:1.119e+07, m:270 },
-  { n:"HEA 550", t:"HE", h:540, b:300, tw:12.5, tf:24, r:27, A:211.8, Iy:111900, Wpl:4622, Iz:10820, It:351.5, Iw:7.189e+06, m:166 },
-  { n:"HEB 550", t:"HE", h:550, b:300, tw:15, tf:29, r:27, A:254.1, Iy:136700, Wpl:5591, Iz:13080, It:600.3, Iw:8.856e+06, m:199 },
-  { n:"HEM 550", t:"HE", h:572, b:306, tw:21, tf:40, r:27, A:354.4, Iy:198000, Wpl:7933, Iz:19160, It:1554, Iw:1.352e+07, m:278 },
-  { n:"HEA 600", t:"HE", h:590, b:300, tw:13, tf:25, r:27, A:226.5, Iy:141200, Wpl:5350, Iz:11270, It:397.8, Iw:8.978e+06, m:178 },
-  { n:"HEB 600", t:"HE", h:600, b:300, tw:15.5, tf:30, r:27, A:270, Iy:171000, Wpl:6425, Iz:13530, It:667.2, Iw:1.097e+07, m:212 },
-  { n:"HEM 600", t:"HE", h:620, b:305, tw:21, tf:40, r:27, A:363.7, Iy:237400, Wpl:8772, Iz:18980, It:1564, Iw:1.591e+07, m:285 },
-  { n:"HEA 650", t:"HE", h:640, b:300, tw:13.5, tf:26, r:27, A:241.6, Iy:175200, Wpl:6136, Iz:11720, It:448.3, Iw:1.103e+07, m:190 },
-  { n:"HEB 650", t:"HE", h:650, b:300, tw:16, tf:31, r:27, A:286.3, Iy:210600, Wpl:7320, Iz:13980, It:739.2, Iw:1.336e+07, m:225 },
-  { n:"HEM 650", t:"HE", h:668, b:305, tw:21, tf:40, r:27, A:373.7, Iy:281700, Wpl:9657, Iz:18980, It:1579, Iw:1.865e+07, m:293 },
-  { n:"HEA 700", t:"HE", h:690, b:300, tw:14.5, tf:27, r:27, A:260.5, Iy:215300, Wpl:7032, Iz:12180, It:513.9, Iw:1.335e+07, m:204 },
-  { n:"HEB 700", t:"HE", h:700, b:300, tw:17, tf:32, r:27, A:306.4, Iy:256900, Wpl:8327, Iz:14440, It:830.9, Iw:1.606e+07, m:241 },
-  { n:"HEM 700", t:"HE", h:716, b:304, tw:21, tf:40, r:27, A:383, Iy:329300, Wpl:10540, Iz:18800, It:1589, Iw:2.14e+07, m:301 },
-  { n:"HEA 800", t:"HE", h:790, b:300, tw:15, tf:28, r:30, A:285.8, Iy:303400, Wpl:8699, Iz:12640, It:596.9, Iw:1.829e+07, m:224 },
-  { n:"HEB 800", t:"HE", h:800, b:300, tw:17.5, tf:33, r:30, A:334.2, Iy:359100, Wpl:10230, Iz:14900, It:946, Iw:2.184e+07, m:262 },
-  { n:"HEM 800", t:"HE", h:814, b:303, tw:21, tf:40, r:30, A:404.3, Iy:442600, Wpl:12490, Iz:18630, It:1646, Iw:2.778e+07, m:317 },
-  { n:"HEA 900", t:"HE", h:890, b:300, tw:16, tf:30, r:30, A:320.5, Iy:422100, Wpl:10810, Iz:13550, It:736.8, Iw:2.496e+07, m:252 },
-  { n:"HEB 900", t:"HE", h:900, b:300, tw:18.5, tf:35, r:30, A:371.3, Iy:494100, Wpl:12580, Iz:15820, It:1137, Iw:2.946e+07, m:291 },
-  { n:"HEM 900", t:"HE", h:910, b:302, tw:21, tf:40, r:30, A:423.6, Iy:570400, Wpl:14440, Iz:18450, It:1671, Iw:3.475e+07, m:333 }
-];
-const FAMILLES = ["IPE", "HEA", "HEB", "HEM", "UPN"];
-function famille(p) { return p.t === "UPN" ? "UPN" : p.n.split(" ")[0]; }
-function taille(p) { return parseInt(p.n.split(" ")[1], 10); }
-const PROFILS = [...IPE, ...UPN, ...HE].sort((x, y) =>
-  FAMILLES.indexOf(famille(x)) - FAMILLES.indexOf(famille(y)) || taille(x) - taille(y));
+// Bibliothèque de profilés partagée avec la partie React : lib/ec3/profils.js (posée par Calculs.js).
+const PROFILS = window.EC3_PROFILS;
 
 // Boulons : aire résistante As (mm²), diamètre d, trou d0 = d + 2 mm
 const BOLT = { 12:{As:84.3,d:12}, 16:{As:157,d:16}, 20:{As:245,d:20}, 24:{As:353,d:24} };
@@ -144,7 +27,7 @@ document.querySelectorAll("select[data-fill]").forEach(sel => {
   PROFILS.forEach((p, i) => {
     const o = document.createElement("option");
     o.value = i; o.textContent = p.n;
-    if (p.n === (sel.id === "p-profil" ? "IPE 300" : "IPE 200")) o.selected = true;
+    if (p.n === "IPE 200") o.selected = true;
     sel.appendChild(o);
   });
 });
@@ -171,22 +54,6 @@ function courbeFl(p, axe) {
   }
   if (p.tf <= 100) return axe === "y" ? "b" : "c";
   return "d";
-}
-
-// Courbe de déversement selon EN 1993-1-1 Tab. 6.5 (profilés laminés)
-function courbeLT(p) {
-  // Profilé en U : courbe c retenue par prudence (à valider)
-  if (p.t === "UPN") return "c";
-  return (p.h / p.b) <= 2 ? "b" : "c";
-}
-
-// Coefficient de réduction au déversement, méthode générale EC3 §6.3.2.2 (éq. 6.57)
-function chiLT(lam, alpha) {
-  const lam0 = 0.4, beta = 0.75;
-  if (lam <= lam0) return 1;
-  const phi = 0.5 * (1 + alpha * (lam - lam0) + beta * lam * lam);
-  const chi = 1 / (phi + Math.sqrt(Math.max(phi * phi - beta * lam * lam, 0)));
-  return Math.min(chi, 1, 1 / (lam * lam));
 }
 
 // Coefficient de flambement EC3 §6.3.1.2
@@ -243,123 +110,6 @@ function erreur(prefix, msg) {
 }
 
 const valide = (...xs) => xs.every(x => Number.isFinite(x));
-
-// ============ MODULE 1 : POUTRE (charges uniformes, ponctuelles, triangulaires) ============
-// Poutre isostatique sur deux appuis. Charges décomposées en charges ponctuelles ;
-// les charges réparties sont discrétisées en 100 tronçons (erreur négligeable).
-const N_SEG = 100;
-
-function chargesPoutre(L) {
-  const out = [];                                   // {F (kN), s (m), cat}
-  const ds = L / N_SEG;
-  const pushUnif = (q, cat) => {
-    for (let i = 0; i < N_SEG; i++) out.push({ F: q * ds, s: (i + 0.5) * ds, cat });
-  };
-  const pushTri = (w, cat) => {                     // w à l'appui droit, nul à gauche
-    for (let i = 0; i < N_SEG; i++) { const s = (i + 0.5) * ds; out.push({ F: w * (s / L) * ds, s, cat }); }
-  };
-  pushUnif(+$("p-gk").value, "G");
-  pushUnif(+$("p-qk").value, "Q");
-  for (const tr of document.querySelectorAll("#p-list tr")) {
-    const v = +tr.querySelector(".pv").value, cat = tr.querySelector(".pc").value;
-    if (tr.dataset.type === "p") {
-      const a = +tr.querySelector(".pa").value;
-      if (!(a >= 0 && a <= L)) return null;
-      out.push({ F: v, s: a, cat });
-    } else pushTri(v, cat);
-  }
-  return out;
-}
-
-// Effets (M, V, flèche) sur 101 points, pour des facteurs de charge par nature de charge
-function effetsPoutre(loads, L, EI, facG, facQ) {
-  const n = 100, X = [], M = [], V = [], D = [];
-  for (let i = 0; i <= n; i++) {
-    const x = i * L / n;
-    let m = 0, v = 0, d = 0;
-    for (const ld of loads) {
-      const F = ld.F * (ld.cat === "G" ? facG : facQ), s = ld.s;
-      if (x <= s) {
-        m += F * (L - s) * x / L;
-        v += F * (L - s) / L;
-        d += F * (L - s) * x * (L * L - (L - s) ** 2 - x * x) / (6 * EI * L);
-      } else {
-        m += F * s * (L - x) / L;
-        v -= F * s / L;
-        d += F * s * (L - x) * (L * L - s * s - (L - x) ** 2) / (6 * EI * L);
-      }
-    }
-    X.push(x); M.push(m); V.push(v); D.push(d);
-  }
-  return { X, M, V, D };
-}
-
-function interpolerEffet(X, Y, x) {
-  const L = X[X.length - 1], t = Math.min(Math.max(x / L, 0), 1) * (X.length - 1);
-  const i = Math.min(Math.floor(t), X.length - 2), r = t - i;
-  return Y[i] * (1 - r) + Y[i + 1] * r;
-}
-
-function calcPoutre() {
-  const p = PROFILS[+$("p-profil").value];
-  const fy = +$("p-nuance").value;
-  const L = +$("p-L").value, gk = +$("p-gk").value, qk = +$("p-qk").value;
-  const Lc = +$("p-Lc").value || L, lim = +$("p-flech").value;
-  if (!valide(L, Lc, gk, qk) || L <= 0 || Lc <= 0) return erreur("p", "Vérifiez les données (portée et charges positives).");
-  const loads = chargesPoutre(L);
-  if (loads === null) return erreur("p", "Position d'une charge ponctuelle hors de la portée (0 à L).");
-
-  const EI = 2.1e8 * p.Iy * 1e-8;                  // kN·m² (E = 210 000 MPa = 2,1e8 kN/m²)
-  const elu = effetsPoutre(loads, L, EI, 1.35, 1.5);
-  const els = effetsPoutre(loads, L, EI, 1.0, 1.0);
-
-  const MEd = Math.max(...elu.M.map(Math.abs));    // kN·m
-  const VEd = Math.max(...elu.V.map(Math.abs));    // kN
-  const delta = Math.max(...els.D.map(Math.abs)) * 1000; // mm
-  const deltaAdm = L * 1000 / lim;
-
-  const Wpl = p.Wpl * 1e3;
-  const MRd = Wpl * fy / GM0 / 1e6;
-
-  const A = p.A * 100;
-  const hw = p.h - 2 * p.tf - 2 * p.r;
-  const AvBrut = A - 2 * p.b * p.tf + (p.tw + 2 * p.r) * p.tf;
-  const Av = Math.max(AvBrut, 1.2 * hw * p.tw);
-  const VplRd = Av * (fy / Math.sqrt(3)) / GM0 / 1e3;
-
-  // Déversement : éq. 6.57, courbe du tableau 6.5, moment critique avec C1 = 1,132 (charge uniforme)
-  const g = geo(p), Lcmm = Lc * 1000, C1 = 1.132;
-  const Mcr = C1 * Math.PI ** 2 * E * g.Iz / Lcmm ** 2 *
-    Math.sqrt(g.Iw / g.Iz + Lcmm ** 2 * G * g.It / (Math.PI ** 2 * E * g.Iz));
-  const lamLT = Math.sqrt(Wpl * fy / Mcr);
-  const cLT = courbeLT(p), alphaLT = ALPHA[cLT];
-  const chi = chiLT(lamLT, alphaLT);
-  const MbRd = chi * Wpl * fy / GM1 / 1e6;
-
-  const rows = [
-    ["Flexion (section)", `M<sub>Ed</sub> = ${fmt(MEd, 1)} kN·m`, `M<sub>c,Rd</sub> = ${fmt(MRd, 1)} kN·m`, MEd / MRd],
-    ["Déversement", `M<sub>Ed</sub> = ${fmt(MEd, 1)} kN·m`, `M<sub>b,Rd</sub> = ${fmt(MbRd, 1)} kN·m`, MEd / MbRd],
-    ["Effort tranchant", `V<sub>Ed</sub> = ${fmt(VEd, 1)} kN`, `V<sub>pl,Rd</sub> = ${fmt(VplRd, 1)} kN`, VEd / VplRd],
-    [`Flèche (L/${lim})`, `δ = ${fmt(delta, 1)} mm`, `δ<sub>adm</sub> = ${fmt(deltaAdm, 1)} mm`, delta / deltaAdm]
-  ];
-
-  const nCharges = document.querySelectorAll("#p-list tr").length;
-  const notes = `<strong>Hypothèses :</strong> classe de section 1 ou 2 supposée. Déversement pour une longueur libre L<sub>c</sub> = ${fmt(Lc, 2)} m ; C<sub>1</sub> = 1,132 valable pour une charge uniforme seulement${nCharges ? " : pour les charges ponctuelles et triangulaires, le moment critique est approché (à valider)" : ""}. I<sub>t</sub> approximatif (côté sécurité). Voilement de l'âme et assemblages non traités.`;
-
-  const detail = `
-    Charges ELU : 1,35·G + 1,50·Q (G : g<sub>k</sub> et charges permanentes ; Q : q<sub>k</sub> et charges d'exploitation)<br>
-    M<sub>Ed</sub> = max |M(x)| = <strong>${fmt(MEd, 2)} kN·m</strong> ; V<sub>Ed</sub> = max |V(x)| = <strong>${fmt(VEd, 2)} kN</strong><br>
-    M<sub>c,Rd</sub> = W<sub>pl,y</sub>·f<sub>y</sub>/γ<sub>M0</sub> = ${fmt(p.Wpl, 1)}·10³·${fy}/1,00 = <strong>${fmt(MRd, 2)} kN·m</strong><br><br>
-    I<sub>z</sub> = ${fmt(g.Iz / 1e4, 1)} cm⁴ — I<sub>t</sub> ≈ ${fmt(g.It / 1e4, 2)} cm⁴ — I<sub>w</sub> ≈ ${fmt(g.Iw / 1e6, 0)}·10³ cm⁶<br>
-    M<sub>cr</sub> = <strong>${fmt(Mcr / 1e6, 1)} kN·m</strong> ; λ̄<sub>LT</sub> = <strong>${fmt(lamLT, 3)}</strong> — courbe ${cLT} (α<sub>LT</sub> = ${alphaLT})<br>
-    χ<sub>LT</sub> = <strong>${fmt(chi, 3)}</strong> ; M<sub>b,Rd</sub> = <strong>${fmt(MbRd, 2)} kN·m</strong><br><br>
-    h<sub>w</sub> = ${fmt(hw, 1)} mm ; A<sub>v</sub> retenu = <strong>${fmt(Av / 100, 2)} cm²</strong> → V<sub>pl,Rd</sub> = <strong>${fmt(VplRd, 2)} kN</strong><br><br>
-    δ<sub>max</sub> (ELS, G + Q) = <strong>${fmt(delta, 2)} mm</strong> ; δ<sub>adm</sub> = L/${lim} = ${fmt(deltaAdm, 2)} mm`;
-
-  afficher("p", rows, notes, detail);
-  diagPoutre(L, elu, VplRd, MRd, p, fy);
-  schemaPoutre(L, loads);
-}
 
 // ============ MODULE 2 : POTEAU AU FLAMBEMENT ============
 function calcPoteau() {
@@ -488,59 +238,6 @@ function calcAssemblage() {
 }
 
 // ============ DIAGRAMMES (SVG) ============
-function svgCourbe(elId, titre, L, f, unite, color, ref, sym) {
-  const W = 640, H = 200, pl = 56, pr = 18, pt = 30, pb = 34;
-  const N = 100;
-  const xs = [...Array(N + 1)].map((_, i) => L * i / N);
-  const vs = xs.map(f);
-  let vmax = Math.max(...vs.map(Math.abs));
-  if (ref != null) vmax = Math.max(vmax, Math.abs(ref));
-  if (!(vmax > 0)) vmax = 1;
-  vmax *= 1.15;
-  const half = (H - pt - pb) / 2, y0 = pt + half;
-  const sx = x => pl + x / L * (W - pl - pr);
-  const sy = v => y0 - v / vmax * half;
-  const poly = xs.map((x, i) => `${sx(x).toFixed(1)},${sy(vs[i]).toFixed(1)}`).join(" ");
-  const area = `${sx(0).toFixed(1)},${y0.toFixed(1)} ${poly} ${sx(L).toFixed(1)},${y0.toFixed(1)}`;
-  let imax = 0;
-  vs.forEach((v, i) => { if (Math.abs(v) > Math.abs(vs[imax])) imax = i; });
-  const px = sx(xs[imax]), py = sy(vs[imax]);
-  const ly = vs[imax] >= 0 ? py - 8 : py + 16;
-
-  let refs = "";
-  if (ref != null) {
-    refs += `<line x1="${pl}" y1="${sy(ref).toFixed(1)}" x2="${W - pr}" y2="${sy(ref).toFixed(1)}" stroke="${color}" stroke-dasharray="5 4" opacity=".7"/>`;
-    refs += `<text x="${W - pr}" y="${(sy(ref) - 4).toFixed(1)}" text-anchor="end" style="fill:${color};font-size:11px">résistance ${fmt(ref, 1)} ${unite}</text>`;
-    if (sym) refs += `<line x1="${pl}" y1="${sy(-ref).toFixed(1)}" x2="${W - pr}" y2="${sy(-ref).toFixed(1)}" stroke="${color}" stroke-dasharray="5 4" opacity=".7"/>`;
-  }
-
-  $(elId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg">
-    <text x="${pl}" y="16" style="fill:var(--text);font-size:13px;font-weight:600">${titre}</text>
-    <line x1="${pl}" y1="${y0}" x2="${W - pr}" y2="${y0}" style="stroke:var(--muted)"/>
-    <line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H - pb}" style="stroke:var(--border)"/>
-    <polygon points="${area}" fill="${color}" fill-opacity=".18"/>
-    <polyline points="${poly}" fill="none" stroke="${color}" stroke-width="2.2"/>
-    ${refs}
-    <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${color}"/>
-    <text x="${px.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" style="fill:var(--text);font-size:12px">${fmt(vs[imax], 1)} ${unite}</text>
-    <text x="${pl}" y="${H - 10}" style="fill:var(--muted);font-size:11px">0</text>
-    <text x="${W - pr}" y="${H - 10}" text-anchor="end" style="fill:var(--muted);font-size:11px">${fmt(L, 2)} m</text>
-  </svg>`;
-}
-
-function diagPoutre(L, elu, VplRd, MRd, p, fy) {
-  svgCourbe("p-diagV", "Effort tranchant V(x) (kN)", L, x => interpolerEffet(elu.X, elu.V, x), "kN", "#1f5fa8", VplRd, true);
-  svgCourbe("p-diagM", "Moment fléchissant M(x) (kN·m)", L, x => interpolerEffet(elu.X, elu.M, x), "kN·m", "#b42318", MRd, false);
-
-  // Voilement de l'âme en cisaillement (EN 1993-1-5 §5.1) : hw/tw ≤ 72ε/η avec η = 1,2
-  const eps = Math.sqrt(235 / fy);
-  const hw = p.h - 2 * p.tf - 2 * p.r, ratio = hw / p.tw, lim = 72 * eps / 1.2;
-  const ok = ratio <= lim;
-  $("p-web").style.display = "block";
-  $("p-web").innerHTML = `<strong>Voilement de l'âme en cisaillement :</strong> h<sub>w</sub>/t<sub>w</sub> = ${fmt(ratio, 1)} ; limite sans raidisseur 72ε/η = ${fmt(lim, 1)} → ${ok ? "pas de voilement à vérifier (EN 1993-1-5)" : "limite dépassée : vérification du voilement par cisaillement à conduire (raidisseurs ou calcul complet)"}.`;
-}
-
-
 // Courbes de réduction du flambement χ(λ̄) avec les points de calcul
 function diagPoteau(lamY, lamZ, chiY, chiZ, Ly, Lz, cY, cZ) {
   const W = 640, H = 230, pl = 56, pr = 18, pt = 26, pb = 36;
@@ -813,59 +510,6 @@ function calcSilo() {
 // ============ SCHÉMAS DES CHARGES ============
 const FLECHE_DEF = '<defs><marker id="fl-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fa8"/></marker></defs>';
 
-function schemaPoutre(L, loads) {
-  const W = 640, H = 230, x0 = 60, x1 = 580, yb = 130, n = 24;
-  // Intensité des charges réparties (kN/m) : uniformes (gk, qk) + triangulaires, sans facteurs
-  const gk = +$("p-gk").value, qk = +$("p-qk").value;
-  const tris = [];
-  for (const tr of document.querySelectorAll("#p-list tr")) {
-    if (tr.dataset.type === "t") tris.push(+tr.querySelector(".pv").value);
-  }
-  const qAt = s => gk + qk + tris.reduce((acc, w) => acc + w * s / L, 0);
-  const qMax = Math.max(qAt(L), gk + qk, 1e-9);
-  const X = s => x0 + (x1 - x0) * s / L;
-  const hauteur = q => 14 + 46 * q / qMax;
-
-  let fleches = "";
-  for (let i = 0; i <= n; i++) {
-    const s = L * i / n, q = qAt(s), h = hauteur(q), x = X(s);
-    fleches += `<line x1="${x.toFixed(1)}" y1="${(yb - 6 - h).toFixed(1)}" x2="${x.toFixed(1)}" y2="${yb - 6}" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#fl-arrow)"/>`;
-  }
-  const topPts = [...Array(n + 1)].map((_, i) => { const s = L * i / n; return `${X(s).toFixed(1)},${(yb - 6 - hauteur(qAt(s))).toFixed(1)}`; }).join(" ");
-
-  // Charges ponctuelles
-  let ponct = "";
-  for (const tr of document.querySelectorAll("#p-list tr")) {
-    if (tr.dataset.type !== "p") continue;
-    const F = +tr.querySelector(".pv").value, a = +tr.querySelector(".pa").value, cat = tr.querySelector(".pc").value;
-    const x = X(a);
-    ponct += `<line x1="${x.toFixed(1)}" y1="${yb - 80}" x2="${x.toFixed(1)}" y2="${yb - 6}" stroke="#b42318" stroke-width="2.5" marker-end="url(#fl-arrow-rouge)"/>
-      <text x="${(x + 6).toFixed(1)}" y="${yb - 84}" style="fill:#b42318;font-size:12px">${fmt(F, 1)} kN (${cat}) à a = ${fmt(a, 2)} m</text>`;
-  }
-
-  $("p-schema").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="fl-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f5fa8"/></marker>
-      <marker id="fl-arrow-rouge" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b42318"/></marker>
-    </defs>
-    <text x="${W / 2}" y="18" text-anchor="middle" style="fill:var(--text);font-size:13px;font-weight:600">Charges appliquées (valeurs caractéristiques)</text>
-    <text x="${W / 2}" y="36" text-anchor="middle" style="fill:var(--muted);font-size:11px">Réparties : g<tspan baseline-shift="sub" font-size="8">k</tspan> = ${fmt(gk, 2)} + q<tspan baseline-shift="sub" font-size="8">k</tspan> = ${fmt(qk, 2)} kN/m${tris.length ? " ; triangulaires : " + tris.map(w => fmt(w, 2)).join(", ") + " kN/m à droite" : ""}</text>
-    <polyline points="${topPts}" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
-    ${fleches}
-    ${ponct}
-    <line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" stroke="var(--text)" stroke-width="6"/>
-    <polygon points="${x0},${yb} ${x0 - 13},${yb + 18} ${x0 + 13},${yb + 18}" fill="var(--muted)"/>
-    <line x1="${x0 - 18}" y1="${yb + 18}" x2="${x0 + 18}" y2="${yb + 18}" stroke="var(--muted)" stroke-width="2"/>
-    <polygon points="${x1},${yb} ${x1 - 13},${yb + 18} ${x1 + 13},${yb + 18}" fill="var(--muted)"/>
-    <line x1="${x1 - 18}" y1="${yb + 18}" x2="${x1 + 18}" y2="${yb + 18}" stroke="var(--muted)" stroke-width="2"/>
-    <circle cx="${x1}" cy="${yb + 26}" r="3" fill="var(--muted)"/>
-    <line x1="${x0}" y1="${yb + 40}" x2="${x1}" y2="${yb + 40}" stroke="var(--muted)"/>
-    <line x1="${x0}" y1="${yb + 34}" x2="${x0}" y2="${yb + 46}" stroke="var(--muted)"/>
-    <line x1="${x1}" y1="${yb + 34}" x2="${x1}" y2="${yb + 46}" stroke="var(--muted)"/>
-    <text x="${W / 2}" y="${yb + 58}" text-anchor="middle" style="fill:var(--text);font-size:12px">L = ${fmt(L, 2)} m</text>
-  </svg>`;
-}
-
 function schemaPoteau(N, Ly, Lz) {
   const W = 640, H = 270, xc = 320, yt = 80, yb = 230;
   $("t-schema").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" xmlns="http://www.w3.org/2000/svg">
@@ -889,17 +533,16 @@ function schemaPoteau(N, Ly, Lz) {
 }
 
 // ============ NAVIGATION ============
-const CALC = { poutre: calcPoutre, poteau: calcPoteau, charges: calcCharges, assemblage: calcAssemblage, pluvial: calcPluvial, silo: calcSilo };
-document.querySelectorAll(".tabs button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b === btn));
-    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === btn.dataset.tab));
-    CALC[btn.dataset.tab]();
-  });
-});
+// Les onglets et l'ouverture par #ancre sont gérés par React (app/calculs/Calculs.js),
+// qui appelle window.EC3_CALC[module]() à l'affichage d'un onglet.
+const CALC = { poteau: calcPoteau, charges: calcCharges, assemblage: calcAssemblage, pluvial: calcPluvial, silo: calcSilo };
+window.EC3_CALC = CALC;
+// Seulement les modules de ce script (le module Poutre, en React, gère ses propres champs).
 document.querySelectorAll(".panel input, .panel select").forEach(el => {
-  el.addEventListener("input", () => CALC[el.closest(".panel").id]());
-  el.addEventListener("change", () => CALC[el.closest(".panel").id]());
+  const calc = CALC[el.closest(".panel").id];
+  if (!calc) return;
+  el.addEventListener("input", calc);
+  el.addEventListener("change", calc);
 });
 document.querySelectorAll("button.copy[data-copy]").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -912,35 +555,5 @@ document.querySelectorAll("button.copy[data-copy]").forEach(btn => {
     );
   });
 });
-
-// Gestion des charges ponctuelles et triangulaires de la poutre
-function ajouterChargePoutre(type) {
-  const tr = document.createElement("tr");
-  tr.dataset.type = type;
-  const valeur = type === "p" ? 10 : 2;
-  const position = type === "p"
-    ? `<td><input class="pa" type="number" min="0" step="0.1" value="3"></td>`
-    : `<td class="hint">toute la portée</td>`;
-  tr.innerHTML = `<td>${type === "p" ? "Ponctuelle" : "Triangulaire"}</td>
-    <td><input class="pv" type="number" step="0.5" value="${valeur}"></td>${position}
-    <td><select class="pc"><option value="Q">Exploitation Q</option><option value="G">Permanente G</option></select></td>
-    <td><button class="del" title="Supprimer">✕</button></td>`;
-  $("p-list").appendChild(tr);
-  calcPoutre();
-}
-$("p-add-p").addEventListener("click", () => ajouterChargePoutre("p"));
-$("p-add-t").addEventListener("click", () => ajouterChargePoutre("t"));
-$("p-list").addEventListener("click", e => {
-  if (e.target.classList.contains("del")) { e.target.closest("tr").remove(); calcPoutre(); }
-});
-$("poutre").addEventListener("input", () => calcPoutre());
-$("poutre").addEventListener("change", () => calcPoutre());
-
-CALC.poutre();
-// Ouverture directe d'un onglet depuis l'accueil (ex. calculs_charpente_ec3.html#silo)
-const ongletDemande = location.hash.slice(1);
-if (ongletDemande && CALC[ongletDemande]) {
-  const bouton = document.querySelector(`.tabs button[data-tab="${ongletDemande}"]`);
-  if (bouton) bouton.click();
-}
+Object.values(CALC).forEach(f => f());
 };

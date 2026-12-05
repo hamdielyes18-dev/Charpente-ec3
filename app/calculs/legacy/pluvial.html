@@ -1,0 +1,54 @@
+  <section id="pluvial" class="panel active">
+    <div class="card">
+      <h2>1. Données générales</h2>
+      <div class="grid">
+        <div><label for="v-S">Surface de toiture en plan (m²)</label><input id="v-S" type="number" min="1" step="5" value="100"></div>
+        <div><label for="v-debit">Débit de pluie de calcul (l/min par m²)</label><input id="v-debit" type="number" min="0.5" step="0.5" value="3">
+          <div class="hint">DTU 60.11 : 3 l/min par m². Une valeur plus forte augmente les sections requises.</div></div>
+        <div><label for="v-ng">Nombre de gouttières ou chéneaux</label><input id="v-ng" type="number" min="1" step="1" value="1"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Chéneau ou gouttière (DTU 60.11, partie II, §2, tableau 1)</h2>
+      <div class="grid">
+        <div><label for="v-pente">Pente du conduit (mm/m)</label><input id="v-pente" type="number" min="0.5" max="20" step="0.5" value="5">
+          <div class="hint">Entre 1 et 20 mm/m. La colonne retenue est la pente tabulée immédiatement inférieure (calcul par excès).</div></div>
+        <div><label for="v-forme">Forme de la section</label>
+          <select id="v-forme">
+            <option value="1" selected>Demi-circulaire (tableau 1 tel quel)</option>
+            <option value="1.1">Rectangulaire ou trapézoïdale (+10 %)</option>
+            <option value="1.2">Triangulaire (+20 %)</option>
+          </select></div>
+        <div><label for="v-cs">Coefficient de sécurité sur le débit</label><input id="v-cs" type="number" min="1" step="0.05" value="1">
+          <div class="hint">1 = valeur de référence du DTU. Par exemple 1,2 pour majorer de 20 % la surface collectée.</div></div>
+        <div><label for="v-sprop">Section proposée (cm²) — facultatif</label><input id="v-sprop" type="number" min="1" step="1" placeholder="ex. 150">
+          <div class="hint">Si renseignée, le logiciel vérifie la section.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. Résultat gouttière / chéneau</h2>
+      <div id="v-res-g"></div>
+    </div>
+    <div class="card">
+      <h2>4. Tuyau de descente (DTU 60.11, partie II, §3)</h2>
+      <div class="grid">
+        <div><label for="v-nd">Nombre de descentes</label><input id="v-nd" type="number" min="1" step="1" value="1"></div>
+        <div><label for="v-mode">Cas de couverture</label>
+          <select id="v-mode">
+            <option value="31" selected>Sans revêtement d'étanchéité (tableau 2)</option>
+            <option value="32m">Revêtement d'étanchéité, moignon cylindrique (tableau 3)</option>
+            <option value="32c">Revêtement d'étanchéité, large cône ou cuvette (tableau 3)</option>
+          </select></div>
+        <div><label for="v-dmin">Diamètre intérieur minimal (mm)</label><input id="v-dmin" type="number" min="60" step="10" value="60">
+          <div class="hint">Minimum réglementaire : 60 mm.</div></div>
+        <div><label for="v-cs2">Coefficient de sécurité sur le débit</label><input id="v-cs2" type="number" min="1" step="0.05" value="1"></div>
+        <div><label for="v-dprop">Diamètre proposé (mm) — facultatif</label><input id="v-dprop" type="number" min="60" step="10" placeholder="ex. 100"></div>
+      </div>
+      <div class="hint" style="margin-top:10px">La surface desservie est celle de la toiture saisie en 1 ; elle est répartie entre les descentes. Au-delà de la capacité d'un tuyau, regrouper les descentes (§5).</div>
+    </div>
+    <div class="card">
+      <h2>5. Résultat descente</h2>
+      <div id="v-res-d"></div>
+    </div>
+    <div class="note"><strong>Source :</strong> DTU 60.11 partie II, tableaux 1, 2 et 3, lus sur les images du document (valeurs à vérifier). Le tableau 1 est établi pour des conduits demi-circulaires. Les tableaux 4 et 5 (trop-pleins, regroupements) ne sont pas encore intégrés.</div>
+  </section>
