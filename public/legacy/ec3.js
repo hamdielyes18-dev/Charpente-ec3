@@ -901,7 +901,7 @@ document.querySelectorAll(".panel input, .panel select").forEach(el => {
   el.addEventListener("input", () => CALC[el.closest(".panel").id]());
   el.addEventListener("change", () => CALC[el.closest(".panel").id]());
 });
-document.querySelectorAll("button.copy").forEach(btn => {
+document.querySelectorAll("button.copy[data-copy]").forEach(btn => {
   btn.addEventListener("click", () => {
     const pre = btn.dataset.copy;
     const tbl = $(pre + "-res").closest("table");
