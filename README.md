@@ -105,7 +105,7 @@ cisaillement, assemblages et fixations du rail, écart de flèche entre poutres,
 Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s = 1,15, α_cc = 1. Calculs dans `lib/ba/`
 (matériaux, section rectangulaire, poutre), interface dans `app/beton/`. Mise en page commune aux deux rubriques :
 `app/calculs/commun/Rubrique.js`. Modules livrés un par un ; l'accueil affiche les modules prévus « en préparation »
-(voiles, fondations, mur de soutènement), sans lien tant qu'ils ne sont pas construits.
+(voiles, mur de soutènement), sans lien tant qu'ils ne sont pas construits.
 
 ### Module Poutre (`lib/ba/poutre.js`)
 
@@ -158,6 +158,25 @@ Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s =
 **À vérifier (dalle) :** moments de deux sens simplifiés (Navier + forfaitaire ; dalles d'angle, annexe BAEL ou éléments
 finis peuvent différer) ; condition q ≤ max(2g ; 5 kN/m²) ; fissuration non calculée (dispense §7.3.3 pour h ≤ 200 mm) ;
 poinçonnement sans armatures et sans trémies ; pas d'arrêts de barres ni d'ancrages.
+
+### Module Fondations (`lib/ba/semelle.js`)
+
+- Semelle isolée sous poteau a × b ou semelle filante sous mur (par mètre) ; charges G, Q non pondérées et moment
+  dans le sens A ; poids de la semelle (25 kN/m³) et des terres au-dessus (γ, profondeur d'assise D) ajoutés.
+- Dimensions : plus petite semelle (pas de 5 cm, homothétique au poteau) telle que q = N/((A − 2e)·B) ≤ σ_adm à l'ELS
+  (Meyerhof) et e ≤ A/6 ; ou dimensions imposées. Hauteur de semelle rigide : d ≥ max(A − a ; B − b)/4, h multiple
+  de 50 mm, ≥ 200 mm.
+- Aciers (ELU 1,35G + 1,5Q) : méthode des bielles N·(A − a)/(8·d·f_yd), majorée par (1 + 3e/A) si e ≤ A/6 ; méthode des
+  moments au-delà (M1 = (4A + 0,3a − 9e)·((A/2 − 0,35a)/(A/2 − e))²·N/27) ; minimum max(0,26f_ctm/f_yk ; 0,0013)·b·d ;
+  espacement ≤ 250 mm (choix constructif) ; filante : répartition A_s·A/4.
+- Poinçonnement EC2 §6.4.4(2) : contours à a ≤ 2d du nu, effort réduit de la réaction du sol intérieure,
+  v_Rd = v_Rd,c·2d/a, contour le plus défavorable retenu. Ancrage : l_b,rqd = φ/4·f_yd/f_bd, crochets si l_b > A/4.
+- Tests (`tests/ba-semelle.test.js`) : bielles et majoration, M1 à la main, f_bd et l_b, dimension minimale (5 cm de
+  moins ne suffit pas), Meyerhof, poinçonnement à la main, semelle filante.
+
+**À vérifier (fondations) :** σ_adm issue d'une étude géotechnique ; pas de portance ELU EN 1997-1 (facteurs R), ni
+tassements, ni glissement ; méthode des bielles et des moments = usage français (BAEL, guides), hors texte EC2 ;
+moment dans un seul sens ; radiers non traités.
 
 **À vérifier (poutre) :** enrobage nominal (à justifier par l'utilisateur) ; v_min de l'AN ; α_e = 15 (usage français) ;
 granulat de 20 mm pour l'espacement des barres ; flèche sans retrait, section non fissurée sans aciers.
