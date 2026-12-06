@@ -129,7 +129,7 @@ function Colonne({ xc, plan, Lcr, cond, H, onAppui }) {
 }
 
 export function SchemaPoteau({ N, Ly, Lz, moments, conditions, H, onAppui }) {
-  const W = 640, Ht = 340, yt = 92;
+  const W = 640, Ht = moments ? 362 : 340, yt = 92;
   return (
     <svg viewBox={`0 0 ${W} ${Ht}`} width="100%" style={{ maxWidth: W }} xmlns="http://www.w3.org/2000/svg">
       <defs>

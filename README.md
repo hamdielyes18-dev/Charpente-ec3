@@ -121,7 +121,21 @@ Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s =
 - Tests (`tests/ba-poutre.test.js`) : calculs à la main (μ, α, z, A_s ≈ 834 mm² pour M = 150 kN·m, b = 300, d = 450,
   C25/30), équilibre des sections, V_Rd,c, w_k, flèches 5qL⁴/384EI, qL⁴/384EI, qL⁴/8EI, moments ±pL²/12 et pL²/24.
 
-**À vérifier :** enrobage nominal (à justifier par l'utilisateur) ; v_min de l'AN ; α_e = 15 (usage français) ;
+### Module Poteau (`lib/ba/poteau.js`)
+
+- Section rectangulaire b × h, N_Ed et moments du premier ordre en tête et en pied autour de y et z ; appuis du poteau
+  isolé (mêmes symboles cliquables que la charpente) → l0 = K·L.
+- Élancement λ, λ_lim = 20·A·B·C/√n (A = 0,7, B = 1,1, C = 1,7 − r_m ou 0,7 si nœuds déplaçables) ; imperfection
+  l0/400 ; excentricité minimale max(h/30 ; 20 mm) ; second ordre par la courbure nominale (K_r, K_φ, c = 10) ;
+  moment équivalent M0e.
+- Résistance : domaine d'interaction N–M par compatibilité des déformations (diagramme rectangulaire, pivot ε_c3 en
+  compression centrée, béton déplacé déduit) ; flexion déviée éq. (5.39).
+- Ferraillage : disposition symétrique la plus légère (barres sur les quatre faces) respectant A_s,min, A_s,max et
+  l'espacement libre ; cadres φ_t ≥ max(6 ; φ_l/4), s ≤ min(20φ_l ; b ; 400 mm), × 0,6 près des planchers.
+- Tests (`tests/ba-poteau.test.js`) : N_Rd centré, M_Rd à N = 0 identique à la poutre, point du domaine à la main,
+  λ_lim, M2 et M0e à la main, exposant a, excentricité minimale.
+
+**À vérifier (poutre) :** enrobage nominal (à justifier par l'utilisateur) ; v_min de l'AN ; α_e = 15 (usage français) ;
 granulat de 20 mm pour l'espacement des barres ; flèche sans retrait, section non fissurée sans aciers.
 **Non traités :** poutres en T, plusieurs lits, torsion, redistribution, arrêts de barres et ancrages, armatures de peau,
 effort normal, sismique, incendie.

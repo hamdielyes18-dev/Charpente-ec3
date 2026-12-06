@@ -4,9 +4,11 @@
 // Les calculs sont des fonctions pures dans lib/ba/ (testées dans tests/). Modules livrés un par un.
 import Rubrique from "../calculs/commun/Rubrique.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
+import ModulePoteauBA from "./poteau/ModulePoteauBA.js";
 
 export const ONGLETS_BA = [
   { id: "ba-poutre", titre: "Poutre", Module: ModulePoutreBA },
+  { id: "ba-poteau", titre: "Poteau", Module: ModulePoteauBA },
 ];
 
 export default function Beton({ accueil = "/", charpente = "/calculs" }) {
