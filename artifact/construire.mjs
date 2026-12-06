@@ -35,7 +35,7 @@ fs.writeFileSync(path.join(dist, "index.html"), `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculs charpente métallique</title>
+<title>Calcul génie civil</title>
 </head>
 <body>
 <div id="app"></div>

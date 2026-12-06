@@ -1,8 +1,10 @@
-// Accueil : bandeau photo, présentation de l'outil et accès aux modules de calcul (charpente métallique, béton armé).
-// Les liens vers les modules restent des liens natifs /calculs#module ou /beton#module (l'ancre ouvre l'onglet au chargement).
+// Accueil « Calcul génie civil » : bandeau photo, présentation et choix du domaine (composant client Domaines).
+
+import Domaines from "./Domaines.js";
+import { DOMAINES } from "./domaines-data.js";
 
 export const metadata = {
-  title: "Calculs charpente métallique — Accueil",
+  title: "Calcul génie civil — Accueil",
 };
 
 const css = `
@@ -82,6 +84,21 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
 .accueil .groupe + .groupe { margin-top:48px; }
 .accueil .groupe h3.titre-groupe { margin:0 0 4px; font-size:1.2rem; }
 .accueil .groupe p.texte-groupe { margin:0 0 18px; color:var(--discret); font-size:.93rem; }
+.accueil .domaines { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap:20px; margin-bottom:34px; }
+.accueil button.domaine { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left;
+  padding:28px; min-height:240px; font:inherit; color:inherit; cursor:pointer; background:var(--surface);
+  border:1px solid var(--bord); border-radius:20px; box-shadow:0 1px 2px rgba(16,24,40,.04);
+  transition:transform .18s, box-shadow .18s, border-color .18s; }
+.accueil button.domaine:hover { transform:translateY(-3px); border-color:#b9cde6; box-shadow:0 14px 32px rgba(16,40,80,.12); }
+.accueil button.domaine:focus-visible { outline:3px solid #9cc3f0; outline-offset:2px; }
+.accueil button.domaine.actif { border-color:var(--acier); box-shadow:0 0 0 2px var(--acier) inset, 0 14px 32px rgba(16,40,80,.12); }
+.accueil .icone.grande { width:60px; height:60px; border-radius:16px; }
+.accueil .icone.grande svg { width:34px; height:34px; }
+.accueil .titre-domaine { font-size:1.4rem; font-weight:750; letter-spacing:-.01em; margin-top:4px; }
+.accueil .texte-domaine { color:var(--discret); line-height:1.55; flex:1; }
+.accueil .compte { font-size:.85rem; font-weight:600; color:var(--texte); }
+.accueil button.domaine .ouvrir { margin-top:4px; }
+.accueil .chevron { margin-left:4px; }
 .accueil .norme { position:absolute; top:22px; right:22px; font-size:.72rem; font-weight:600; color:var(--discret);
   background:var(--fond); border:1px solid var(--bord); padding:4px 8px; border-radius:999px; }
 
@@ -102,56 +119,6 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
   .accueil * { transition:none !important; }
 }`;
 
-// Icônes au trait (24×24), couleur héritée
-const trait = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" };
-const ICONES = {
-  poutre: <svg viewBox="0 0 24 24" {...trait}><path d="M2 8h20M2 11h20M4 11l-2 4h4zM20 11l-2 4h4z" /><path d="M7 4v3M12 4v3M17 4v3" /></svg>,
-  poteau: <svg viewBox="0 0 24 24" {...trait}><path d="M8 3h8M8 21h8M12 3v18" /><path d="M5 3c2 6 2 12 0 18" strokeDasharray="2 2" /></svg>,
-  charges: <svg viewBox="0 0 24 24" {...trait}><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8" /></svg>,
-  assemblage: <svg viewBox="0 0 24 24" {...trait}><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8" cy="10" r="1.6" /><circle cx="16" cy="10" r="1.6" /><circle cx="8" cy="15" r="1.6" /><circle cx="16" cy="15" r="1.6" /></svg>,
-  pluvial: <svg viewBox="0 0 24 24" {...trait}><path d="M3 6h14v3H3zM15 9v12" /><path d="M7 13c0 1.5-1 2.3-1 3.3a1 1 0 0 0 2 0c0-1-1-1.8-1-3.3z" /></svg>,
-  pont: <svg viewBox="0 0 24 24" {...trait}><path d="M3 6h18M3 9h18" /><path d="M10 9v3h4V9" /><path d="M12 12v5" /><path d="M10 17h4l-1 3h-2z" /></svg>,
-  "ba-poutre": <svg viewBox="0 0 24 24" {...trait}><rect x="6" y="3" width="12" height="18" rx="1" /><rect x="8.5" y="5.5" width="7" height="13" rx="1" strokeDasharray="2 1.5" /><circle cx="9.5" cy="17" r=".9" /><circle cx="14.5" cy="17" r=".9" /><circle cx="12" cy="17" r=".9" /></svg>,
-  "ba-poteau": <svg viewBox="0 0 24 24" {...trait}><rect x="8" y="3" width="8" height="18" /><path d="M8 7h8M8 11h8M8 15h8" strokeDasharray="1.5 1.5" /></svg>,
-  "ba-dalle": <svg viewBox="0 0 24 24" {...trait}><path d="M3 10l6-4h12l-6 4z" /><path d="M3 10v3h12v-3M15 13l6-4V6" /></svg>,
-  "ba-voile": <svg viewBox="0 0 24 24" {...trait}><rect x="5" y="3" width="14" height="18" /><path d="M9 3v18M15 3v18M5 9h14M5 15h14" strokeDasharray="1.5 1.5" /></svg>,
-  "ba-semelle": <svg viewBox="0 0 24 24" {...trait}><path d="M10 3h4v11h-4z" /><path d="M4 14h16v4H4z" /><path d="M2 21h20" /></svg>,
-  "ba-mur": <svg viewBox="0 0 24 24" {...trait}><path d="M8 3h3v15H8z" /><path d="M4 18h12v3H4z" /><path d="M11 6c3 1 6 1 9 0M11 10c3 1 6 1 9 0M11 14c3 1 6 1 9 0" /></svg>,
-};
-
-const modules = [
-  { id: "poutre", titre: "Poutre", norme: "EN 1993-1-1", texte: "Flexion, déversement, effort tranchant et flèche. Charges ponctuelles et triangulaires, diagrammes V et M." },
-  { id: "poteau", titre: "Poteau", norme: "EN 1993-1-1", texte: "Flambement y-y et z-z, classes de section, interaction effort normal – moments (annexe B)." },
-  { id: "charges", titre: "Charges neige / vent", norme: "EN 1991-1-3 / 1-4", texte: "Neige avec surcharge d'altitude, pression de pointe du vent et coefficient d'exposition ce(z)." },
-  { id: "assemblage", titre: "Assemblage boulonné", norme: "EN 1993-1-8", texte: "Cisaillement, pression diamétrale, traction et interaction pour boulons non précontraints." },
-  { id: "pluvial", titre: "Eaux pluviales", norme: "DTU 60.11", texte: "Dimensionnement des gouttières, chéneaux et descentes d'eaux pluviales." },
-  { id: "pont", titre: "Ponts roulants", norme: "EN 1991-3 · EN 1993-6", texte: "Actions d'un pont posé ou suspendu et vérification de la poutre de roulement continue." },
-];
-
-const modulesBA = [
-  { id: "ba-poutre", titre: "Poutre", norme: "EN 1992-1-1", texte: "Aciers longitudinaux (flexion ELU), cadres et étriers, contraintes, fissures et flèche à l'ELS. Appuis au choix." },
-];
-// Modules prévus, pas encore construits : affichés sans lien, marqués « en préparation ».
-const modulesBAPrevus = [
-  { id: "ba-poteau", titre: "Poteau", texte: "Compression et flexion composée, flambement, armatures longitudinales et transversales." },
-  { id: "ba-dalle", titre: "Planchers et dalles", texte: "Épaisseur, dalle pleine ou à corps creux, ferraillage principal et de répartition, poinçonnement." },
-  { id: "ba-voile", titre: "Voiles de contreventement", texte: "Épaisseur, ferraillage vertical et horizontal, efforts latéraux (vent, séisme)." },
-  { id: "ba-semelle", titre: "Fondations", texte: "Semelles isolées et filantes : dimensions selon la contrainte du sol, puis armatures." },
-  { id: "ba-mur", titre: "Mur de soutènement", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },
-];
-
-function Carte({ m, href }) {
-  return (
-    <a className="module" href={href}>
-      <span className="icone" aria-hidden="true">{ICONES[m.id]}</span>
-      <span className="norme">{m.norme}</span>
-      <h3>{m.titre}</h3>
-      <p>{m.texte}</p>
-      <span className="ouvrir">Ouvrir le module <span aria-hidden="true">→</span></span>
-    </a>
-  );
-}
-
 export default function Accueil() {
   return (
     <div className="accueil">
@@ -160,63 +127,40 @@ export default function Accueil() {
       <header className="barre">
         <div className="barre-in">
           <span className="marque"><img src="/assets/logo-atm-bandeau.webp" alt="ATM Conception industrielle" width="106" height="44" /></span>
-          <a className="lien-barre" href="/calculs#poutre">Accéder aux calculs</a>
+          <a className="lien-barre" href="#domaines">Choisir un calcul</a>
         </div>
       </header>
 
       <section className="hero">
         <div className="hero-in">
           <ul className="surtitre">
-            <li>Eurocode 3</li><li>Eurocode 2</li><li>Eurocode 1</li><li>Annexes nationales françaises</li>
+            <li>Charpente métallique</li><li>Béton armé</li><li>Eurocodes et annexes nationales françaises</li>
           </ul>
-          <h1>Calculs de charpente métallique - Version 2</h1>
+          <h1>Calcul génie civil</h1>
           <p className="chapo">
-            Vérifiez poutres, poteaux et assemblages, déterminez les charges climatiques, dimensionnez
-            l'évacuation des eaux pluviales et ferraillez les poutres en béton armé. Résultats instantanés, détail des calculs et note copiable.
+            Charpente métallique et béton armé selon les Eurocodes : choisissez un domaine, puis l'élément à calculer.
+            Résultats instantanés, taux de travail de chaque vérification, détail des calculs et note copiable.
           </p>
           <div className="appels">
             {/* Liens natifs (pas next/link) : le hash doit être présent au chargement pour ouvrir l'onglet. */}
-            <a className="btn primaire" href="/calculs#poutre">Commencer un calcul <span aria-hidden="true">→</span></a>
-            <a className="btn secondaire" href="/beton#ba-poutre">Béton armé</a>
-            <a className="btn secondaire" href="#modules">Voir les modules</a>
+            <a className="btn primaire" href="#domaines">Choisir un domaine <span aria-hidden="true">→</span></a>
           </div>
           <dl className="chiffres">
-            <div><dt>7</dt><dd>modules de calcul</dd></div>
-            <div><dt>102</dt><dd>profilés IPE, HE, UPN</dd></div>
-            <div><dt>S235 – S355</dt><dd>nuances d'acier</dd></div>
+            <div><dt>2</dt><dd>domaines</dd></div>
+            <div><dt>{DOMAINES.reduce((n, d) => n + d.modules.filter(m => m.pret).length, 0)}</dt><dd>éléments de calcul</dd></div>
+            <div><dt>EC 1 · 2 · 3</dt><dd>Eurocodes, AN françaises</dd></div>
           </dl>
         </div>
       </section>
 
-      <main className="section" id="modules">
+      <main className="section" id="domaines">
         <div className="section-tete">
           <div>
-            <h2>Modules de calcul</h2>
-            <p>Choisissez un calcul : les résultats se mettent à jour à chaque saisie, avec le taux de travail de chaque vérification.</p>
+            <h2>Domaines de calcul</h2>
+            <p>Cliquez sur un domaine pour afficher ses éléments à calculer.</p>
           </div>
         </div>
-        <div className="groupe">
-          <h3 className="titre-groupe">Charpente métallique</h3>
-          <p className="texte-groupe">Eurocodes 3 et 1, annexes nationales françaises.</p>
-          <nav className="grille" aria-label="Modules de charpente métallique">
-            {modules.map(m => <Carte key={m.id} m={m} href={`/calculs#${m.id}`} />)}
-          </nav>
-        </div>
-        <div className="groupe" id="beton">
-          <h3 className="titre-groupe">Béton armé</h3>
-          <p className="texte-groupe">Eurocode 2 (NF EN 1992-1-1), annexe nationale française. Les modules sont livrés un par un.</p>
-          <nav className="grille" aria-label="Modules de béton armé">
-            {modulesBA.map(m => <Carte key={m.id} m={m} href={`/beton#${m.id}`} />)}
-            {modulesBAPrevus.map(m => (
-              <div key={m.id} className="module" aria-disabled="true">
-                <span className="icone" aria-hidden="true">{ICONES[m.id]}</span>
-                <span className="norme">En préparation</span>
-                <h3>{m.titre}</h3>
-                <p>{m.texte}</p>
-              </div>
-            ))}
-          </nav>
-        </div>
+        <Domaines />
       </main>
 
       <footer className="pied">

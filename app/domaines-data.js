@@ -1,0 +1,28 @@
+// Domaines et éléments de calcul affichés sur l'accueil (données seules, utilisables côté serveur et client).
+
+const modules = [
+  { id: "poutre", titre: "Poutre", norme: "EN 1993-1-1", texte: "Flexion, déversement, effort tranchant et flèche. Charges ponctuelles et triangulaires, diagrammes V et M." },
+  { id: "poteau", titre: "Poteau", norme: "EN 1993-1-1", texte: "Flambement y-y et z-z, classes de section, interaction effort normal – moments (annexe B)." },
+  { id: "charges", titre: "Charges neige / vent", norme: "EN 1991-1-3 / 1-4", texte: "Neige avec surcharge d'altitude, pression de pointe du vent et coefficient d'exposition ce(z)." },
+  { id: "assemblage", titre: "Assemblage boulonné", norme: "EN 1993-1-8", texte: "Cisaillement, pression diamétrale, traction et interaction pour boulons non précontraints." },
+  { id: "pluvial", titre: "Eaux pluviales", norme: "DTU 60.11", texte: "Dimensionnement des gouttières, chéneaux et descentes d'eaux pluviales." },
+  { id: "pont", titre: "Ponts roulants", norme: "EN 1991-3 · EN 1993-6", texte: "Actions d'un pont posé ou suspendu et vérification de la poutre de roulement continue." },
+];
+
+// Éléments de béton armé. pret: false → module pas encore construit : affiché sans lien, « en préparation ».
+const modulesBA = [
+  { id: "ba-poutre", pret: true, titre: "Poutre", norme: "EN 1992-1-1", texte: "Aciers longitudinaux (flexion ELU), cadres et étriers, contraintes, fissures et flèche à l'ELS. Appuis au choix." },
+  { id: "ba-poteau", pret: false, titre: "Poteau", norme: "EN 1992-1-1", texte: "Compression et flexion composée, flambement, armatures longitudinales et transversales." },
+  { id: "ba-dalle", pret: false, titre: "Planchers et dalles", norme: "EN 1992-1-1", texte: "Épaisseur, dalle pleine ou à corps creux, ferraillage principal et de répartition, poinçonnement." },
+  { id: "ba-voile", pret: false, titre: "Voiles de contreventement", norme: "EN 1992-1-1", texte: "Épaisseur, ferraillage vertical et horizontal, efforts latéraux (vent, séisme)." },
+  { id: "ba-semelle", pret: false, titre: "Fondations", norme: "EN 1992 · EN 1997", texte: "Semelles isolées et filantes : dimensions selon la contrainte du sol, puis armatures." },
+  { id: "ba-mur", pret: false, titre: "Mur de soutènement", norme: "EN 1992 · EN 1997", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },
+];
+
+export const DOMAINES = [
+  { id: "charpente", titre: "Charpente métallique", norme: "Eurocodes 3 et 1", chemin: "/calculs", modules: modules.map(m => ({ ...m, pret: true })),
+    texte: "Poutres, poteaux, assemblages boulonnés, charges de neige et de vent, eaux pluviales, ponts roulants." },
+  { id: "beton", titre: "Béton armé", norme: "Eurocode 2", chemin: "/beton", modules: modulesBA,
+    texte: "Poutres, poteaux, planchers et dalles, voiles, fondations et murs de soutènement." },
+];
+
