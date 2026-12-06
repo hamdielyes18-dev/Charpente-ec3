@@ -118,3 +118,20 @@ test("données invalides", () => {
   assert.ok(calculerPontRoulant({ ...POUTRE, type: "suspendu", nAile: 200 }).erreur);
   assert.ok(calculerPontRoulant({ ...POUTRE, rail: { mode: "plat", b: 400, h: 30 } }).erreur);
 });
+
+test("appuis d'extrémité encastrés : moment d'encastrement négatif, moment en travée réduit, symétrie", () => {
+  const art = calculerPontRoulant({ ...POUTRE, N: 1 });
+  const ee = calculerPontRoulant({ ...POUTRE, N: 1, appuis: { gauche: "encastrement", droite: "encastrement" } });
+  assert.ok(ee.MyMin < 0 && ee.MyMax < art.MyMax);
+  proche(ee.reactions[0].MEd, ee.reactions[1].MEd, 1e-9, "symétrie des moments d'encastrement");
+  assert.equal(art.reactions[0].MEd, null);
+  // bornes : 2 galets P d'entraxe a, bi-encastrée ; 4PL/27 ≤ |M_A| ≤ 2·4PL/27 (max de P·a·b²/L² pour a = L/3)
+  const P = GAMMA_Q * ee.actions.G1max, L = ee.L;
+  assert.ok(-ee.reactions[0].MEd >= 4 * P * L / 27 && -ee.reactions[0].MEd <= 8 * P * L / 27 + 1.35 * ee.g * L * L / 12 + 1e-9);
+  // effort latéral : semelles inchangées (articulées dans le plan horizontal)
+  proche(ee.MzSupEd, art.MzSupEd, 1e-12, "M_z semelle supérieure");
+  // encastrée d'un seul côté : réaction verticale côté encastré plus grande
+  const ea = calculerPontRoulant({ ...POUTRE, N: 1, appuis: { gauche: "encastrement", droite: "articulation" } });
+  assert.ok(ea.reactions[0].RvEd > ea.reactions[1].RvEd);
+  assert.ok(calculerPontRoulant({ ...POUTRE, appuis: { gauche: "libre", droite: "articulation" } }).erreur);
+});

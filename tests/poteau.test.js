@@ -72,3 +72,19 @@ for (const [nom, prof, fy, N, Ly, Lz, attendu] of REFERENCES) {
     assert.deepEqual([Math.round(r.NcRd), a3(r.chiY), a3(r.chiZ), Math.round(r.NbRd)], attendu);
   });
 }
+
+test("conditions d'appui : coefficients K d'Euler et nœuds déplaçables", async () => {
+  const { longueurFlambement } = await import("../lib/ec3/poteau.js");
+  const cas = [
+    ["articule", "articulee", 1, false], ["encastre", "articulee", 0.699, false], ["encastre", "encastree", 0.5, false],
+    ["encastre", "libre", 2, true], ["encastre", "guidee", 1, true], ["articule", "guidee", 2, true],
+  ];
+  for (const [p, t, K, dep] of cas) {
+    const r = longueurFlambement(p, t);
+    assert.equal(r.K, K, `${p}-${t}`);
+    assert.equal(r.deplacable, dep, `${p}-${t}`);
+  }
+  // 0,699 : racine de tan(kL) = kL, kL = 4,4934 → K = π/4,4934
+  assert.ok(Math.abs(Math.PI / 4.4934 - 0.699) < 1e-3);
+  assert.ok(longueurFlambement("articule", "libre").erreur);
+});

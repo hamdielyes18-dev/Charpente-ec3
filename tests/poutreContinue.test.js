@@ -76,3 +76,37 @@ test("convoi sur 3 travées : l'enveloppe contient le cas d'une roue seule au dr
   proche(e.Mmin[i1], ref, 1e-4, "M min sur appui 1");
   assert.ok(e.Rmax[1] > 1.4 && e.Rmax[1] <= 2, `réaction appui 1 : ${e.Rmax[1]}`);
 });
+
+test("extrémités encastrées : −wL²/12 et −PL/8 (1 travée), −wL²/8 (encastrée-articulée), 2 travées bi-encastrées", () => {
+  const L = 6, w = 1, P = 10;
+  const ee = momentsAppuis(1, L, [], w, [true, true]);
+  proche(ee[0], -w * L * L / 12, 1e-12, "bi-encastrée, M_A");
+  proche(ee[1], -w * L * L / 12, 1e-12, "bi-encastrée, M_B");
+  proche(momentsAppuis(1, L, [{ p: 3, P }], 0, [true, true])[0], -P * L / 8, 1e-12, "bi-encastrée, P centrée");
+  proche(momentsAppuis(1, L, [], w, [true, false])[0], -w * L * L / 8, 1e-12, "encastrée-articulée");
+  proche(momentsAppuis(1, L, [{ p: 3, P }], 0, [false, true])[1], -3 * P * L / 16, 1e-12, "articulée-encastrée, P centrée");
+  // Deux travées bi-encastrées sous charge uniforme : par symétrie chaque travée est bi-encastrée → −wL²/12 partout
+  const m2 = momentsAppuis(2, L, [], w, [true, true]);
+  for (const m of m2) proche(m, -w * L * L / 12, 1e-12, "2 travées bi-encastrées");
+  // Charge a/b dans une travée bi-encastrée : M_A = −Pab²/L², M_B = −Pa²b/L²
+  const m = momentsAppuis(1, L, [{ p: 2, P }], 0, [true, true]);
+  proche(m[0], -P * 2 * 16 / 36, 1e-12, "M_A");
+  proche(m[1], -P * 4 * 4 / 36, 1e-12, "M_B");
+});
+
+test("extrémité encastrée : flèche PL³/192EI, réaction 5P/16 côté articulé, rotation nulle à l'encastrement", () => {
+  const L = 6, s = sections(1, L, 12);
+  const I = influence(1, L, s, 3, [true, true]);
+  const iM = s.findIndex(x => Math.abs(x.u - 3) < 1e-12);
+  proche(I.W[iM], L ** 3 / 192, 1e-12, "flèche bi-encastrée");
+  proche(I.M[iM], L / 8, 1e-12, "moment en travée PL/8");
+  const R = reactionsUnite(1, L, 3, [true, false]);
+  proche(R[1], 5 / 16, 1e-12, "réaction côté articulé");
+  proche(R[0] + R[1], 1, 1e-12, "équilibre");
+  // pente nulle à l'encastrement : flèche en u = h ≈ O(h²)
+  const s2 = [{ k: 0, u: 1e-4, x: 1e-4 }];
+  assert.ok(Math.abs(influence(1, L, s2, 3, [true, false]).W[0]) < 1e-7);
+  // uniformes : M au milieu bi-encastrée = wL²/24
+  const u = effetsUniformes(1, L, s, 1, [true, true]);
+  proche(u[iM].M, L * L / 24, 1e-12, "wL²/24");
+});

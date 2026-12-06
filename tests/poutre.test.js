@@ -102,3 +102,81 @@ for (const [nom, d, [MEd, MRd, MbRd, VEd, VplRd, delta]] of REFERENCES) {
       [MEd, MRd, MbRd, VEd, VplRd, delta]);
   });
 }
+
+// ── Conditions d'appui (formulaires usuels de RdM) ─────────────────────────────────────────────────────────────
+function effetsSchema(schema, L, EI, gk, charges) {
+  const f = discretiserCharges(L, gk, 0, charges);
+  const r = effetsPoutre(f, L, EI, 1, 1, abscisses(L, f), schema);
+  const max = a => Math.max(...a.map(Math.abs));
+  const n = r.X.length;
+  return { M: max(r.M), V: max(r.V), D: max(r.D), MA: r.M[0], MB: r.M[n - 1], RA: r.V[0], RB: -r.V[n - 1], r };
+}
+
+test("bi-encastrée, charge uniforme : M appui = −qL²/12, M travée = qL²/24, δ = qL⁴/384EI", () => {
+  const L = 6, q = 10, EI = 20000;
+  const e = effetsSchema("EE", L, EI, q, []);
+  proche(e.MA, -q * L * L / 12, 1e-3, "M_A");
+  proche(e.MB, -q * L * L / 12, 1e-3, "M_B");
+  proche(Math.max(...e.r.M), q * L * L / 24, 2e-3, "M travée");
+  proche(e.D, q * L ** 4 / (384 * EI), 1e-3, "δ");
+  proche(e.RA, q * L / 2, 1e-3, "R_A");
+});
+
+test("bi-encastrée, charge ponctuelle centrée : M = ∓PL/8, δ = PL³/192EI", () => {
+  const L = 4, P = 30, EI = 12000;
+  const e = effetsSchema("EE", L, EI, 0, [{ type: "p", valeur: P, position: L / 2, nature: "Q" }]);
+  proche(e.MA, -P * L / 8, 1e-9, "M_A");
+  proche(Math.max(...e.r.M), P * L / 8, 1e-9, "M travée");
+  proche(e.D, P * L ** 3 / (192 * EI), 1e-9, "δ");
+});
+
+test("encastrée-articulée, charge uniforme : M_A = −qL²/8, R_A = 5qL/8, M+ = 9qL²/128, δ = qL⁴/185EI", () => {
+  const L = 5, q = 8, EI = 10000;
+  for (const [schema, cote] of [["EA", "A"], ["AE", "B"]]) {
+    const e = effetsSchema(schema, L, EI, q, []);
+    proche(cote === "A" ? e.MA : e.MB, -q * L * L / 8, 1e-3, `${schema} M encastrement`);
+    proche(cote === "A" ? e.RA : e.RB, 5 * q * L / 8, 1e-3, `${schema} réaction côté encastré`);
+    proche(Math.max(...e.r.M), 9 * q * L * L / 128, 2e-3, `${schema} M travée`);
+    proche(e.D, q * L ** 4 / (184.6 * EI), 2e-3, `${schema} δ`);
+  }
+});
+
+test("encastrée-articulée, charge ponctuelle centrée : M_A = −3PL/16, R_B = 5P/16, M+ = 5PL/32", () => {
+  const L = 6, P = 20;
+  const e = effetsSchema("EA", L, 1e4, 0, [{ type: "p", valeur: P, position: L / 2, nature: "Q" }]);
+  proche(e.MA, -3 * P * L / 16, 1e-9, "M_A");
+  proche(e.RB, 5 * P / 16, 1e-9, "R_B");
+  proche(Math.max(...e.r.M), 5 * P * L / 32, 1e-9, "M travée");
+});
+
+test("console : charge uniforme M = −qL²/2, δ = qL⁴/8EI ; charge en bout M = −PL, δ = PL³/3EI", () => {
+  const L = 2.5, q = 6, P = 12, EI = 8000;
+  for (const schema of ["EL", "LE"]) {
+    const u = effetsSchema(schema, L, EI, q, []);
+    proche(u.M, q * L * L / 2, 1e-3, `${schema} M`);
+    proche(u.V, q * L, 1e-3, `${schema} V`);
+    proche(u.D, q * L ** 4 / (8 * EI), 1e-3, `${schema} δ`);
+    const bout = schema === "EL" ? L : 0;
+    const p = effetsSchema(schema, L, EI, 0, [{ type: "p", valeur: P, position: bout, nature: "Q" }]);
+    proche(schema === "EL" ? p.MA : p.MB, -P * L, 1e-9, `${schema} M encastrement`);
+    proche(p.D, P * L ** 3 / (3 * EI), 1e-9, `${schema} δ`);
+    assert.ok(Math.max(...p.r.M) <= 1e-12, "pas de moment positif dans une console");
+  }
+  // effort tranchant positif = dM/dx : console à gauche, V = +qL à l'encastrement
+  proche(effetsSchema("EL", L, EI, q, []).RA, q * L, 1e-3, "réaction console gauche");
+  proche(effetsSchema("LE", L, EI, q, []).RB, q * L, 1e-3, "réaction console droite");
+});
+
+test("appuis : articulation et appui simple équivalents, mécanismes refusés, C1 = 1 hors poutre isostatique", () => {
+  const base = { profil: profil("IPE 300"), fy: 275, L: 6, Lc: 6, gk: 4, qk: 6, limFleche: 250, charges: [] };
+  const ref = calculerPoutre(base);
+  const aa = calculerPoutre({ ...base, appuis: { gauche: "appui", droite: "articulation" } });
+  assert.equal(ref.schema, "AA");
+  proche(aa.MEd, ref.MEd, 1e-12, "M_Ed identique");
+  assert.match(calculerPoutre({ ...base, appuis: { gauche: "libre", droite: "articulation" } }).erreur, /instable/);
+  assert.match(calculerPoutre({ ...base, appuis: { gauche: "libre", droite: "libre" } }).erreur, /instable/);
+  const ee = calculerPoutre({ ...base, appuis: { gauche: "encastrement", droite: "encastrement" } });
+  assert.equal(ee.C1, 1);
+  proche(ee.MEd, ref.MEd * 8 / 12, 2e-3, "bi-encastrée : M_Ed = qL²/12");
+  proche(ee.extremites.MA, -ee.MEd, 1e-9, "moment d'encastrement = M_Ed");
+});

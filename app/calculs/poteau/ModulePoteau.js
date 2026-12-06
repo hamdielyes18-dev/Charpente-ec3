@@ -3,11 +3,12 @@
 // Module Poteau en React. Les calculs sont dans lib/ec3/poteau.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
 import { PROFILS } from "../../../lib/ec3/profils.js";
-import { calculerPoteau, classesSection } from "../../../lib/ec3/poteau.js";
+import { calculerPoteau, classesSection, longueurFlambement, PIEDS, TETES } from "../../../lib/ec3/poteau.js";
 import { ALPHA } from "../../../lib/ec3/commun.js";
 import { fmt } from "../../../lib/format.js";
 import { Sym, Verdict, LigneVerif, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
 import { DiagrammeChi, FormesFlambement, SchemaPoteau } from "./Graphiques.js";
+import { ChoixAppui } from "../commun/Appuis.js";
 
 const INDEX_DEFAUT = PROFILS.findIndex(p => p.n === "IPE 200");
 const nombre = s => +s;   // même conversion que le script d'origine (champ vide → 0)
@@ -105,16 +106,33 @@ export default function ModulePoteau() {
   const [LLT, setLLT] = useState("");
   const [sensible, setSensible] = useState(true);
   const [depY, setDepY] = useState(false), [depZ, setDepZ] = useState(false);
+  // Longueurs de flambement : déduites des appuis (L_cr = K·L) ou saisies
+  const [mode, setMode] = useState("appuis");
+  const [H, setH] = useState("4");
+  const [memes, setMemes] = useState(true);
+  const [appuis, setAppuis] = useState({ y: { pied: "articule", tete: "articulee" }, z: { pied: "articule", tete: "articulee" } });
+  const changerAppui = (plan, ext, val) => setAppuis(a => memes
+    ? { y: { ...a.y, [ext]: val }, z: { ...a.y, [ext]: val } }
+    : { ...a, [plan]: { ...a[plan], [ext]: val } });
+  const basculerMemes = v => { setMemes(v); if (v) setAppuis(a => ({ y: a.y, z: { ...a.y } })); };
   const refResultats = useRef(null), refDetail = useRef(null);
 
+  const parAppuis = mode === "appuis";
+  const kY = longueurFlambement(appuis.y.pied, appuis.y.tete), kZ = longueurFlambement(appuis.z.pied, appuis.z.tete);
+  const erreurAppuis = parAppuis ? (kY.erreur || kZ.erreur) : null;
+  const LcrY = parAppuis ? (kY.K ?? 0) * nombre(H) : nombre(Ly);
+  const LcrZ = parAppuis ? (kZ.K ?? 0) * nombre(H) : nombre(Lz);
+  const dY = parAppuis ? !!kY.deplacable : depY, dZ = parAppuis ? !!kZ.deplacable : depZ;
+  const conditions = parAppuis && !erreurAppuis ? { y: { ...appuis.y, K: kY.K }, z: { ...appuis.z, K: kZ.K } } : null;
+
   const p = PROFILS[+profil];
-  const r = useMemo(() => calculerPoteau({
-    profil: p, fy: nombre(fy), N: nombre(N), Lcry: nombre(Ly), Lcrz: nombre(Lz),
+  const r = useMemo(() => erreurAppuis ? { erreur: erreurAppuis } : calculerPoteau({
+    profil: p, fy: nombre(fy), N: nombre(N), Lcry: LcrY, Lcrz: LcrZ,
     moments: {
       MyTete: nombre(MyT), MyPied: nombre(MyP), MzTete: nombre(MzT), MzPied: nombre(MzP),
-      LLT: nombre(LLT) || nombre(Lz), sensibleDeversement: sensible, deplacableY: depY, deplacableZ: depZ,
+      LLT: nombre(LLT) || LcrZ, sensibleDeversement: sensible, deplacableY: dY, deplacableZ: dZ,
     },
-  }), [p, fy, N, Ly, Lz, MyT, MyP, MzT, MzP, LLT, sensible, depY, depZ]);
+  }), [erreurAppuis, p, fy, N, LcrY, LcrZ, MyT, MyP, MzT, MzP, LLT, sensible, dY, dZ]);
   const classes = useMemo(() => classesSection(p, nombre(fy)), [p, fy]);
 
   const fmtN = x => fmt(x, 0);
@@ -151,9 +169,50 @@ export default function ModulePoteau() {
             </select>
           </div>
           <Champ id="t-N" label={<>Effort normal de compression N<sub>Ed</sub> (kN)</>} valeur={N} onChange={setN} min="0" step="10" />
-          <Champ id="t-Ly" label={<>Longueur de flambement L<sub>cr,y</sub> (m)</>} valeur={Ly} onChange={setLy} min="0.5" step="0.1" />
-          <Champ id="t-Lz" label={<>Longueur de flambement L<sub>cr,z</sub> (m)</>} valeur={Lz} onChange={setLz} min="0.5" step="0.1" />
+          <div>
+            <label htmlFor="t-mode">Longueurs de flambement</label>
+            <select id="t-mode" value={mode} onChange={e => setMode(e.target.value)}>
+              <option value="appuis">Déduites des appuis (Lcr = K·L)</option>
+              <option value="saisie">Saisies (cas particuliers, portiques)</option>
+            </select>
+          </div>
+          {parAppuis ? (
+            <>
+              <Champ id="t-H" label="Hauteur du poteau L (m)" valeur={H} onChange={setH} min="0.5" step="0.1" />
+              <ChoixAppui id="t-pied-y" label={memes ? "Pied (deux plans)" : "Pied, flambement autour de y-y"} valeur={appuis.y.pied}
+                onChange={v => changerAppui("y", "pied", v)} options={PIEDS} />
+              <ChoixAppui id="t-tete-y" label={memes ? "Tête (deux plans)" : "Tête, flambement autour de y-y"} valeur={appuis.y.tete}
+                onChange={v => changerAppui("y", "tete", v)} options={TETES} />
+              {!memes && (
+                <>
+                  <ChoixAppui id="t-pied-z" label="Pied, flambement autour de z-z" valeur={appuis.z.pied}
+                    onChange={v => changerAppui("z", "pied", v)} options={PIEDS} />
+                  <ChoixAppui id="t-tete-z" label="Tête, flambement autour de z-z" valeur={appuis.z.tete}
+                    onChange={v => changerAppui("z", "tete", v)} options={TETES} />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Champ id="t-Ly" label={<>Longueur de flambement L<sub>cr,y</sub> (m)</>} valeur={Ly} onChange={setLy} min="0.5" step="0.1" />
+              <Champ id="t-Lz" label={<>Longueur de flambement L<sub>cr,z</sub> (m)</>} valeur={Lz} onChange={setLz} min="0.5" step="0.1" />
+            </>
+          )}
         </div>
+        {parAppuis && (
+          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 12, fontSize: ".88rem" }}>
+            <label className="case"><input id="t-memes" type="checkbox" checked={memes} onChange={e => basculerMemes(e.target.checked)} /> <span>Mêmes appuis dans les deux plans de flambement</span></label>
+          </div>
+        )}
+        {parAppuis && !erreurAppuis && (
+          <div className="hint" style={{ marginTop: 10 }}>
+            K<sub>y</sub> = {fmt(kY.K, kY.K === 0.699 ? 3 : 1)} → L<sub>cr,y</sub> = {fmt(LcrY, 2)} m ;
+            K<sub>z</sub> = {fmt(kZ.K, kZ.K === 0.699 ? 3 : 1)} → L<sub>cr,z</sub> = {fmt(LcrZ, 2)} m
+            {(dY || dZ) && <> — nœuds déplaçables ({[dY && "y", dZ && "z"].filter(Boolean).join(" et ")}) : C<sub>m</sub> = 0,9</>}.
+            Valeurs théoriques d'Euler (encastrements parfaits) : un encastrement réel est souple, prendre plutôt 0,85 au lieu de 0,7,
+            0,65 au lieu de 0,5 et 2,1 au lieu de 2 si la rigidité n'est pas justifiée (mode « Saisies »).
+          </div>
+        )}
         <div className="hint" style={{ marginTop: 10 }}>
           Courbes de flambement EC3 Tab. 6.2 pour profilés I laminés : h/b &gt; 1,2 et t<sub>f</sub> ≤ 40 mm → axe y-y courbe a, axe z-z courbe b.
         </div>
@@ -167,12 +226,16 @@ export default function ModulePoteau() {
           <Champ id="t-MzT" label={<>M<sub>z,Ed</sub> en tête (kN·m)</>} valeur={MzT} onChange={setMzT} step="1" />
           <Champ id="t-MzP" label={<>M<sub>z,Ed</sub> en pied (kN·m)</>} valeur={MzP} onChange={setMzP} step="1" />
           <Champ id="t-LLT" label={<>Longueur entre maintiens au déversement L<sub>LT</sub> (m)</>} valeur={LLT} onChange={setLLT}
-            min="0.5" step="0.1" placeholder={`= Lcr,z (${Lz} m)`} aide="Vide : égale à Lcr,z." />
+            min="0.5" step="0.1" placeholder={`= Lcr,z (${fmt(LcrZ, 2)} m)`} aide="Vide : égale à Lcr,z." />
         </div>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 12, fontSize: ".88rem" }}>
           <label className="case"><input type="checkbox" checked={sensible} onChange={e => setSensible(e.target.checked)} /> <span>Poteau sensible au déversement (tableau B.2)</span></label>
-          <label className="case"><input type="checkbox" checked={depY} onChange={e => setDepY(e.target.checked)} /> <span>Nœuds déplaçables selon y (C<sub>my</sub> = 0,9)</span></label>
-          <label className="case"><input type="checkbox" checked={depZ} onChange={e => setDepZ(e.target.checked)} /> <span>Nœuds déplaçables selon z (C<sub>mz</sub> = 0,9)</span></label>
+          {!parAppuis && (
+            <>
+              <label className="case"><input type="checkbox" checked={depY} onChange={e => setDepY(e.target.checked)} /> <span>Nœuds déplaçables selon y (C<sub>my</sub> = 0,9)</span></label>
+              <label className="case"><input type="checkbox" checked={depZ} onChange={e => setDepZ(e.target.checked)} /> <span>Nœuds déplaçables selon z (C<sub>mz</sub> = 0,9)</span></label>
+            </>
+          )}
         </div>
         <div className="hint" style={{ marginTop: 10 }}>
           Moments d'extrémité, diagramme linéaire entre tête et pied, sans charge transversale en travée.
@@ -202,7 +265,11 @@ export default function ModulePoteau() {
                     C<sub>1</sub> par formule approchée (à vérifier) ; W<sub>pl,z</sub> approché. Section : moments maximaux supposés simultanés.
                     Effort tranchant et charges transversales en travée non pris en compte.</>
                 : <>Compression centrée seule (aucun moment saisi).</>}
-              {" "}Conditions d'encastrement non modélisées : les longueurs de flambement sont à saisir.
+              {" "}{parAppuis
+                ? <>Longueurs de flambement d'Euler pour une barre isolée aux appuis parfaits (K<sub>y</sub> = {fmt(kY.K, kY.K === 0.699 ? 3 : 1)},
+                    K<sub>z</sub> = {fmt(kZ.K, kZ.K === 0.699 ? 3 : 1)}) : à vérifier si le poteau fait partie d'un portique (rigidité réelle des
+                    encastrements et des poutres).</>
+                : <>Longueurs de flambement saisies par l'utilisateur.</>}
               {r.classe4 && <> <strong>Section de classe 4 : les résistances ci-dessus, calculées avec la section brute, ne sont pas valables.</strong></>}
             </div>
           )}
@@ -214,14 +281,20 @@ export default function ModulePoteau() {
         <div id="t-detail" ref={refDetail}>{!r.erreur && <><Detail r={r} />{i && !i.erreur && <DetailInteraction r={r} />}</>}</div>
       </div>
 
+      <div className="card"><h2>Schéma des appuis, des charges et des longueurs de flambement</h2>
+        <div id="t-schema">
+          <SchemaPoteau N={nombre(N)} Ly={LcrY} Lz={LcrZ} H={nombre(H)}
+            conditions={parAppuis ? { y: { ...appuis.y, K: kY.K ?? NaN }, z: { ...appuis.z, K: kZ.K ?? NaN } } : null}
+            onAppui={parAppuis ? changerAppui : undefined}
+            moments={r.avecMoments ? { MyT: nombre(MyT), MyP: nombre(MyP), MzT: nombre(MzT), MzP: nombre(MzP) } : null} />
+        </div>
+      </div>
+
       {!r.erreur && (
         <>
-          <div className="card"><h2>Schéma des charges et longueurs de flambement</h2>
-            <div id="t-schema"><SchemaPoteau N={r.N} Ly={r.Ly} Lz={r.Lz} moments={r.avecMoments ? { MyT: nombre(MyT), MyP: nombre(MyP), MzT: nombre(MzT), MzP: nombre(MzP) } : null} /></div>
-          </div>
           <div className="card"><h2>Flambement : courbes de réduction et formes</h2>
             <div id="t-diagChi"><DiagrammeChi lamY={r.lamY} lamZ={r.lamZ} chiY={r.chiY} chiZ={r.chiZ} cY={r.cY} cZ={r.cZ} /></div>
-            <div id="t-diagForme" style={{ marginTop: 10 }}><FormesFlambement Ly={r.Ly} Lz={r.Lz} /></div>
+            <div id="t-diagForme" style={{ marginTop: 10 }}><FormesFlambement Ly={r.Ly} Lz={r.Lz} conditions={conditions} /></div>
             <div className="hint" style={{ marginTop: 8 }}>
               Les points marquent (λ̄, χ) pour chaque axe. Plus le point est bas sur la courbe, plus la réduction de résistance est forte.
               Les formes de flambement sont schématiques (demi-sinusoïde), elles ne sont pas un calcul modal.

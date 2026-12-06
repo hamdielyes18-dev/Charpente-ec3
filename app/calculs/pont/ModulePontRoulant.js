@@ -7,8 +7,11 @@ import { calculerPontRoulant, CLASSES_LEVAGE, SYSTEMES, PROFILS_PR, GAMMA_Q } fr
 import { fmt } from "../../../lib/format.js";
 import { Verdict, LigneVerif, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
 import Enveloppe from "./Enveloppe.js";
+import SchemaRoulement from "./SchemaRoulement.js";
 
 const nombre = s => (s === "" ? NaN : +s);
+
+const OPTIONS_APPUI = [["articulation", "Articulation (appui simple)"], ["encastrement", "Encastrement"]];
 
 function Choix({ id, label, valeur, onChange, options, aide }) {
   return (
@@ -119,6 +122,8 @@ export default function ModulePontRoulant() {
   const [rbr, setRbr] = useState("45"), [rbfr, setRbfr] = useState("125"), [rhr, setRhr] = useState("55");
   const [rIr, setRIr] = useState("90"), [rm, setRm] = useState("22.1");
   const [fixation, setFixation] = useState("b"), [nAile, setNAile] = useState("30");
+  const [appuis, setAppuis] = useState({ gauche: "articulation", droite: "articulation" });
+  const changerAppui = (cote, v) => setAppuis(q => ({ ...q, [cote]: v }));
   const refResultats = useRef(null), refDetail = useRef(null);
   const pose = type === "pose";
 
@@ -130,10 +135,10 @@ export default function ModulePontRoulant() {
     return calculerPontRoulant({
       pont: { Qh: nombre(Qh), Qt: nombre(Qt), Qc: nombre(Qc), l: nombre(l), emin: nombre(emin), a: nombre(a), hc, vh: nombre(vh),
         phi5: nombre(phi5), mu: nombre(mu), entrainement: entr, mw: nombre(mw), systeme, guidage, x: nombre(x), br },
-      type, N: nombre(N), L: nombre(L), profil, fy: nombre(fy), Lc: nombre(Lc), gSup: nombre(gSup), rail, fixation, nAile: nombre(nAile),
+      type, N: nombre(N), L: nombre(L), profil, fy: nombre(fy), Lc: nombre(Lc), gSup: nombre(gSup), rail, fixation, nAile: nombre(nAile), appuis,
     });
   }, [type, Qh, Qt, Qc, l, emin, a, hc, vh, phi5, mu, entr, mw, systeme, guidage, x, brS, N, L, profil, fy, Lc, gSup,
-      railMode, rb, rh, rbr, rbfr, rhr, rIr, rm, fixation, nAile, pose]);
+      railMode, rb, rh, rbr, rbfr, rhr, rIr, rm, fixation, nAile, pose, appuis]);
 
   const X = r.erreur ? [] : r.parSection.map(q => q.x);
 
@@ -174,6 +179,10 @@ export default function ModulePontRoulant() {
         <div className="grid">
           <Champ id="pr-n" label="Nombre de travées égales" valeur={N} onChange={setN} min="1" max="6" step="1" aide="1 = poutre isostatique." />
           <Champ id="pr-L" label="Portée d'une travée L (m)" valeur={L} onChange={setL} min="1" step="0.1" />
+          <Choix id="pr-appui-g" label="Extrémité gauche (plan vertical)" valeur={appuis.gauche} onChange={v => changerAppui("gauche", v)}
+            options={OPTIONS_APPUI} />
+          <Choix id="pr-appui-d" label="Extrémité droite (plan vertical)" valeur={appuis.droite} onChange={v => changerAppui("droite", v)}
+            options={OPTIONS_APPUI} aide="Les appuis intermédiaires sont des appuis simples." />
           <Choix id="pr-profil" label="Profilé" valeur={profil} onChange={setProfil} options={PROFILS_PR.map(p => [p.n, p.n])} />
           <Choix id="pr-fy" label="Nuance" valeur={fy} onChange={setFy} options={NUANCES} />
           <Champ id="pr-lc" label={<>Distance entre maintiens latéraux de la semelle L<sub>c</sub> (m)</>} valeur={Lc} onChange={setLc} min="0.1" step="0.1"
@@ -201,6 +210,11 @@ export default function ModulePontRoulant() {
           </>}
           {!pose && <Champ id="pr-naile" label="Distance n de l'axe du galet au bord de l'aile (mm)" valeur={nAile} onChange={setNAile} min="1" step="1" />}
         </div>
+        {Number.isInteger(nombre(N)) && nombre(N) >= 1 && nombre(N) <= 6 && nombre(L) > 0 && (
+          <div id="pr-schema" style={{ marginTop: 12 }}>
+            <SchemaRoulement N={nombre(N)} L={nombre(L)} a={Math.min(nombre(a), nombre(L))} appuis={appuis} onAppui={changerAppui} />
+          </div>
+        )}
       </div>
 
       <div className="card" ref={refResultats}>
@@ -221,6 +235,8 @@ export default function ModulePontRoulant() {
             vérifiée sous la charge du rail chargé et sous celle du rail peu chargé, avec les efforts horizontaux correspondants
             (groupes 1 et 5 du tableau 2.2, γ<sub>Q</sub> = 1,35). Moments maximaux M<sub>y</sub> et M<sub>z</sub> supposés simultanés
             (côté sécurité). Semelle supposée tenue latéralement à chaque appui.
+            {(r.enc[0] || r.enc[1]) && <> Encastrement d'extrémité supposé parfait dans le plan vertical (assemblage rigide à justifier) ;
+              dans le plan horizontal les semelles restent articulées aux extrémités.</>}
           </div>
         )}
         <div className="actions">
@@ -241,9 +257,11 @@ export default function ModulePontRoulant() {
           <div className="hint" style={{ marginTop: 8 }}>Moment positif vers le haut (fibre inférieure tendue). Le moment latéral change de signe avec le sens des efforts horizontaux.</div>
           <div style={{ overflowX: "auto", marginTop: 12 }}>
             <table>
-              <thead><tr><th>Appui</th><th>R<sub>v,Ed</sub> max (kN)</th><th>R<sub>h,Ed</sub> max (kN)</th><th>R<sub>v,k</sub> max (kN)</th></tr></thead>
+              <thead><tr><th>Appui</th><th>R<sub>v,Ed</sub> max (kN)</th><th>R<sub>h,Ed</sub> max (kN)</th><th>R<sub>v,k</sub> max (kN)</th>
+                {(r.enc[0] || r.enc[1]) && <th>M<sub>Ed</sub> d'encastrement (kN·m)</th>}</tr></thead>
               <tbody>{r.reactions.map(q => (
-                <tr key={q.appui}><td>{q.appui + 1}</td><td className="num">{fmt(q.RvEd, 1)}</td><td className="num">{fmt(q.RhEd, 1)}</td><td className="num">{fmt(q.RvK, 1)}</td></tr>
+                <tr key={q.appui}><td>{q.appui + 1}</td><td className="num">{fmt(q.RvEd, 1)}</td><td className="num">{fmt(q.RhEd, 1)}</td><td className="num">{fmt(q.RvK, 1)}</td>
+                  {(r.enc[0] || r.enc[1]) && <td className="num">{q.MEd == null ? "—" : fmt(q.MEd, 1)}</td>}</tr>
               ))}</tbody>
             </table>
             <div className="hint">Réactions par poutre de roulement, pour le dimensionnement des consoles et poteaux (R<sub>h</sub> : effort horizontal au niveau du rail ou de l'aile).</div>

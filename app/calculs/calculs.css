@@ -140,3 +140,8 @@ svg { max-width:100%; height:auto; }
   .entete, .actions, .sub { display:none; }
   .card { box-shadow:none; break-inside:avoid; }
 }
+
+/* Symboles d'appui cliquables sur les schémas mécaniques */
+.appui-cliquable .appui-zone { stroke: transparent; stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+.appui-cliquable:hover .appui-zone, .appui-cliquable:focus-visible .appui-zone { fill: rgba(31, 95, 168, .10); stroke: #1f5fa8; stroke-dasharray: 4 3; }
+.appui-cliquable:focus { outline: none; }

@@ -1,10 +1,14 @@
-// Schéma des charges appliquées (valeurs caractéristiques) sur la poutre à deux appuis.
+// Schéma des charges appliquées (valeurs caractéristiques) et des appuis d'extrémité (cliquables).
 import { fmt } from "../../../lib/format.js";
+import { APPUIS } from "../../../lib/ec3/poutre.js";
+import { SymboleAppui, suivant } from "../commun/Appuis.js";
 
-const W = 640, H = 230, X0 = 60, X1 = 580, YB = 130, N = 24;
+const ORDRE = Object.keys(APPUIS);
+
+const W = 640, H = 245, X0 = 60, X1 = 580, YB = 130, N = 24;
 const BLEU = "#1f5fa8", ROUGE = "#b42318";
 
-export default function SchemaPoutre({ L, gk, qk, charges }) {
+export default function SchemaPoutre({ L, gk, qk, charges, appuis, onAppui }) {
   const tris = charges.filter(c => c.type === "t").map(c => c.valeur);
   const ponctuelles = charges.filter(c => c.type === "p");
   const qAt = s => gk + qk + tris.reduce((acc, w) => acc + w * s / L, 0);
@@ -41,15 +45,20 @@ export default function SchemaPoutre({ L, gk, qk, charges }) {
         </g>
       ))}
       <line x1={X0} y1={YB} x2={X1} y2={YB} stroke="var(--text)" strokeWidth="6" />
-      <polygon points={`${X0},${YB} ${X0 - 13},${YB + 18} ${X0 + 13},${YB + 18}`} fill="var(--muted)" />
-      <line x1={X0 - 18} y1={YB + 18} x2={X0 + 18} y2={YB + 18} stroke="var(--muted)" strokeWidth="2" />
-      <polygon points={`${X1},${YB} ${X1 - 13},${YB + 18} ${X1 + 13},${YB + 18}`} fill="var(--muted)" />
-      <line x1={X1 - 18} y1={YB + 18} x2={X1 + 18} y2={YB + 18} stroke="var(--muted)" strokeWidth="2" />
-      <circle cx={X1} cy={YB + 26} r="3" fill="var(--muted)" />
+      {["gauche", "droite"].map(cote => (
+        <SymboleAppui key={cote} id={`p-schema-appui-${cote}`} type={appuis[cote]} x={cote === "gauche" ? X0 : X1} y={appuis[cote] === "articulation" || appuis[cote] === "appui" ? YB + 3 : YB}
+          orient={cote} nom={`Appui ${cote} : ${APPUIS[appuis[cote]].toLowerCase()}`}
+          onClick={onAppui && (() => onAppui(cote, suivant(ORDRE, appuis[cote])))} />
+      ))}
       <line x1={X0} y1={YB + 40} x2={X1} y2={YB + 40} stroke="var(--muted)" />
       <line x1={X0} y1={YB + 34} x2={X0} y2={YB + 46} stroke="var(--muted)" />
       <line x1={X1} y1={YB + 34} x2={X1} y2={YB + 46} stroke="var(--muted)" />
       <text x={W / 2} y={YB + 58} textAnchor="middle" style={{ fill: "var(--text)", fontSize: 12 }}>L = {fmt(L, 2)} m</text>
+      {onAppui && (
+        <text x={W / 2} y={H - 6} textAnchor="middle" style={{ fill: "var(--muted)", fontSize: 11 }}>
+          Cliquer sur un appui pour changer son type (articulation, appui simple, encastrement, libre)
+        </text>
+      )}
     </svg>
   );
 }

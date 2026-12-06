@@ -100,6 +100,33 @@ Points à vérifier :
 Non traités : fatigue (§9), plusieurs ponts, charges d'essai, tampons, basculement, vent, raidisseurs, voilement par
 cisaillement, assemblages et fixations du rail, écart de flèche entre poutres, galets près d'une extrémité (tableau 6.2 a, c, d).
 
+## Conditions d'appui (Poutre, Poteau, Ponts roulants)
+
+Sur chaque schéma mécanique, un clic sur un symbole d'appui change son type (aussi au clavier : Tab puis Entrée) ;
+les mêmes choix existent en listes déroulantes. Les calculs sont refaits à chaque changement.
+
+- **Poutre** (`lib/ec3/poutre.js`, fonction `unite`) : articulation, appui simple, encastrement ou extrémité libre à chaque
+  bout. Schémas traités : sur deux appuis, encastrée-articulée (dans les deux sens), bi-encastrée, console (à gauche ou à
+  droite). Une extrémité libre sans encastrement à l'autre bout est refusée (mécanisme). Lignes d'influence exactes en
+  formules fermées ; tests : −qL²/12, qL⁴/384EI, −3PL/16, 9qL²/128, qL⁴/185EI, console qL²/2, qL⁴/8EI, PL³/3EI.
+  Réactions et moments d'encastrement affichés dans le détail.
+- **Poteau** (`lib/ec3/poteau.js`, fonction `longueurFlambement`) : pied articulé ou encastré, tête articulée, encastrée,
+  encastrée à déplacement libre ou libre, par plan de flambement (ou identiques dans les deux plans). L_cr = K·L avec les
+  coefficients d'Euler 1 ; 0,699 ; 0,5 ; 2 ; 1 ; 2. Tête libre ou guidée → nœuds déplaçables (C_m = 0,9). Le mode « Saisies »
+  garde les longueurs de flambement saisies (portiques, cas particuliers). Les formes de flambement tracées sont les modes
+  d'Euler correspondants.
+- **Ponts roulants** (`lib/ec3/poutreContinue.js`, `momentsAppuis(…, enc)`) : extrémités articulées ou encastrées dans le
+  plan vertical (équation des trois moments avec 2·M₀ + M₁ à un encastrement) ; tests : −wL²/12, −PL/8, −Pab²/L²,
+  PL³/192EI, 5P/16. Moments d'encastrement ELU donnés dans le tableau des réactions.
+
+**À vérifier :**
+- appuis supposés parfaits ; un encastrement réel est partiellement souple : le moment en travée est alors sous-estimé.
+  Poteau : prendre plutôt 0,85 / 0,65 / 2,1 au lieu de 0,7 / 0,5 / 2 sans justification de la rigidité (mode « Saisies ») ;
+- Poutre hors « deux appuis » : C₁ = 1 (moment uniforme) pris côté sécurité pour le déversement ; pour une console, L_c = L
+  ne vaut que si le bout libre est tenu latéralement et en torsion, et la limite de flèche se rapporte usuellement à 2L ;
+- Ponts roulants : l'encastrement ne concerne que le plan vertical ; les semelles restent articulées en plan horizontal, et la
+  méthode de déversement du §6.3.2.3 est appliquée travée par travée comme pour les appuis articulés.
+
 ## Écarts volontaires avec le script d'origine (module Poutre)
 
 - Les efforts sont aussi évalués exactement sous chaque charge ponctuelle. L'ancien script ne les évaluait qu'en 101 points
@@ -133,7 +160,7 @@ Points à valider :
 - C1 = 1,88 − 1,40ψ + 0,52ψ² ≤ 2,70 : formule approchée usuelle, absente de l'EN 1993-1-1 ;
 - W_pl,z calculé sans congés (≈ 1 % sous le catalogue, côté sécurité) ;
 - section : moments maximaux supposés simultanés (côté sécurité) ; effort tranchant non pris en compte ;
-- non traités : UPN (sections non symétriques), classe 4, charges transversales en travée, conditions d'encastrement.
+- non traités : UPN (sections non symétriques), classe 4, charges transversales en travée.
 
 ## Version page unique (claude.ai)
 

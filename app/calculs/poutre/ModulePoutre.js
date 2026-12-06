@@ -3,11 +3,12 @@
 // Module Poutre en React. Les calculs sont dans lib/ec3/poutre.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
 import { PROFILS } from "../../../lib/ec3/profils.js";
-import { calculerPoutre, LIMITES_FLECHE } from "../../../lib/ec3/poutre.js";
+import { calculerPoutre, LIMITES_FLECHE, APPUIS, NOMS_SCHEMAS } from "../../../lib/ec3/poutre.js";
 import { fmt } from "../../../lib/format.js";
 import Diagramme from "./Diagramme.js";
 import SchemaPoutre from "./SchemaPoutre.js";
 import { Sym, Verdict, LigneVerif, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
+import { ChoixAppui } from "../commun/Appuis.js";
 
 const INDEX_DEFAUT = PROFILS.findIndex(p => p.n === "IPE 300");
 const nombre = s => +s;   // même conversion que le script d'origine (champ vide → 0)
@@ -16,6 +17,10 @@ function Detail({ r }) {
   const p = r.profil;
   return (
     <div className="formula">
+      Schéma statique : <strong>{NOMS_SCHEMAS[r.schema]}</strong> — réactions ELU R<sub>A</sub> = {fmt(r.extremites.RA, 2)} kN,
+      R<sub>B</sub> = {fmt(r.extremites.RB, 2)} kN
+      {(r.schema[0] === "E" || r.schema[1] === "E") && <> ; moments d'encastrement M<sub>A</sub> = {fmt(r.extremites.MA, 2)} kN·m,
+        M<sub>B</sub> = {fmt(r.extremites.MB, 2)} kN·m</>}<br />
       Charges ELU : 1,35·G + 1,50·Q (G : g<sub>k</sub> et charges permanentes ; Q : q<sub>k</sub> et charges d'exploitation)<br />
       M<sub>Ed</sub> = max |M(x)| = <strong>{fmt(r.MEd, 2)} kN·m</strong> ; V<sub>Ed</sub> = max |V(x)| = <strong>{fmt(r.VEd, 2)} kN</strong><br />
       M<sub>c,Rd</sub> = W<sub>pl,y</sub>·f<sub>y</sub>/γ<sub>M0</sub> = {fmt(p.Wpl, 1)}·10³·{r.fy}/1,00 = <strong>{fmt(r.MRd, 2)} kN·m</strong><br /><br />
@@ -38,14 +43,16 @@ export default function ModulePoutre() {
   const [gk, setGk] = useState("4");
   const [qk, setQk] = useState("6");
   const [lim, setLim] = useState("250");
-  const [charges, setCharges] = useState([]);   // valeurs saisies (texte) : { id, type, valeur, position, nature }
+  const [charges, setCharges] = useState([]);
+  const [appuis, setAppuis] = useState({ gauche: "articulation", droite: "appui" });
+  const changerAppui = (cote, type) => setAppuis(a => ({ ...a, [cote]: type }));   // valeurs saisies (texte) : { id, type, valeur, position, nature }
   const refResultats = useRef(null), refDetail = useRef(null);
 
   const chargesNum = charges.map(c => ({ ...c, valeur: nombre(c.valeur), position: nombre(c.position) }));
   const r = useMemo(() => calculerPoutre({
     profil: PROFILS[+profil], fy: nombre(fy), L: nombre(L), Lc: nombre(Lc) || nombre(L),
-    gk: nombre(gk), qk: nombre(qk), limFleche: nombre(lim), charges: chargesNum,
-  }), [profil, fy, L, Lc, gk, qk, lim, charges]); // eslint-disable-line react-hooks/exhaustive-deps
+    gk: nombre(gk), qk: nombre(qk), limFleche: nombre(lim), charges: chargesNum, appuis,
+  }), [profil, fy, L, Lc, gk, qk, lim, charges, appuis]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ajouter = type => setCharges(cs => [...cs,
     { id: prochainId++, type, valeur: type === "p" ? "10" : "2", position: "3", nature: "Q" }]);
@@ -69,6 +76,8 @@ export default function ModulePoutre() {
               {NUANCES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
             </select>
           </div>
+          <ChoixAppui id="p-appui-g" label="Appui gauche (A)" valeur={appuis.gauche} onChange={v => changerAppui("gauche", v)} options={APPUIS} />
+          <ChoixAppui id="p-appui-d" label="Appui droit (B)" valeur={appuis.droite} onChange={v => changerAppui("droite", v)} options={APPUIS} />
           <Champ id="p-L" label="Portée L (m)" valeur={L} onChange={setL} min="0.5" step="0.1" />
           <Champ id="p-Lc" label="Longueur libre de déversement Lc (m)" valeur={Lc} onChange={setLc} min="0.5" step="0.1"
             aide="Distance entre maintiens latéraux. Par défaut : égale à L (pas de maintien)." />
@@ -82,7 +91,9 @@ export default function ModulePoutre() {
           </div>
         </div>
         <div className="hint" style={{ marginTop: 10 }}>
-          Charge uniforme, appui simple. ELU : 1,35·g<sub>k</sub> + 1,50·q<sub>k</sub> ; ELS : g<sub>k</sub> + q<sub>k</sub>.
+          Appuis au choix aux deux extrémités (aussi en cliquant sur le schéma des charges). Pour des charges verticales,
+          articulation et appui simple donnent les mêmes efforts ; une extrémité libre exige un encastrement à l'autre bout (console).
+          ELU : 1,35·g<sub>k</sub> + 1,50·q<sub>k</sub> ; ELS : g<sub>k</sub> + q<sub>k</sub>.
         </div>
       </div>
 
@@ -136,10 +147,17 @@ export default function ModulePoutre() {
         <div id="p-notes">
           {!r.erreur && (
             <div className="note">
-              <strong>Hypothèses :</strong> classe de section 1 ou 2 supposée. Déversement pour une longueur libre
-              L<sub>c</sub> = {fmt(r.Lc, 2)} m ; C<sub>1</sub> = 1,132 valable pour une charge uniforme seulement
-              {r.c1Approche && " : pour les charges ponctuelles et triangulaires, le moment critique est approché (à valider)"}.
-              {r.g.catalogue ? " Iz, It et Iw du catalogue." : " It approximatif (côté sécurité)."} Voilement de l'âme et assemblages non traités.
+              <strong>Hypothèses :</strong> classe de section 1 ou 2 supposée ; {NOMS_SCHEMAS[r.schema]}, appuis supposés
+              parfaits (un encastrement réel est toujours partiellement souple : moment en travée sous-estimé si l'encastrement
+              n'est pas assuré). Déversement pour une longueur libre L<sub>c</sub> = {fmt(r.Lc, 2)} m ;{" "}
+              {r.schema === "AA"
+                ? <>C<sub>1</sub> = 1,132 valable pour une charge uniforme seulement
+                    {r.c1Approche && " : pour les charges ponctuelles et triangulaires, le moment critique est approché (à valider)"}.</>
+                : <>C<sub>1</sub> = 1 retenu (moment uniforme, côté sécurité) pour ce schéma : valeur à affiner.</>}
+              {r.schema.includes("L") && <> <strong>Console :</strong> L<sub>c</sub> = L ne convient que si l'extrémité libre est
+                maintenue latéralement et en torsion ; sinon prendre une longueur de déversement plus grande (jusqu'à 2L et plus selon
+                le maintien, à justifier). La limite de flèche d'une console se rapporte usuellement à 2L : à vérifier.</>}
+              {" "}{r.g.catalogue ? " Iz, It et Iw du catalogue." : " It approximatif (côté sécurité)."} Voilement de l'âme et assemblages non traités.
             </div>
           )}
         </div>
@@ -152,11 +170,13 @@ export default function ModulePoutre() {
         <div id="p-detail" ref={refDetail}>{!r.erreur && <Detail r={r} />}</div>
       </div>
 
+      {nombre(L) > 0 && (
+        <div className="card"><h2>Schéma des charges et des appuis</h2>
+          <div id="p-schema"><SchemaPoutre L={nombre(L)} gk={nombre(gk)} qk={nombre(qk)} charges={chargesNum} appuis={appuis} onAppui={changerAppui} /></div>
+        </div>
+      )}
       {!r.erreur && (
         <>
-          <div className="card"><h2>Schéma des charges</h2>
-            <div id="p-schema"><SchemaPoutre L={r.L} gk={r.gk} qk={r.qk} charges={chargesNum} /></div>
-          </div>
           <div className="card"><h2>Diagrammes des efforts</h2>
             <div id="p-diagV">
               <Diagramme titre="Effort tranchant V(x) (kN)" X={r.elu.X} Y={r.elu.V} unite="kN" couleur="#1f5fa8" resistance={r.VplRd} symetrique />
