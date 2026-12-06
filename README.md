@@ -104,8 +104,9 @@ cisaillement, assemblages et fixations du rail, écart de flèche entre poutres,
 
 Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s = 1,15, α_cc = 1. Calculs dans `lib/ba/`
 (matériaux, section rectangulaire, poutre), interface dans `app/beton/`. Mise en page commune aux deux rubriques :
-`app/calculs/commun/Rubrique.js`. Modules livrés un par un ; l'accueil affiche les modules prévus « en préparation »
-(voiles de contreventement), sans lien tant qu'ils ne sont pas construits.
+`app/calculs/commun/Rubrique.js`. Modules livrés un par un ; les six éléments de la photo sont livrés
+(poutre, poteau, dalle, voile, fondations, mur de soutènement) ; un module futur s'ajoute avec `pret: false` dans
+`app/domaines-data.js` (affiché « en préparation », sans lien) puis `pret: true` et une entrée dans `ONGLETS_BA`.
 
 ### Module Poutre (`lib/ba/poutre.js`)
 
@@ -195,6 +196,23 @@ moment dans un seul sens ; radiers non traités.
 **À vérifier (mur) :** remblai pulvérulent drainé, terre-plein horizontal, pas d'eau ni de séisme, butée négligée,
 δ = φ' sous la semelle ; pas de portance ELU EN 1997-1, de tassements ni de stabilité générale ; pas de bêche ;
 fissuration du parement non vérifiée.
+
+### Module Voiles de contreventement (`lib/ba/voile.js`)
+
+- Voile rectangulaire l_w × t (l_w ≥ 4t, sinon module Poteau), section de base ; N_Ed,max et N_Ed,min ; efforts
+  latéraux saisis à la base, ou force en tête F (V = F, M = F·H), ou charge répartie w (V = wH, M = wH²/2).
+- Flexion composée dans le plan : domaine d'interaction du module Poteau (`momentResistantN`) avec aciers d'âme
+  (2 nappes, ≥ 0,2 %, s ≤ min(3t ; 400)) et potelets d'extrémité (rangées de 2 barres tous les 150 mm, nombre
+  cherché jusqu'à M_Rd ≥ M_Ed pour les deux valeurs de N) ; A_s,v ≤ 4 %.
+- Effort tranchant : θ = 45°, z = 0,8l_w, V_Rd,max = t·z·ν1·f_cd/2, A_sh/s = V/(z·f_yd) ≥ max(0,25A_s,v ; 0,001A_c).
+- Hors plan : bande la plus comprimée n = N/l_w + 6M/l_w², formule simplifiée (12.10–12.11) avec
+  e_tot = l0/400 + max(t/30 ; 20 mm), l0 = β·h_s ; l0/t ≤ 25. Option sismique : t ≥ max(150 ; h_s/20) (EC8).
+- Tests (`tests/ba-voile.test.js`) : efforts à la base, Φ à la main, minimums §9.6, V_Rd,max, A_sh, n_Rd, M_Rd identique
+  au module Poteau, potelets les plus légers (une rangée de moins ne suffit pas), symétrie.
+
+**À vérifier (voile) :** répartition des efforts horizontaux entre voiles non faite ; hors plan prudent (aciers ignorés) ;
+séisme : pas de dimensionnement en capacité, confinement, amplification de V ni longueur critique ; voiles avec
+ouvertures, en L ou U, linteaux non traités.
 
 **À vérifier (poutre) :** enrobage nominal (à justifier par l'utilisateur) ; v_min de l'AN ; α_e = 15 (usage français) ;
 granulat de 20 mm pour l'espacement des barres ; flèche sans retrait, section non fissurée sans aciers.
