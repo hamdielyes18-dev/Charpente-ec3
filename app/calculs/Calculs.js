@@ -8,7 +8,7 @@ import ModulePoteau from "./poteau/ModulePoteau.js";
 import ModuleCharges from "./charges/ModuleCharges.js";
 import ModuleAssemblage from "./assemblage/ModuleAssemblage.js";
 import ModulePluvial from "./pluvial/ModulePluvial.js";
-import ModuleSilo from "./silo/ModuleSilo.js";
+import ModulePontRoulant from "./pont/ModulePontRoulant.js";
 
 export const ONGLETS = [
   { id: "poutre", titre: "Poutre", Module: ModulePoutre },
@@ -16,7 +16,7 @@ export const ONGLETS = [
   { id: "charges", titre: "Charges neige / vent", Module: ModuleCharges },
   { id: "assemblage", titre: "Assemblage boulonné", Module: ModuleAssemblage },
   { id: "pluvial", titre: "Eaux pluviales", Module: ModulePluvial },
-  { id: "silo", titre: "Silo rectangulaire", Module: ModuleSilo },
+  { id: "pont", titre: "Ponts roulants", Module: ModulePontRoulant },
 ];
 const ongletValide = id => ONGLETS.some(o => o.id === id);
 

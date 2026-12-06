@@ -3,7 +3,7 @@
 Outil d'essai, à valider avant tout usage professionnel.
 
 - `/` : accueil (photo de charpente, logo ATM, six modules)
-- `/calculs` : calculs (ouverture directe d'un onglet avec `/calculs#silo`, `#poutre`, etc.)
+- `/calculs` : calculs (ouverture directe d'un onglet avec `/calculs#pont`, `#poutre`, etc.)
 
 ## Lancer
 
@@ -18,6 +18,7 @@ npm test         # tests des calculs (formules fermées et non-régression)
 ## Organisation
 
 Migration vers React terminée : les six modules sont en React, le script d'origine (`public/legacy/ec3.js`) est supprimé.
+Le module Silo rectangulaire a été retiré (décembre 2026) et remplacé par le module Ponts roulants.
 Chaque module est séparé en deux couches :
 les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 
@@ -28,7 +29,7 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 | Charges neige / vent | **Migré** | `lib/ec3/charges.js` | `app/calculs/charges/` |
 | Assemblage boulonné | **Migré** | `lib/ec3/assemblage.js` | `app/calculs/assemblage/` |
 | Eaux pluviales | **Migré** | `lib/ec3/pluvial.js` | `app/calculs/pluvial/` |
-| Silo rectangulaire | **Migré (formules corrigées)** | `lib/ec3/silo.js` | `app/calculs/silo/` |
+| Ponts roulants | **Nouveau** | `lib/ec3/pontRoulant.js`, `lib/ec3/poutreContinue.js` | `app/calculs/pont/` |
 
 - `lib/ec3/profils.js` : bibliothèque de profilés (IPE, HEA, HEB, HEM, UPN).
 - `lib/ec3/commun.js` : constantes et fonctions EC3 communes (γM, courbes α, χ, χLT, inerties de torsion).
@@ -65,34 +66,39 @@ qui sous-estime la section), et mention du diamètre lu dans le tableau quand le
 Point à vérifier : les listes du tableau 3 (revêtement d'étanchéité) commencent à 170 mm. Pour une petite toiture-terrasse,
 le module retient donc 170 mm même quand un diamètre plus faible suffirait au sens du tableau 2.
 
-## Module Silo rectangulaire
+## Module Ponts roulants
 
-Migré **avec trois corrections de formules** (EN 1991-4, §5.2.1, remplissage des silos élancés). L'ancien script donnait
-des résultats faux, ce que montre l'équilibre vertical du grain (poids = p_v·A + U·n_zSk) : sur le cas par défaut (blé,
-6 × 6 m, h_c = 15 m, paroi D2), l'ancien script donnait 106,18·36 + 24·567,71 ≈ 17 447 kN pour un poids de 4 860 kN.
+Pont posé (galets sur rail, semelle supérieure) ou suspendu (galets sur l'aile inférieure), poutre de roulement continue
+de 1 à 6 travées égales. Formules et tableaux lus dans les textes de l'EN 1991-3:2006 et de l'EN 1993-6:2007.
 
-1. p_ho = γ·K·z_o (éq. 5.4) : le script prenait γ·z_o (facteur K oublié).
-2. n_zSk = μ·p_ho·(z − z_o·Y_J) (éq. 5.7) : le facteur μ manquait.
-3. s = π·d_c/16 ≈ 0,2·d_c (éq. 5.12) : le script prenait d_c/16.
+Actions (EN 1991-3) : charges de galets du pont chargé et à vide (figure 2.1), φ1 = 1,1, φ2 (tableau 2.5), φ4 = 1, φ5 saisi ;
+effort d'entraînement K, efforts H_L et H_T (§2.7.2, 2.7.3) ; mise en crabe : angle α (tableau 2.7), f, distance h et
+facteurs λ (tableaux 2.8 et 2.9) pour IFF, CFF, IFM, CFM. Groupes de charges 1 et 5 (tableau 2.2), γ_Q = 1,35 (tableau A.1).
 
-| Cas par défaut, à la base | Ancien script | Nouveau |
-|---|---|---|
-| p_hf (kN/m²) | 57,34 | 30,96 |
-| p_wf (kN/m²) | 21,79 | 11,77 |
-| p_vf (kN/m²) | 106,18 | 57,34 |
-| n_zSk (kN/m) | 567,71 | 116,49 |
-| p_pf (kN/m²) | 5,39 | 2,91 |
-| p_pf,nc (kN/m²) | 1,94 | 1,05 |
-| s (m) | 0,38 | 1,18 |
+Analyse : équation des trois moments, convoi de deux galets déplacé sur toute la poutre (`lib/ec3/poutreContinue.js`),
+enveloppes des moments, efforts tranchants, flèches et réactions.
 
-Tests (`tests/silo.test.js`) : asymptotes de Janssen, équilibre vertical à toute profondeur, pression hydrostatique près de
-la surface, valeurs de référence d'un calcul indépendant (script Python écrit à part). Le détail affiche le contrôle
-d'équilibre.
+Vérifications (EN 1993-6) : contraintes normales en flexion déviée, effort tranchant, contrainte de comparaison
+âme-semelle, déversement par la semelle comprimée + 1/5 de l'âme (§6.3.2.3), âme sous galet (§6.5 → EN 1993-1-5 §6 et
+§7.2, ℓ_eff du tableau 5.1), aile inférieure des ponts suspendus (§6.7, tableau 6.2), réversibilité (§7.5, contraintes
+locales §5.7 et tableau 5.2), flèches δ_z (sans coefficient dynamique) et δ_y (tableaux 7.1 et 7.2), §7.4 et §7.6.
 
-Points à vérifier : d_c pris égal à 4A/U (figure 1.1d à confirmer pour une section rectangulaire) ; K et μ moyens du
-tableau E.1, alors que le tableau 3.1 demande pour la pression horizontale maximale K majoré (a_K) et μ minoré (a_μ) —
-les pressions sont donc probablement un peu sous-estimées. Non traités : silos intermédiaires et peu élancés (§5.3),
-charges de vidange (§5.2.2), coefficients partiels.
+Tests : `tests/poutreContinue.test.js` (formules fermées des formulaires) et `tests/pontRoulant.test.js` (actions
+recalculées à la main, équilibre S = ΣH_S,T pour les quatre systèmes, tableau 5.2 contrôlé sur le tableau 5.3,
+résistance de l'âme, bornes du moment en isostatique).
+
+Points à vérifier :
+- méthode de déversement du §6.3.2.3 (écrite pour une poutre isostatique) appliquée à la poutre continue, interaction de
+  l'éq. (6.62) avec k_zz de l'annexe B et C_mz = 1 ; méthode de l'annexe A non traitée ;
+- torsion (excentrement e_y = 0,25·b_r et bras h_r des efforts horizontaux) reprise par un couple de semelles, sans
+  rigidité de Saint-Venant : prudent, et souvent dimensionnant ;
+- organes de guidage au droit de la paire de galets avant ; pont suspendu : deux galets par position, un de chaque côté
+  de l'âme ;
+- tableau 5.2 : à μ = 0,15, c_y1 = 0,76 alors que le tableau 5.3 donne 0,6 (écart propre à la norme ; le tableau 5.2 est retenu) ;
+- rail profilé : inertie et hauteur du rail usé à saisir (pas de catalogue de rails dans l'outil).
+
+Non traités : fatigue (§9), plusieurs ponts, charges d'essai, tampons, basculement, vent, raidisseurs, voilement par
+cisaillement, assemblages et fixations du rail, écart de flèche entre poutres, galets près d'une extrémité (tableau 6.2 a, c, d).
 
 ## Écarts volontaires avec le script d'origine (module Poutre)
 
