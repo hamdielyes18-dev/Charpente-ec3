@@ -1,5 +1,5 @@
-// Accueil : bandeau photo, présentation de l'outil et accès aux six modules de calcul.
-// Les liens vers les modules restent des liens natifs /calculs#module (l'ancre ouvre l'onglet au chargement).
+// Accueil : bandeau photo, présentation de l'outil et accès aux modules de calcul (charpente métallique, béton armé).
+// Les liens vers les modules restent des liens natifs /calculs#module ou /beton#module (l'ancre ouvre l'onglet au chargement).
 
 export const metadata = {
   title: "Calculs charpente métallique — Accueil",
@@ -74,6 +74,14 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
 .accueil .ouvrir { font-size:.9rem; font-weight:650; color:var(--acier); display:inline-flex; align-items:center; gap:6px; }
 .accueil .ouvrir span { transition:transform .18s; }
 .accueil a.module:hover .ouvrir span { transform:translateX(3px); }
+.accueil div.module { position:relative; display:flex; flex-direction:column; gap:10px; padding:22px; min-height:150px;
+  background:transparent; border:1px dashed var(--bord); border-radius:16px; color:var(--discret); }
+.accueil div.module h3 { margin:6px 0 0; font-size:1.02rem; color:var(--texte); }
+.accueil div.module p { margin:0; font-size:.9rem; line-height:1.5; }
+.accueil div.module .icone { background:#eef1f5; color:var(--discret); }
+.accueil .groupe + .groupe { margin-top:48px; }
+.accueil .groupe h3.titre-groupe { margin:0 0 4px; font-size:1.2rem; }
+.accueil .groupe p.texte-groupe { margin:0 0 18px; color:var(--discret); font-size:.93rem; }
 .accueil .norme { position:absolute; top:22px; right:22px; font-size:.72rem; font-weight:600; color:var(--discret);
   background:var(--fond); border:1px solid var(--bord); padding:4px 8px; border-radius:999px; }
 
@@ -103,6 +111,12 @@ const ICONES = {
   assemblage: <svg viewBox="0 0 24 24" {...trait}><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8" cy="10" r="1.6" /><circle cx="16" cy="10" r="1.6" /><circle cx="8" cy="15" r="1.6" /><circle cx="16" cy="15" r="1.6" /></svg>,
   pluvial: <svg viewBox="0 0 24 24" {...trait}><path d="M3 6h14v3H3zM15 9v12" /><path d="M7 13c0 1.5-1 2.3-1 3.3a1 1 0 0 0 2 0c0-1-1-1.8-1-3.3z" /></svg>,
   pont: <svg viewBox="0 0 24 24" {...trait}><path d="M3 6h18M3 9h18" /><path d="M10 9v3h4V9" /><path d="M12 12v5" /><path d="M10 17h4l-1 3h-2z" /></svg>,
+  "ba-poutre": <svg viewBox="0 0 24 24" {...trait}><rect x="6" y="3" width="12" height="18" rx="1" /><rect x="8.5" y="5.5" width="7" height="13" rx="1" strokeDasharray="2 1.5" /><circle cx="9.5" cy="17" r=".9" /><circle cx="14.5" cy="17" r=".9" /><circle cx="12" cy="17" r=".9" /></svg>,
+  "ba-poteau": <svg viewBox="0 0 24 24" {...trait}><rect x="8" y="3" width="8" height="18" /><path d="M8 7h8M8 11h8M8 15h8" strokeDasharray="1.5 1.5" /></svg>,
+  "ba-dalle": <svg viewBox="0 0 24 24" {...trait}><path d="M3 10l6-4h12l-6 4z" /><path d="M3 10v3h12v-3M15 13l6-4V6" /></svg>,
+  "ba-voile": <svg viewBox="0 0 24 24" {...trait}><rect x="5" y="3" width="14" height="18" /><path d="M9 3v18M15 3v18M5 9h14M5 15h14" strokeDasharray="1.5 1.5" /></svg>,
+  "ba-semelle": <svg viewBox="0 0 24 24" {...trait}><path d="M10 3h4v11h-4z" /><path d="M4 14h16v4H4z" /><path d="M2 21h20" /></svg>,
+  "ba-mur": <svg viewBox="0 0 24 24" {...trait}><path d="M8 3h3v15H8z" /><path d="M4 18h12v3H4z" /><path d="M11 6c3 1 6 1 9 0M11 10c3 1 6 1 9 0M11 14c3 1 6 1 9 0" /></svg>,
 };
 
 const modules = [
@@ -113,6 +127,30 @@ const modules = [
   { id: "pluvial", titre: "Eaux pluviales", norme: "DTU 60.11", texte: "Dimensionnement des gouttières, chéneaux et descentes d'eaux pluviales." },
   { id: "pont", titre: "Ponts roulants", norme: "EN 1991-3 · EN 1993-6", texte: "Actions d'un pont posé ou suspendu et vérification de la poutre de roulement continue." },
 ];
+
+const modulesBA = [
+  { id: "ba-poutre", titre: "Poutre", norme: "EN 1992-1-1", texte: "Aciers longitudinaux (flexion ELU), cadres et étriers, contraintes, fissures et flèche à l'ELS. Appuis au choix." },
+];
+// Modules prévus, pas encore construits : affichés sans lien, marqués « en préparation ».
+const modulesBAPrevus = [
+  { id: "ba-poteau", titre: "Poteau", texte: "Compression et flexion composée, flambement, armatures longitudinales et transversales." },
+  { id: "ba-dalle", titre: "Planchers et dalles", texte: "Épaisseur, dalle pleine ou à corps creux, ferraillage principal et de répartition, poinçonnement." },
+  { id: "ba-voile", titre: "Voiles de contreventement", texte: "Épaisseur, ferraillage vertical et horizontal, efforts latéraux (vent, séisme)." },
+  { id: "ba-semelle", titre: "Fondations", texte: "Semelles isolées et filantes : dimensions selon la contrainte du sol, puis armatures." },
+  { id: "ba-mur", titre: "Mur de soutènement", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },
+];
+
+function Carte({ m, href }) {
+  return (
+    <a className="module" href={href}>
+      <span className="icone" aria-hidden="true">{ICONES[m.id]}</span>
+      <span className="norme">{m.norme}</span>
+      <h3>{m.titre}</h3>
+      <p>{m.texte}</p>
+      <span className="ouvrir">Ouvrir le module <span aria-hidden="true">→</span></span>
+    </a>
+  );
+}
 
 export default function Accueil() {
   return (
@@ -129,20 +167,21 @@ export default function Accueil() {
       <section className="hero">
         <div className="hero-in">
           <ul className="surtitre">
-            <li>Eurocode 3</li><li>Eurocode 1</li><li>Annexes nationales françaises</li>
+            <li>Eurocode 3</li><li>Eurocode 2</li><li>Eurocode 1</li><li>Annexes nationales françaises</li>
           </ul>
           <h1>Calculs de charpente métallique - Version 2</h1>
           <p className="chapo">
-            Vérifiez poutres, poteaux et assemblages, déterminez les charges climatiques et dimensionnez
-            l'évacuation des eaux pluviales. Résultats instantanés, détail des calculs et note copiable.
+            Vérifiez poutres, poteaux et assemblages, déterminez les charges climatiques, dimensionnez
+            l'évacuation des eaux pluviales et ferraillez les poutres en béton armé. Résultats instantanés, détail des calculs et note copiable.
           </p>
           <div className="appels">
             {/* Liens natifs (pas next/link) : le hash doit être présent au chargement pour ouvrir l'onglet. */}
             <a className="btn primaire" href="/calculs#poutre">Commencer un calcul <span aria-hidden="true">→</span></a>
+            <a className="btn secondaire" href="/beton#ba-poutre">Béton armé</a>
             <a className="btn secondaire" href="#modules">Voir les modules</a>
           </div>
           <dl className="chiffres">
-            <div><dt>6</dt><dd>modules de calcul</dd></div>
+            <div><dt>7</dt><dd>modules de calcul</dd></div>
             <div><dt>102</dt><dd>profilés IPE, HE, UPN</dd></div>
             <div><dt>S235 – S355</dt><dd>nuances d'acier</dd></div>
           </dl>
@@ -156,17 +195,28 @@ export default function Accueil() {
             <p>Choisissez un calcul : les résultats se mettent à jour à chaque saisie, avec le taux de travail de chaque vérification.</p>
           </div>
         </div>
-        <nav className="grille" aria-label="Modules de calcul">
-          {modules.map(m => (
-            <a key={m.id} className="module" href={`/calculs#${m.id}`}>
-              <span className="icone" aria-hidden="true">{ICONES[m.id]}</span>
-              <span className="norme">{m.norme}</span>
-              <h3>{m.titre}</h3>
-              <p>{m.texte}</p>
-              <span className="ouvrir">Ouvrir le module <span aria-hidden="true">→</span></span>
-            </a>
-          ))}
-        </nav>
+        <div className="groupe">
+          <h3 className="titre-groupe">Charpente métallique</h3>
+          <p className="texte-groupe">Eurocodes 3 et 1, annexes nationales françaises.</p>
+          <nav className="grille" aria-label="Modules de charpente métallique">
+            {modules.map(m => <Carte key={m.id} m={m} href={`/calculs#${m.id}`} />)}
+          </nav>
+        </div>
+        <div className="groupe" id="beton">
+          <h3 className="titre-groupe">Béton armé</h3>
+          <p className="texte-groupe">Eurocode 2 (NF EN 1992-1-1), annexe nationale française. Les modules sont livrés un par un.</p>
+          <nav className="grille" aria-label="Modules de béton armé">
+            {modulesBA.map(m => <Carte key={m.id} m={m} href={`/beton#${m.id}`} />)}
+            {modulesBAPrevus.map(m => (
+              <div key={m.id} className="module" aria-disabled="true">
+                <span className="icone" aria-hidden="true">{ICONES[m.id]}</span>
+                <span className="norme">En préparation</span>
+                <h3>{m.titre}</h3>
+                <p>{m.texte}</p>
+              </div>
+            ))}
+          </nav>
+        </div>
       </main>
 
       <footer className="pied">

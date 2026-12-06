@@ -1,0 +1,19 @@
+"use client";
+
+// Rubrique Béton armé : onglets gérés par React (mise en page commune dans calculs/commun/Rubrique.js).
+// Les calculs sont des fonctions pures dans lib/ba/ (testées dans tests/). Modules livrés un par un.
+import Rubrique from "../calculs/commun/Rubrique.js";
+import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
+
+export const ONGLETS_BA = [
+  { id: "ba-poutre", titre: "Poutre", Module: ModulePoutreBA },
+];
+
+export default function Beton({ accueil = "/", charpente = "/calculs" }) {
+  return (
+    <Rubrique onglets={ONGLETS_BA} titre="Calculs de béton armé" accueil={accueil}
+      autre={{ href: charpente, libelle: "Charpente métallique →" }}
+      sousTitre={<>Eurocode 2 (NF EN 1992-1-1) — annexe nationale française (γ<sub>c</sub> = 1,50 ; γ<sub>s</sub> = 1,15 ; α<sub>cc</sub> = 1).
+        Outil d'essai, à valider avant tout usage professionnel.</>} />
+  );
+}

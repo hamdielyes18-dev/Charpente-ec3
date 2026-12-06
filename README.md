@@ -100,6 +100,32 @@ Points à vérifier :
 Non traités : fatigue (§9), plusieurs ponts, charges d'essai, tampons, basculement, vent, raidisseurs, voilement par
 cisaillement, assemblages et fixations du rail, écart de flèche entre poutres, galets près d'une extrémité (tableau 6.2 a, c, d).
 
+## Rubrique Béton armé (`/beton`)
+
+Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s = 1,15, α_cc = 1. Calculs dans `lib/ba/`
+(matériaux, section rectangulaire, poutre), interface dans `app/beton/`. Mise en page commune aux deux rubriques :
+`app/calculs/commun/Rubrique.js`. Modules livrés un par un ; l'accueil affiche les modules prévus « en préparation »
+(poteau, planchers et dalles, voiles, fondations, mur de soutènement), sans lien tant qu'ils ne sont pas construits.
+
+### Module Poutre (`lib/ba/poutre.js`)
+
+- Efforts : mêmes lignes d'influence que la poutre métallique, appuis au choix aux deux extrémités (clic sur le schéma),
+  poids propre ajouté (25 kN/m³), charges ponctuelles ; ELU 1,35G + 1,5Q, ELS caractéristique et quasi permanent (ψ₂).
+- Flexion ELU : diagramme rectangulaire (λ = 0,8, η = 1), μ_lim = 0,372 (palier des aciers atteint), aciers comprimés
+  au-delà ; A_s,min (§9.2.1.1) ; nombre de barres du diamètre choisi ; moment résistant recalculé par équilibre.
+- Effort tranchant : V_Rd,c (6.2) avec v_min de l'AN française pour les poutres, bielles d'inclinaison variable
+  (cot θ ≤ 2,5), A_sw/s, ρ_w,min, s ≤ 0,75d ; espacement retenu arrondi à 5 mm.
+- ELS : contraintes (α_e = 15), 0,45f_ck en quasi permanent, 0,6f_ck en caractéristique pour XD, XS, XF, 0,8f_yk pour
+  les aciers ; ouverture des fissures (§7.3.4) contre w_max du tableau 7.1NF ; flèche par intégration des courbures
+  (§7.4.3, ζ, β = 0,5, E_c,eff = E_cm/(1 + φ)).
+- Tests (`tests/ba-poutre.test.js`) : calculs à la main (μ, α, z, A_s ≈ 834 mm² pour M = 150 kN·m, b = 300, d = 450,
+  C25/30), équilibre des sections, V_Rd,c, w_k, flèches 5qL⁴/384EI, qL⁴/384EI, qL⁴/8EI, moments ±pL²/12 et pL²/24.
+
+**À vérifier :** enrobage nominal (à justifier par l'utilisateur) ; v_min de l'AN ; α_e = 15 (usage français) ;
+granulat de 20 mm pour l'espacement des barres ; flèche sans retrait, section non fissurée sans aciers.
+**Non traités :** poutres en T, plusieurs lits, torsion, redistribution, arrêts de barres et ancrages, armatures de peau,
+effort normal, sismique, incendie.
+
 ## Conditions d'appui (Poutre, Poteau, Ponts roulants)
 
 Sur chaque schéma mécanique, un clic sur un symbole d'appui change son type (aussi au clavier : Tab puis Entrée) ;

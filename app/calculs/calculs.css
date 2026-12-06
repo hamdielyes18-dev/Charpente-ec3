@@ -116,7 +116,8 @@ svg { max-width:100%; height:auto; }
   html { scroll-padding-top:130px; }
   .marque img { height:32px; }
   .entete h1 { white-space:normal; font-size:.95rem; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-  .lien-accueil { padding:7px 10px; font-size:.82rem; }
+  .entete-haut { gap:8px; }
+  .lien-accueil { padding:6px 8px; font-size:.78rem; }
   .tabs button { padding:9px 11px 11px; font-size:.88rem; }
   table { font-size:.85rem; }
   th,td { padding:8px; }
