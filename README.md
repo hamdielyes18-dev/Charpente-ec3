@@ -105,7 +105,7 @@ cisaillement, assemblages et fixations du rail, écart de flèche entre poutres,
 Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s = 1,15, α_cc = 1. Calculs dans `lib/ba/`
 (matériaux, section rectangulaire, poutre), interface dans `app/beton/`. Mise en page commune aux deux rubriques :
 `app/calculs/commun/Rubrique.js`. Modules livrés un par un ; l'accueil affiche les modules prévus « en préparation »
-(voiles, mur de soutènement), sans lien tant qu'ils ne sont pas construits.
+(voiles de contreventement), sans lien tant qu'ils ne sont pas construits.
 
 ### Module Poutre (`lib/ba/poutre.js`)
 
@@ -177,6 +177,24 @@ poinçonnement sans armatures et sans trémies ; pas d'arrêts de barres ni d'an
 **À vérifier (fondations) :** σ_adm issue d'une étude géotechnique ; pas de portance ELU EN 1997-1 (facteurs R), ni
 tassements, ni glissement ; méthode des bielles et des moments = usage français (BAEL, guides), hors texte EC2 ;
 moment dans un seul sens ; radiers non traités.
+
+### Module Mur de soutènement (`lib/ba/mur.js`)
+
+- Mur en T renversé : voile à fruit arrière (épaisseurs en tête et en pied), semelle avec patin et talon ;
+  bouton de prédimensionnement (B ≈ 0,7H, patin ≈ B/4, voile et semelle ≈ H/12).
+- Poussée de Rankine K_a = tan²(45° − φ'/2) sur l'écran fictif vertical passant par l'extrémité du talon (terres et
+  surcharge q) ; poids du béton et des terres sur le talon et sur le fruit.
+- Stabilité EN 1997-1 + AN : renversement EQU (1,1 / 0,9 / 1,5 ; surcharge favorable négligée) ; glissement en
+  approche 2 (H_d = 1,35P_a + 1,5P_q ≤ ΣW·tan φ'/1,1) ; contrainte de Meyerhof à l'ELS ≤ σ_adm ; e ≤ B/6 avec et sans
+  surcharge sur le talon.
+- Béton armé (ELU 1,35G + 1,5Q, contraintes linéaires sous la semelle) : voile en console à sa base, talon et patin au
+  nu du voile ; A_s par mètre, minimum, espacement ≤ 250 mm, répartition 20 % ; V_Rd,c sans armatures.
+- Tests (`tests/ba-mur.test.js`) : K_a, équilibre des diagrammes de contraintes (trapèze et triangle), poussées, poids et
+  moments à la main, M_dst, M_stb, H_d, R_d, q_ref, moment du voile, équilibre vertical de la semelle.
+
+**À vérifier (mur) :** remblai pulvérulent drainé, terre-plein horizontal, pas d'eau ni de séisme, butée négligée,
+δ = φ' sous la semelle ; pas de portance ELU EN 1997-1, de tassements ni de stabilité générale ; pas de bêche ;
+fissuration du parement non vérifiée.
 
 **À vérifier (poutre) :** enrobage nominal (à justifier par l'utilisateur) ; v_min de l'AN ; α_e = 15 (usage français) ;
 granulat de 20 mm pour l'espacement des barres ; flèche sans retrait, section non fissurée sans aciers.
