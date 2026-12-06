@@ -5,10 +5,12 @@
 import Rubrique from "../calculs/commun/Rubrique.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModulePoteauBA from "./poteau/ModulePoteauBA.js";
+import ModuleDalleBA from "./dalle/ModuleDalleBA.js";
 
 export const ONGLETS_BA = [
   { id: "ba-poutre", titre: "Poutre", Module: ModulePoutreBA },
   { id: "ba-poteau", titre: "Poteau", Module: ModulePoteauBA },
+  { id: "ba-dalle", titre: "Dalle", Module: ModuleDalleBA },
 ];
 
 export default function Beton({ accueil = "/", charpente = "/calculs" }) {

@@ -13,7 +13,7 @@ const modules = [
 const modulesBA = [
   { id: "ba-poutre", pret: true, titre: "Poutre", norme: "EN 1992-1-1", texte: "Aciers longitudinaux (flexion ELU), cadres et étriers, contraintes, fissures et flèche à l'ELS. Appuis au choix." },
   { id: "ba-poteau", pret: true, titre: "Poteau", norme: "EN 1992-1-1", texte: "Flexion composée déviée, second ordre (courbure nominale), armatures longitudinales et cadres. Appuis au choix." },
-  { id: "ba-dalle", pret: false, titre: "Planchers et dalles", norme: "EN 1992-1-1", texte: "Épaisseur, dalle pleine ou à corps creux, ferraillage principal et de répartition, poinçonnement." },
+  { id: "ba-dalle", pret: true, titre: "Planchers et dalles", norme: "EN 1992-1-1", texte: "Dalle pleine portant dans un ou deux sens : épaisseur, ferraillage principal et de répartition, chapeaux, flèche, poinçonnement." },
   { id: "ba-voile", pret: false, titre: "Voiles de contreventement", norme: "EN 1992-1-1", texte: "Épaisseur, ferraillage vertical et horizontal, efforts latéraux (vent, séisme)." },
   { id: "ba-semelle", pret: false, titre: "Fondations", norme: "EN 1992 · EN 1997", texte: "Semelles isolées et filantes : dimensions selon la contrainte du sol, puis armatures." },
   { id: "ba-mur", pret: false, titre: "Mur de soutènement", norme: "EN 1992 · EN 1997", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },

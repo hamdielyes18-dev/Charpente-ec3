@@ -105,7 +105,7 @@ cisaillement, assemblages et fixations du rail, écart de flèche entre poutres,
 Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s = 1,15, α_cc = 1. Calculs dans `lib/ba/`
 (matériaux, section rectangulaire, poutre), interface dans `app/beton/`. Mise en page commune aux deux rubriques :
 `app/calculs/commun/Rubrique.js`. Modules livrés un par un ; l'accueil affiche les modules prévus « en préparation »
-(poteau, planchers et dalles, voiles, fondations, mur de soutènement), sans lien tant qu'ils ne sont pas construits.
+(voiles, fondations, mur de soutènement), sans lien tant qu'ils ne sont pas construits.
 
 ### Module Poutre (`lib/ba/poutre.js`)
 
@@ -134,6 +134,30 @@ Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s =
   l'espacement libre ; cadres φ_t ≥ max(6 ; φ_l/4), s ≤ min(20φ_l ; b ; 400 mm), × 0,6 près des planchers.
 - Tests (`tests/ba-poteau.test.js`) : N_Rd centré, M_Rd à N = 0 identique à la poutre, point du domaine à la main,
   λ_lim, M2 et M0e à la main, exposant a, excentricité minimale.
+
+### Module Planchers et dalles (`lib/ba/dalle.js`)
+
+- Dalle pleine rectangulaire sous charge uniforme (g, q, poids propre 25 kN/m³), ELU 1,35G + 1,5Q. Chaque rive est
+  « appui simple » ou « continue/encastrée » (liste ou clic sur la vue en plan). La plus petite portée devient l_x.
+- α = l_x/l_y < 0,4 (ou case cochée) : un seul sens, M0 = p·l_x²/8. Sinon deux sens : moments de la plaque de Navier
+  appuyée sur ses quatre bords (série double, ν = 0 à l'ELU ; contrôlée contre les tables de Timoshenko).
+- Continuité par la méthode forfaitaire : M_appui = 0,5·M0 sur rive continue, M_travée = min(M0 ; 1,25M0 − (Mw + Me)/2) ;
+  M_t,y ≥ M_t,x/4 ; chapeaux ≥ 15 % du moment de travée sur appui simple (§9.3.1.2).
+- Aciers par mètre : A_s,min, aciers de répartition ≥ 20 % (§9.3.1.1(2)), espacements ≤ min(3h ; 400) et
+  min(3,5h ; 450) ; d_y = d_x − φ (second lit).
+- Effort tranchant sans armatures (6.2) avec v_min = 0,34/γ_c·√f_ck (AN française, dalles) ; flèche par l'élancement
+  limite (7.16) avec K = 1 ; 1,3 ; 1,5 et le facteur 500/f_yk·A_s,prov/A_s,req ≤ 1,5. **Choix prudent :** ρ est pris au
+  moins égal à ρ0 = √f_ck·10⁻³, car (7.16a) donne des élancements irréalistes (> 100) pour les dalles peu armées.
+- Poinçonnement (§6.4) sous un poteau intérieur : contour u1 à 2d, v_Rd,c avec ρ_l = √(ρ_x·ρ_y), v_min recommandé
+  0,035k^1,5·√f_ck, β forfaitaire (1,15 / 1,4 / 1,5) ; bielle au nu (u0) : v_Rd,max = 0,5·ν·f_cd.
+- Plancher à corps creux : épaisseur indicative l/22,5 seulement (poutrelles sous avis technique, non calculées).
+- Tests (`tests/ba-dalle.test.js`) : tables de Timoshenko (carré 0,0479qa², b/a = 2 : 0,1017 et 0,0464), limite de la
+  poutre-bande qa²/8 et 5qa⁴/384D, méthode forfaitaire, (7.16a/b), dalle d'un sens à la main, échange des portées,
+  poinçonnement à la main.
+
+**À vérifier (dalle) :** moments de deux sens simplifiés (Navier + forfaitaire ; dalles d'angle, annexe BAEL ou éléments
+finis peuvent différer) ; condition q ≤ max(2g ; 5 kN/m²) ; fissuration non calculée (dispense §7.3.3 pour h ≤ 200 mm) ;
+poinçonnement sans armatures et sans trémies ; pas d'arrêts de barres ni d'ancrages.
 
 **À vérifier (poutre) :** enrobage nominal (à justifier par l'utilisateur) ; v_min de l'AN ; α_e = 15 (usage français) ;
 granulat de 20 mm pour l'espacement des barres ; flèche sans retrait, section non fissurée sans aciers.
