@@ -9,6 +9,9 @@ import ModuleCharges from "./charges/ModuleCharges.js";
 import ModuleAssemblage from "./assemblage/ModuleAssemblage.js";
 import ModulePluvial from "./pluvial/ModulePluvial.js";
 import ModulePontRoulant from "./pont/ModulePontRoulant.js";
+import ModulePortique from "./portique/ModulePortique.js";
+import ModuleTreillis from "./treillis/ModuleTreillis.js";
+import ModulePlancher from "./plancher/ModulePlancher.js";
 
 export const ONGLETS = [
   { id: "poutre", titre: "Poutre", Module: ModulePoutre },
@@ -17,6 +20,9 @@ export const ONGLETS = [
   { id: "assemblage", titre: "Assemblage boulonné", Module: ModuleAssemblage },
   { id: "pluvial", titre: "Eaux pluviales", Module: ModulePluvial },
   { id: "pont", titre: "Ponts roulants", Module: ModulePontRoulant },
+  { id: "portique", titre: "Portique", Module: ModulePortique },
+  { id: "treillis", titre: "Treillis", Module: ModuleTreillis },
+  { id: "plancher", titre: "Plancher", Module: ModulePlancher },
 ];
 export default function Calculs({ accueil = "/", beton = "/beton" }) {
   return (

@@ -140,7 +140,7 @@ export default function ModulePoutreBA() {
           <Champ id="ba-gk" label={<>Charge permanente g<sub>k</sub> hors poids propre (kN/m)</>} valeur={gk} onChange={setGk} min="0" step="0.5" />
           <Champ id="ba-qk" label={<>Charge d'exploitation q<sub>k</sub> (kN/m)</>} valeur={qk} onChange={setQk} min="0" step="0.5" />
           <Choix id="ba-psi2" label="Catégorie d'usage (combinaison quasi permanente)" valeur={psi2} onChange={setPsi2} options={PSI2} />
-          <Champ id="ba-fluage" label="Coefficient de fluage φ(∞, t₀)" valeur={fluage} onChange={setFluage} min="0" step="0.1"
+          <Champ id="bp-fluage" label="Coefficient de fluage φ(∞, t₀)" valeur={fluage} onChange={setFluage} min="0" step="0.1"
             aide="Environ 2 à 3 en intérieur (figure 3.1) : à préciser selon l'âge au chargement et l'humidité." />
           <Choix id="ba-flech" label="Limite de flèche (quasi permanente)" valeur={lim} onChange={setLim} options={LIMITES_FLECHE.map(n => [String(n), `L/${n}`])}
             aide="L/250 : aspect ; L/500 : éléments fragiles portés (§7.4.1)." />

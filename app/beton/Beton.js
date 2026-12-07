@@ -26,6 +26,11 @@ import ModulePoinconnementBA from "./poinconnement/ModulePoinconnementBA.js";
 import ModuleSemelleBA from "./semelle/ModuleSemelleBA.js";
 import ModuleMurBA from "./mur/ModuleMurBA.js";
 import ModuleVoileBA from "./voile/ModuleVoileBA.js";
+import ModuleVoileOuverturesBA from "./voile-ouvertures/ModuleVoileOuverturesBA.js";
+import ModuleFluageBA from "./fluage/ModuleFluageBA.js";
+import ModuleFeuBA from "./feu/ModuleFeuBA.js";
+import ModulePieuBA from "./pieu/ModulePieuBA.js";
+import ModuleReservoirBA from "./reservoir/ModuleReservoirBA.js";
 
 export const ONGLETS_BA = [
   { id: "ba-descente", titre: "Descente de charges", Module: ModuleDescenteBA },
@@ -41,14 +46,19 @@ export const ONGLETS_BA = [
   { id: "ba-corbeau", titre: "Corbeau", Module: ModuleCorbeauBA },
   { id: "ba-linteau", titre: "Linteau", Module: ModuleLinteauBA },
   { id: "ba-voile", titre: "Voile", Module: ModuleVoileBA },
+  { id: "ba-voile-ouvertures", titre: "Voile à ouvertures", Module: ModuleVoileOuverturesBA },
   { id: "ba-contreventement", titre: "Contreventement", Module: ModuleContreventementBA },
   { id: "ba-semelle", titre: "Fondations", Module: ModuleSemelleBA },
   { id: "ba-pieux", titre: "Semelle sur pieux", Module: ModuleSemellePieuxBA },
+  { id: "ba-pieu", titre: "Pieu foré", Module: ModulePieuBA },
   { id: "ba-excentree", titre: "Semelle excentrée", Module: ModuleSemelleExcentreeBA },
   { id: "ba-circulaire", titre: "Semelle circulaire", Module: ModuleSemelleCirculaireBA },
   { id: "ba-radier", titre: "Radier", Module: ModuleRadierBA },
   { id: "ba-portance", titre: "Portance EC7", Module: ModulePortanceBA },
   { id: "ba-mur", titre: "Mur de soutènement", Module: ModuleMurBA },
+  { id: "ba-reservoir", titre: "Réservoir", Module: ModuleReservoirBA },
+  { id: "ba-feu", titre: "Résistance au feu", Module: ModuleFeuBA },
+  { id: "ba-fluage", titre: "Fluage et retrait", Module: ModuleFluageBA },
   { id: "ba-ancrage", titre: "Ancrages", Module: ModuleAncrageBA },
   { id: "ba-enrobage", titre: "Enrobage", Module: ModuleEnrobageBA },
 ];

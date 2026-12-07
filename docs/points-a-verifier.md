@@ -29,3 +29,16 @@ Chaque point signalé dans l'interface a été repris. Statut :
 
 Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pas le texte AFNOR : les trois points
 « À confirmer » restent affichés dans l'interface avec l'option correspondante.
+
+## Priorité 3
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Pieu : γR;d1 = 1,15, γR;d2 = 1,1, γb = γs = 1,1 | À confirmer | dépend de la méthode (pressiomètre / pénétromètre) de la NF P 94-262 |
+| Réservoir : w_k1 entre 0,2 et 0,05 mm selon hD/t | À confirmer | valeurs recommandées de l'EN 1992-3 ; l'AN française n'a pas été vérifiée |
+| Feu : poutres et dalles continues traitées comme isostatiques | Prudent | tableaux 5.6 et « continues » non utilisés |
+| Treillis : L_cr = longueur d'épure | Prudent | l'annexe BB permet 0,9·L |
+| Portique : traverse avec C_m = 1 et C1 = 1 | Prudent | |
+| Portique : limites ELS L/200 et h/150 | À confirmer | valeurs de l'AN française utilisées couramment |
+| Portique : c_pe moyens par versant | À saisir | EN 1991-1-4 §7.2 ; zones locales F et G non traitées |
+| Plancher : poutre principale chargée des deux côtés | Choix | pour une poutre de rive, diviser les charges par deux |

@@ -474,3 +474,19 @@ Points à valider :
 `npm run artifact` construit dans `artifact/dist/` une version autonome de l'application (accueil + calculs dans une
 seule page, navigation par ancre `#poutre`, `#poteau`, …), publiée comme page privée sur claude.ai. Elle reprend les
 mêmes composants et calculs que l'application Next.js (`artifact/entree.js`, regroupement par esbuild).
+
+## Priorité 3 : modules ajoutés
+
+Chaque module a des tests (`tests/ba-priorite3.test.js`, `tests/ec3-structure.test.js`) qui le comparent à des formules en forme fermée ou aux tableaux de la norme.
+
+| Module | Onglet | Méthode | Validation | À vérifier |
+|---|---|---|---|---|
+| Fluage et retrait | Béton | EN 1992-1-1 §3.1.4, annexe B | ε_cd,0 retrouve le tableau 3.2 ; φ0 recalculé à la main | modèle moyen (±20 %), pas de correction de température |
+| Résistance au feu | Béton | EN 1992-1-2 tableaux 5.5 et 5.8, méthode A (5.7) | interpolation du tableau 5.5, expression 5.7 recalculée | éléments isostatiques seulement (prudent), N_Rd à froid à fournir |
+| Pieu foré | Béton | EN 1997-1 §7.6, NF P 94-262, EN 1992-1-1 §2.3.4.2 | frottement et pointe recalculés, diamètre de calcul, tableau 9.6N | coefficients partiels par défaut (1,15 ; 1,1 ; 1,1) à confirmer |
+| Réservoir cylindrique | Béton | EN 1992-3 §7.3, coque de Timoshenko | N = γw·z·R, M0 en forme fermée | traction annulaire en enveloppe, w_k1 interpolé (AN à confirmer) |
+| Voile à ouvertures | Béton | trumeaux bi-encastrés, flexion + cisaillement | somme des efforts, symétrie, largeurs d'influence | linteaux supposés raides |
+| Analyse de structure plane | (moteur) | méthode des déplacements | qL²/8, qL²/12, PL³/3EI, Kleinlogel, Ritter | premier ordre |
+| Poutre treillis | Charpente | EN 1993-1-1 §6.2.3, §6.3.1 | Ritter, M/h au centre | longueurs de flambement prudentes, soulèvement et nœuds soudés non traités |
+| Plancher métallique | Charpente | EN 1993-1-1 §6.2, §6.3.2 | qL²/8, superposition des charges ponctuelles, IPE précédent refusé | pas d'action mixte, vibrations non vérifiées |
+| Portique à deux versants | Charpente | EN 1993-1-1 §5.2.1(4)B (Horne), §5.3.2, annexe B | α_cr et poussée H contre les formules du portique bi-articulé | sans jarrets, vent transversal seul, c_pe à saisir |

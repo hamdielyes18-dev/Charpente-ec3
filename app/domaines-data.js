@@ -7,6 +7,9 @@ const modules = [
   { id: "assemblage", titre: "Assemblage boulonné", norme: "EN 1993-1-8", texte: "Cisaillement, pression diamétrale, traction et interaction pour boulons non précontraints." },
   { id: "pluvial", titre: "Eaux pluviales", norme: "DTU 60.11", texte: "Dimensionnement des gouttières, chéneaux et descentes d'eaux pluviales." },
   { id: "pont", titre: "Ponts roulants", norme: "EN 1991-3 · EN 1993-6", texte: "Actions d'un pont posé ou suspendu et vérification de la poutre de roulement continue." },
+  { id: "portique", titre: "Portique à deux versants", norme: "EN 1993-1-1 §5.2, §5.3", texte: "Analyse élastique du portique, neige et vent, imperfections, αcr de Horne et amplification, vérification des poteaux et traverses, flèches." },
+  { id: "treillis", titre: "Poutre treillis", norme: "EN 1993-1-1 §6.2, §6.3", texte: "Treillis Pratt, Howe ou Warren en tubes carrés : efforts dans les barres, traction, flambement, classe des parois, flèche." },
+  { id: "plancher", titre: "Plancher métallique", norme: "EN 1993-1-1", texte: "Solives et poutre principale : choix du profilé le plus léger en flexion, tranchant, déversement entre solives et flèches." },
 ];
 
 // Éléments de béton armé. pret: false → module pas encore construit : affiché sans lien, « en préparation ».
@@ -24,21 +27,26 @@ const modulesBA = [
   { id: "ba-corbeau", pret: true, titre: "Corbeau", norme: "EN 1992-1-1 annexe J", texte: "Corbeau court par bielles et tirants : effort dans le tirant avec effort horizontal, nœuds CCC et CCT, inclinaison de la bielle, cadres." },
   { id: "ba-linteau", pret: true, titre: "Linteau", norme: "EN 1992-1-1 · EN 1996-1-1", texte: "Linteau au-dessus d'une baie : effet de voûte (triangle à 60°), plancher, flexion, cadres, appui sur la maçonnerie, élancement." },
   { id: "ba-voile", pret: true, titre: "Voiles de contreventement", norme: "EN 1992-1-1", texte: "Flexion composée dans le plan, potelets, ferraillage vertical et horizontal, compression hors plan ; efforts latéraux (vent, séisme)." },
+  { id: "ba-voile-ouvertures", pret: true, titre: "Voile à ouvertures", norme: "EN 1992-1-1", texte: "Voile percé d'une file d'ouvertures : raideur des trumeaux (flexion et cisaillement), partage de l'effort horizontal, vérification de chaque trumeau." },
   { id: "ba-contreventement", pret: true, titre: "Contreventement", norme: "EN 1992-1-1 · EN 1998-1 §4.3.2", texte: "Répartition des efforts horizontaux entre voiles : centre de torsion, excentricité accidentelle, effort par voile." },
   { id: "ba-semelle", pret: true, titre: "Fondations", norme: "EN 1992 · EN 1997", texte: "Semelles isolées et filantes : dimensions selon la contrainte admissible du sol, hauteur, aciers (bielles), poinçonnement, ancrage." },
   { id: "ba-pieux", pret: true, titre: "Semelle sur pieux", norme: "EN 1992-1-1 §5.6.4, §9.8.1", texte: "Massif sur 2, 3 ou 4 pieux par la méthode des bielles : tirants, inclinaison des bielles, nœuds sous le poteau et sur les pieux, charge par pieu." },
+  { id: "ba-pieu", pret: true, titre: "Pieu foré", norme: "EN 1997-1 §7.6 · NF P 94-262 · EN 1992-1-1 §2.3.4.2", texte: "Portance par couches (frottement et pointe), coefficients partiels, résistance du fût en béton armé et armatures minimales." },
   { id: "ba-excentree", pret: true, titre: "Semelle excentrée (longrine de redressement)", norme: "EN 1992-1-1", texte: "Semelle de rive en limite de propriété reliée à un poteau intérieur : équilibre, dimensions, longrine (flexion, cadres), non-soulèvement." },
   { id: "ba-circulaire", pret: true, titre: "Semelle circulaire", norme: "EN 1992-1-1 §6.4", texte: "Diamètre selon le sol, méthode des bielles en quadrillage, poinçonnement sur contours circulaires." },
   { id: "ba-radier", pret: true, titre: "Radier général", norme: "EN 1992-1-1 annexe I", texte: "Radier plat sous trame de poteaux : contrainte au sol, moments par bandes, aciers haut et bas, poinçonnement." },
   { id: "ba-portance", pret: true, titre: "Portance EC7", norme: "EN 1997-1 annexe D · NF P 94-261", texte: "Capacité portante drainée ou non drainée d'une fondation superficielle : surface effective, facteurs de forme et d'inclinaison, glissement." },
   { id: "ba-mur", pret: true, titre: "Mur de soutènement", norme: "EN 1992 · EN 1997", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },
+  { id: "ba-reservoir", pret: true, titre: "Réservoir cylindrique", norme: "EN 1992-3", texte: "Paroi sous pression hydrostatique : cerces par bandes avec maîtrise de la fissuration (classes d'étanchéité), moment d'encastrement en pied." },
+  { id: "ba-feu", pret: true, titre: "Résistance au feu", norme: "EN 1992-1-2 §5", texte: "Méthodes tabulées : poutres et dalles (dimensions, distance a), poteaux par la méthode A ; classe R atteinte." },
+  { id: "ba-fluage", pret: true, titre: "Fluage et retrait", norme: "EN 1992-1-1 §3.1.4, annexe B", texte: "Coefficient de fluage, retrait de dessiccation et endogène, module effectif, évolution dans le temps." },
   { id: "ba-ancrage", pret: true, titre: "Ancrages et recouvrements", norme: "EN 1992-1-1", texte: "Longueurs d'ancrage et de recouvrement (coefficients α1 à α6), barres droites ou courbées, mandrin de cintrage." },
   { id: "ba-enrobage", pret: true, titre: "Enrobage des armatures", norme: "EN 1992-1-1 §4.4", texte: "Enrobage nominal selon les classes d'exposition, la classe structurale (tableaux 4.3N et 4.4N), le diamètre et les tolérances." },
 ];
 
 export const DOMAINES = [
   { id: "charpente", titre: "Charpente métallique", norme: "Eurocodes 3 et 1", chemin: "/calculs", modules: modules.map(m => ({ ...m, pret: true })),
-    texte: "Poutres, poteaux, assemblages boulonnés, charges de neige et de vent, eaux pluviales, ponts roulants." },
+    texte: "Poutres, poteaux, assemblages boulonnés, charges de neige et de vent, eaux pluviales, ponts roulants, portiques, treillis, planchers." },
   { id: "beton", titre: "Béton armé", norme: "Eurocode 2", chemin: "/beton", modules: modulesBA,
     texte: "Poutres, poteaux, planchers et dalles, voiles, fondations et murs de soutènement." },
 ];
