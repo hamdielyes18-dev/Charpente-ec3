@@ -8,6 +8,7 @@ import { ICONES } from "../../Domaines.js";
 import Marque from "../../Marque.js";
 import Fond from "../../Fond.js";
 import Vue3D from "../../Vue3D.js";
+import Assistant from "../../Assistant.js";
 
 // Rubrique affichée (d'après le premier onglet) : sert à marquer l'icône active du rail.
 const domaineDe = onglets => DOMAINES.find(d => d.modules.some(m => m.id === onglets[0].id));
@@ -104,6 +105,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
           </main>
         </div>
       </div>
+      <Assistant contexte={`${titre} › ${actif?.titre ?? ""}`} />
     </>
   );
 }

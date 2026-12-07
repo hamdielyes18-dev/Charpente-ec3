@@ -61,6 +61,24 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
   Charges, vent, neige, pluie et poussée des terres sont animés en surimpression. La vue est un **schéma de principe** : elle ne suit pas les valeurs saisies.
 - **Moins d'animations** : quand le système le demande (`prefers-reduced-motion`), le fond, la caméra 3D et les effets s'arrêtent, et le décor reste fixe.
 
+## Assistant Eurocodes (chatbot)
+
+Bouton « Assistant Eurocodes » en bas à droite, sur l'accueil et dans toutes les rubriques. Il répond à toute question de calcul ou de conception :
+- il cite la norme, l'article, l'équation ou le tableau, et l'annexe nationale française ;
+- pour un calcul, il donne les hypothèses, les formules, l'application numérique pas à pas, le taux de travail et la conclusion ;
+- il renvoie vers le module de l'application qui traite la question.
+
+Le module ouvert est transmis comme contexte. Les références incertaines sont marquées « À vérifier ». BAEL, CM66 et NV65 sont écartés au profit des Eurocodes.
+
+- **Consigne** : `lib/assistant/consigne.js`, commune aux deux voies d'accès.
+- **Site Next.js / Vercel** : route `app/api/assistant/route.js`.
+  - Modèle `claude-opus-5-5`, effort `high`, réponse en flux.
+  - Consigne mise en cache ; repli serveur en cas de refus (`fallbacks: "default"`).
+  - **À configurer** : variable d'environnement `ANTHROPIC_API_KEY` dans les réglages du projet Vercel (Settings › Environment Variables), puis redéploiement. Sans clé, l'assistant affiche « L'assistant n'est pas configuré sur ce serveur ». La clé est créée sur console.anthropic.com et l'usage est facturé sur ce compte.
+- **Page publiée sur claude.ai** : capacité `sample` de la page (Claude est appelé depuis le compte claude.ai de la personne qui consulte, sans clé).
+- **Interface** : `app/Assistant.js`. Mise en forme Markdown sans HTML brut : indices M_{Ed} et exposants x^{2} affichés en indice et exposant, tableaux et blocs de calcul.
+  - Historique limité à 16 messages ; question limitée à 6 000 caractères.
+
 ## Module Charges neige / vent
 
 Migré sans changement de formule ni de valeur : les cinq résultats (s, qb, ce(z), qp, w) sont identiques à ceux du script

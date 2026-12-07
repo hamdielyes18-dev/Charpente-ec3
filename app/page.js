@@ -5,6 +5,7 @@ import { DOMAINES } from "./domaines-data.js";
 import Marque from "./Marque.js";
 import Fond from "./Fond.js";
 import Vue3D from "./Vue3D.js";
+import Assistant from "./Assistant.js";
 
 export const metadata = {
   title: "Votre guide génie civil — Accueil",
@@ -188,6 +189,7 @@ export default function Accueil() {
         </div>
       </footer>
     </div>
+    <Assistant />
     </>
   );
 }

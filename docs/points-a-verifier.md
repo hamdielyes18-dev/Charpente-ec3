@@ -95,3 +95,10 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Point | Statut | Remarque |
 |---|---|---|
 | Vues 3D des modules | Illustratives | schémas de principe, non liés aux données saisies ni aux résultats (proportions arbitraires) |
+
+## Assistant Eurocodes
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Réponses de l'assistant | À vérifier | générées par une IA sans accès au texte officiel des normes : numéros d'articles et valeurs d'AN à contrôler (rappel affiché sous la zone de saisie) |
+| Coût et abus de la route /api/assistant | À surveiller | pas de limitation de débit par visiteur : fixer un plafond de dépense sur la console Anthropic |
