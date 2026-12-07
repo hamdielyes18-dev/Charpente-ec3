@@ -3,6 +3,8 @@
 import Domaines from "./Domaines.js";
 import { DOMAINES } from "./domaines-data.js";
 import Marque from "./Marque.js";
+import Fond from "./Fond.js";
+import Vue3D from "./Vue3D.js";
 
 export const metadata = {
   title: "Votre guide génie civil — Accueil",
@@ -12,12 +14,12 @@ const css = `
 .accueil {
   --marine:#0b1f3a; --marine-2:#13325c; --acier:#1f5fa8; --acier-clair:#e8f0fa;
   --fond:#f4f6f9; --surface:#fff; --texte:#14213d; --discret:#5b6577; --bord:#dfe4ec;
-  min-height:100vh; background:var(--fond); color:var(--texte);
+  position:relative; z-index:1; min-height:100vh; background:transparent; color:var(--texte);
   font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 .accueil *, .accueil *::before, .accueil *::after { box-sizing:border-box; }
-html, body { margin:0; background:#f4f6f9; color-scheme:light; }
+html, body { margin:0; color-scheme:light; }
 
 /* Barre supérieure */
 .accueil .barre { position:absolute; inset:0 0 auto; z-index:2; }
@@ -33,12 +35,13 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
 /* Bandeau */
 .accueil .hero { position:relative; overflow:hidden; color:#fff;
   min-height:clamp(520px, 78vh, 720px); display:flex; align-items:flex-end;
-  background:var(--marine) url("/assets/structure.webp") center 35%/cover no-repeat; }
-.accueil .hero::before { content:""; position:absolute; inset:0;
-  background:linear-gradient(100deg, rgba(11,31,58,.94) 0%, rgba(11,31,58,.82) 38%, rgba(11,31,58,.35) 70%, rgba(11,31,58,.15) 100%),
-             linear-gradient(0deg, rgba(11,31,58,.65) 0%, rgba(11,31,58,0) 45%); }
-.accueil .hero-in { position:relative; width:100%; max-width:1180px; margin:0 auto;
+  background:transparent; }
+.accueil .hero-in { position:relative; width:100%; max-width:1180px; margin:0 auto; display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:24px; align-items:center;
   padding:120px clamp(16px,4vw,32px) clamp(40px,7vw,72px); }
+.accueil .hero-vue { border:1px solid rgba(92,200,255,.22); border-radius:20px; background:rgba(10,24,38,.55); padding:10px; }
+.accueil .hero-vue .v3d { height:320px; }
+.accueil .hero-vue p { margin:6px 8px 4px; font:500 .74rem ui-monospace,"SF Mono",Menlo,Consolas,monospace; letter-spacing:.06em; color:#8fb0cc; }
 .accueil .surtitre { display:inline-flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; padding:0; list-style:none; }
 .accueil .surtitre li { font-size:.75rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
   padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); }
@@ -61,6 +64,8 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
 /* Modules */
 .accueil .section { max-width:1180px; margin:0 auto; padding:clamp(40px,7vw,72px) clamp(16px,4vw,32px); }
 .accueil .section-tete { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:26px; }
+.accueil .section-tete { color:#fff; }
+.accueil .section-tete p { color:#a9c1d8 !important; }
 .accueil .section h2 { margin:0; font-size:clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing:-.015em; }
 .accueil .section-tete p { margin:6px 0 0; color:var(--discret); max-width:40em; line-height:1.55; }
 .accueil .grille { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:18px; }
@@ -105,16 +110,19 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
   background:var(--fond); border:1px solid var(--bord); padding:4px 8px; border-radius:999px; }
 
 /* Pied de page */
-.accueil .pied { border-top:1px solid var(--bord); background:var(--surface); }
+.accueil .pied { border-top:1px solid rgba(92,200,255,.18); background:rgba(8,18,30,.86); }
 .accueil .pied-in { max-width:1180px; margin:0 auto; padding:22px clamp(16px,4vw,32px);
-  display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; font-size:.85rem; color:var(--discret); }
+  display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; font-size:.85rem; color:#a9c1d8; }
 .accueil .avert { display:inline-flex; align-items:center; gap:8px; }
 .accueil .avert::before { content:""; width:8px; height:8px; border-radius:50%; background:#d99a00; flex:none; }
 
+@media (max-width:900px) {
+  .accueil .hero-in { grid-template-columns:1fr; }
+  .accueil .hero-vue .v3d { height:240px; }
+}
 @media (max-width:640px) {
   .accueil .marque-nom { font-size:.95rem; }
   .accueil .lien-barre { padding:8px 12px; font-size:.85rem; }
-  .accueil .hero::before { background:linear-gradient(0deg, rgba(11,31,58,.96) 0%, rgba(11,31,58,.86) 55%, rgba(11,31,58,.55) 100%); }
   .accueil .btn { flex:1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -123,6 +131,8 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
 
 export default function Accueil() {
   return (
+    <>
+    <Fond />
     <div className="accueil">
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
@@ -135,6 +145,7 @@ export default function Accueil() {
 
       <section className="hero">
         <div className="hero-in">
+          <div>
           <ul className="surtitre">
             <li>Charpente métallique et bois</li><li>Béton armé et fondations</li><li>Eurocodes et annexes nationales françaises</li>
           </ul>
@@ -152,6 +163,11 @@ export default function Accueil() {
             <div><dt>{DOMAINES.reduce((n, d) => n + d.modules.filter(m => m.pret).length, 0)}</dt><dd>éléments de calcul</dd></div>
             <div><dt>EC 0 · 1 · 2 · 3 · 5 · 7</dt><dd>Eurocodes, AN françaises</dd></div>
           </dl>
+          </div>
+          <figure className="hero-vue" style={{ margin: 0 }}>
+            <Vue3D module="portique" legende="portique de hangar sous vent" />
+            <p>VUE 3D · PORTIQUE DE HANGAR SOUS VENT</p>
+          </figure>
         </div>
       </section>
 
@@ -172,5 +188,6 @@ export default function Accueil() {
         </div>
       </footer>
     </div>
+    </>
   );
 }

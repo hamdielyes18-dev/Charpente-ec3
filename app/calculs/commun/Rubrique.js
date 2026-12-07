@@ -3,8 +3,14 @@
 // Mise en page commune d'une rubrique de calcul (charpente métallique, béton armé) : en-tête, onglets gérés par
 // l'ancre de l'adresse (#module), sous-titre normatif, un composant React par module.
 import { useEffect, useRef, useState } from "react";
-import { CHEMIN_MODULE, ALIAS_MODULES } from "../../domaines-data.js";
+import { CHEMIN_MODULE, ALIAS_MODULES, DOMAINES } from "../../domaines-data.js";
+import { ICONES } from "../../Domaines.js";
 import Marque from "../../Marque.js";
+import Fond from "../../Fond.js";
+import Vue3D from "../../Vue3D.js";
+
+// Rubrique affichée (d'après le premier onglet) : sert à marquer l'icône active du rail.
+const domaineDe = onglets => DOMAINES.find(d => d.modules.some(m => m.id === onglets[0].id));
 
 export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", autre }) {
   const [onglet, setOnglet] = useState(onglets[0].id);
@@ -38,33 +44,66 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
     if (window.scrollY > 0) window.scrollTo({ top: 0 });
   };
 
+  const actif = onglets.find(o => o.id === onglet);
+  const domaine = domaineDe(onglets);
+
   return (
     <>
-      <header className="entete">
-        <div className="entete-in">
-          <div className="entete-haut">
-            <Marque href={accueil} taille={38} />
-            <h1>{titre}</h1>
-            {autre && <a className="lien-accueil" href={autre.href}>{autre.libelle}</a>}
-            <a className="lien-accueil" href={accueil}>← Accueil</a>
-          </div>
-          <nav className="tabs" ref={refOnglets} aria-label="Modules de calcul">
-            {onglets.map(o => (
-              <button key={o.id} data-tab={o.id} className={onglet === o.id ? "active" : ""} aria-current={onglet === o.id ? "page" : undefined}
-                onClick={() => choisir(o.id)}>
-                {o.titre}
-              </button>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <Fond />
+      <div className="cadre">
+        <nav className="rail" aria-label="Rubriques">
+          <a className="rail-accueil" href={accueil} aria-label="Accueil — Votre guide génie civil" title="Accueil">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6" /></svg>
+          </a>
+          {DOMAINES.map(d => (
+            <a key={d.id} href={d.chemin} className={d.id === domaine?.id ? "actif" : ""} aria-current={d.id === domaine?.id ? "page" : undefined}
+              title={d.titre}>
+              <span aria-hidden="true">{ICONES[d.id]}</span><span className="rail-nom">{d.titre}</span>
+            </a>
+          ))}
+        </nav>
 
-      <main className="wrap">
-        <div className="sub">{sousTitre}</div>
-        {onglets.map(({ id, Module }) => (
-          <div key={id} hidden={onglet !== id}><Module /></div>
-        ))}
-      </main>
+        <div className="cadre-corps">
+          <header className="entete">
+            <div className="entete-in">
+              <div className="entete-haut">
+                <Marque href={accueil} taille={34} />
+                <div className="entete-titres">
+                  <div className="fil">{titre} › {actif?.titre}</div>
+                  <h1>{actif?.titre}</h1>
+                </div>
+                {autre && <a className="lien-accueil" href={autre.href}>{autre.libelle}</a>}
+                <a className="lien-accueil" href={accueil}>← Accueil</a>
+              </div>
+              <nav className="tabs" ref={refOnglets} aria-label="Modules de calcul">
+                {onglets.map(o => (
+                  <button key={o.id} data-tab={o.id} className={onglet === o.id ? "active" : ""} aria-current={onglet === o.id ? "page" : undefined}
+                    onClick={() => choisir(o.id)}>
+                    {o.titre}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </header>
+
+          <main className="wrap">
+            <section className="bandeau" aria-label="Présentation du module">
+              <Vue3D key={onglet} module={onglet} legende={actif?.titre} />
+              <div className="bandeau-texte">
+                <div className="bandeau-sur">{titre}</div>
+                <h2>{actif?.titre}</h2>
+                <div className="sub"><span>{sousTitre}</span></div>
+                <p className="bandeau-note">Vue 3D de principe : elle illustre l'élément, sans reprendre les valeurs saisies.</p>
+              </div>
+            </section>
+            <div className="plateau">
+              {onglets.map(({ id, Module }) => (
+                <div key={id} hidden={onglet !== id}><Module /></div>
+              ))}
+            </div>
+          </main>
+        </div>
+      </div>
     </>
   );
 }

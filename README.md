@@ -41,6 +41,26 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 - `app/calculs/calculs.css` : styles de la page des calculs.
 - `public/assets/` : photo de structure (accueil) et logo.
 
+## Interface : fond animé et vues 3D
+
+- **Fond animé** (`app/Fond.js`) : papier de plan bleu nuit dont la grille défile, grue à tour qui pivote et lève sa charge, treillis qui se dessine. Commun à l'accueil et aux six rubriques, décoratif (`aria-hidden`), masqué à l'impression.
+- **Mise en page des rubriques** (`app/calculs/commun/Rubrique.js`, styles dans `app/calculs/calculs.css`) :
+  - rail d'icônes des six rubriques à gauche (barre en haut sur téléphone) ;
+  - en-tête avec fil d'Ariane, titre du module et onglets en pastilles ;
+  - bandeau de présentation avec la vue 3D ;
+  - formulaires et résultats sur un plateau clair.
+- **Vues 3D** (`app/Vue3D.js`) : une scène par module (44), dessinée en CSS 3D, sans bibliothèque. Exemples :
+  - poutre en I sur appuis et poteau sur platine ;
+  - portique de hangar avec pannes, pont roulant qui se déplace ;
+  - treillis ;
+  - poutre et poteau BA avec armatures et cadres ;
+  - dalle sur poteaux, semelle, semelle sur pieux, pieu dans le sol ;
+  - mur de soutènement, réservoir ;
+  - pannes bois sur arbalétriers ;
+  - bâtiment sous vent, neige ou pluie.
+  Charges, vent, neige, pluie et poussée des terres sont animés en surimpression. La vue est un **schéma de principe** : elle ne suit pas les valeurs saisies.
+- **Moins d'animations** : quand le système le demande (`prefers-reduced-motion`), le fond, la caméra 3D et les effets s'arrêtent, et le décor reste fixe.
+
 ## Module Charges neige / vent
 
 Migré sans changement de formule ni de valeur : les cinq résultats (s, qb, ce(z), qp, w) sont identiques à ceux du script

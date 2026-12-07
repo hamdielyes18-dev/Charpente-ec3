@@ -89,3 +89,9 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 |---|---|---|
 | Descente de charges : majoration de continuité k = 1,10 à 1,15 | À justifier | usage hérité, non prévu par l'EC2 ; k = 1 avec calcul en poutre continue sinon |
 | Validation EGF 170 : charges permanentes seules comparées | Modifié | l'exemple publié utilise la dégression NF P06-001, retirée |
+
+## Interface : vues 3D
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Vues 3D des modules | Illustratives | schémas de principe, non liés aux données saisies ni aux résultats (proportions arbitraires) |

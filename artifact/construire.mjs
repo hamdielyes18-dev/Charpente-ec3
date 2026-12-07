@@ -27,8 +27,6 @@ const r = await build({
 const js = r.outputFiles[0].text.replaceAll("/assets/", "assets/");
 fs.writeFileSync(path.join(dist, "app.js"), js);
 
-for (const f of ["structure.webp"])
-  fs.copyFileSync(path.join(racine, "public", "assets", f), path.join(dist, "assets", f));
 
 fs.writeFileSync(path.join(dist, "index.html"), `<!DOCTYPE html>
 <html lang="fr">

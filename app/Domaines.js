@@ -7,7 +7,7 @@ import { DOMAINES } from "./domaines-data.js";
 
 // Icônes au trait (24×24), couleur héritée
 const trait = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" };
-const ICONES = {
+export const ICONES = {
   // Domaines
   actions: <svg viewBox="0 0 24 24" {...trait}><path d="M3 20h18M6 20V10h12v10" /><path d="M8 3v5M12 3v5M16 3v5M6.5 6.5L8 8l1.5-1.5M10.5 6.5L12 8l1.5-1.5M14.5 6.5L16 8l1.5-1.5" /></svg>,
   charpente: <svg viewBox="0 0 24 24" {...trait}><path d="M3 20h18M5 20V9l7-5 7 5v11" /><path d="M5 9h14M8 9l4 5 4-5M12 14v6" /></svg>,
