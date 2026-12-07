@@ -8,6 +8,7 @@ import ModuleAncrageBA from "./ancrage/ModuleAncrageBA.js";
 import ModuleEnrobageBA from "./enrobage/ModuleEnrobageBA.js";
 import ModulePoteauCirculaireBA from "./poteau/ModulePoteauCirculaireBA.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
+import ModuleSectionTeBA from "./te/ModuleSectionTeBA.js";
 import ModulePoteauBA from "./poteau/ModulePoteauBA.js";
 import ModuleDalleBA from "./dalle/ModuleDalleBA.js";
 import ModuleSemelleBA from "./semelle/ModuleSemelleBA.js";
@@ -17,6 +18,7 @@ import ModuleVoileBA from "./voile/ModuleVoileBA.js";
 export const ONGLETS_BA = [
   { id: "ba-descente", titre: "Descente de charges", Module: ModuleDescenteBA },
   { id: "ba-poutre", titre: "Poutre", Module: ModulePoutreBA },
+  { id: "ba-te", titre: "Section en Té", Module: ModuleSectionTeBA },
   { id: "ba-poteau", titre: "Poteau", Module: ModulePoteauBA },
   { id: "ba-poteau-circ", titre: "Poteau circulaire", Module: ModulePoteauCirculaireBA },
   { id: "ba-dalle", titre: "Dalle", Module: ModuleDalleBA },

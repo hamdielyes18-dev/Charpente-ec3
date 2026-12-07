@@ -138,6 +138,17 @@ séisme ; réduction α_A des planchers non appliquée.
 - Tests (`tests/ba-poutre.test.js`) : calculs à la main (μ, α, z, A_s ≈ 834 mm² pour M = 150 kN·m, b = 300, d = 450,
   C25/30), équilibre des sections, V_Rd,c, w_k, flèches 5qL⁴/384EI, qL⁴/384EI, qL⁴/8EI, moments ±pL²/12 et pL²/24.
 
+### Module Section en Té (`lib/ba/sectionTe.js`)
+
+- Largeur participante (§5.3.2.1) : b_eff,i = 0,2·b_i + 0,1·l_0 ≤ 0,2·l_0 et ≤ b_i ; l_0 = L, 0,85 L ou 0,70 L (figure 5.2), ou b_eff saisie.
+- Flexion ELU : M_Tu = b_eff·h_f·f_cd·(d − h_f/2) ; table seule comprimée → section b_eff ; sinon débords
+  F_1 = (b_eff − b_w)·h_f·f_cd et âme b_w (aciers comprimés si μ > μ_lim) ; moment négatif : section b_w.
+- Effort tranchant dans l'âme (§6.2.2, §6.2.3) ; jonction table – âme (§6.2.4) ; reprise de bétonnage (§6.2.5).
+- Tests : `tests/ba-section-te.test.js` (équilibre des efforts et des moments) ; EGF 128 dans `tests/validation-egf.test.js`.
+- **À vérifier :** ΔF_d/Δx pris égal à (V_Ed/z) × part du plus grand débord (dérivée locale, côté sécurité) ; k = 0,4 ;
+  cumul avec la flexion transversale de la table non vérifié ; c = 0,025 pour une surface très lisse (EGF : 0,10) ;
+  A_s,min sur appui avec b_eff (prudent) ; un seul lit d'aciers supposé.
+
 ### Module Poteau (`lib/ba/poteau.js`)
 
 - Section rectangulaire b × h, N_Ed et moments du premier ordre en tête et en pied autour de y et z ; appuis du poteau

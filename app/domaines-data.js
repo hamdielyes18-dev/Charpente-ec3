@@ -13,6 +13,7 @@ const modules = [
 const modulesBA = [
   { id: "ba-descente", pret: true, titre: "Descente de charges", norme: "EN 1991-1-1", texte: "Charges d'un poteau niveau par niveau : poids propres, revêtements, exploitation, dégression verticale, efforts ELU et ELS cumulés." },
   { id: "ba-poutre", pret: true, titre: "Poutre", norme: "EN 1992-1-1", texte: "Aciers longitudinaux (flexion ELU), cadres et étriers, contraintes, fissures et flèche à l'ELS. Appuis au choix." },
+  { id: "ba-te", pret: true, titre: "Section en Té", norme: "EN 1992-1-1 §5.3, §6.1, §6.2", texte: "Largeur participante, flexion de la section en Té, effort tranchant dans l'âme, cisaillement table – âme et reprise de bétonnage." },
   { id: "ba-poteau", pret: true, titre: "Poteau", norme: "EN 1992-1-1", texte: "Flexion composée déviée, second ordre (courbure nominale), armatures longitudinales et cadres. Appuis au choix." },
   { id: "ba-poteau-circ", pret: true, titre: "Poteau circulaire", norme: "EN 1992-1-1", texte: "Section circulaire (parabole-rectangle), second ordre par la courbure nominale, nombre de barres et cerces." },
   { id: "ba-dalle", pret: true, titre: "Planchers et dalles", norme: "EN 1992-1-1", texte: "Dalle pleine portant dans un ou deux sens : épaisseur, ferraillage principal et de répartition, chapeaux, flèche, poinçonnement." },

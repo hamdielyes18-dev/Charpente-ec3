@@ -54,6 +54,19 @@ glissement ; l'EN 1997-1 prend une action variable favorable nulle et nous négl
 excavé). Les moments de semelle diffèrent par la répartition des contraintes (Meyerhof uniforme non pondéré chez
 EGF, trapèze ELU chez nous).
 
+## 128 – Effort tranchant et reprise de bétonnage (b_w = 0,25 m, d = 0,47 m, C25/30, cot θ = 1,5)
+
+| Grandeur | EGF | Application | Écart |
+|---|---|---|---|
+| A_sw/s pour V = 145,63 kN | 5,279 cm²/m | 5,279 cm²/m | 0 |
+| V_Rd,max | 0,43927 MN | 0,43927 MN | 0 |
+| (A_sw/s)min = 0,08√f_ck/f_yk·b_w | 2,0 cm²/m | 2,0 cm²/m | 0 |
+| v_0 = c·f_ctd + μ·σ_n (rugueuse, σ_n = 0,1998 MPa) | 0,6252 MPa | 0,6187 MPa | −1,0 % |
+
+L'écart sur v_0 vient de f_ctd : EGF prend f_ctk,0,05 = 0,7 × 2,6 (f_ctm arrondi du tableau 3.1), nous f_ctm = 0,30·f_ck^(2/3) = 2,56 MPa.
+EGF trace en plus l'épure de répartition des cadres le long de la travée, que ce module (calcul en une section) ne reproduit pas.
+Pour une surface très lisse, EGF retient c = 0,10 ; nous prenons c = 0,025 (bas de la plage de l'EC2, côté sécurité).
+
 ## 137 et 196 – Poteau circulaire
 
 | Grandeur | EGF | Nous | |

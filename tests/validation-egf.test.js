@@ -155,3 +155,15 @@ test("EGF 203 – enrobage XC4 + XS2, C40/50, 50 ans", async () => {
   assert.equal(r.parExpo[1].S, 4); assert.equal(r.parExpo[1].cminDur, 40);
   assert.equal(calculerEnrobage({ expos: ["XS2"], fck: 40, phi: 12, classeImposee: 3 }).det.cminDur, 35);
 });
+
+test("EGF 128 – effort tranchant et reprise de bétonnage (b_w = 0,25 m, d = 0,47 m, C25/30, cot θ = 1,5)", async () => {
+  const { calculerSectionTe } = await import("../lib/ba/sectionTe.js");
+  const r = calculerSectionTe({ bw: 250, h: 520, hf: 100, d: 470, d2: 50, beff: 250, fck: 25, MEd: 0, VEd: 145.63, cot: 1.5,
+    reprise: { surface: "rugueuse", beta: 1, bi: 250, sigman: 0.1998 } });
+  const proche = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${a} au lieu de ${b}`);
+  proche(r.ame.AswSCalc * 10, 5.27907, 1e-3);          // cm²/m
+  proche(r.ame.VRdMax / 1e3, 0.43927, 1e-4);            // MN
+  proche(r.ame.rhoWmin * 250 * 10, 2.0, 1e-9);          // (Asw/s)min, cm²/m
+  // v0 = c·f_ctd + μ·σ_n : EGF 0,62519 MPa avec f_ctk,0,05 = 0,7 × 2,6 (f_ctm arrondi) ; nous f_ctm = 0,3·f_ck^(2/3)
+  proche(r.reprise.v0, 0.62519, 0.015);
+});
