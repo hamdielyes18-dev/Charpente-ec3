@@ -42,3 +42,14 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Portique : limites ELS L/200 et h/150 | À confirmer | valeurs de l'AN française utilisées couramment |
 | Portique : c_pe moyens par versant | À saisir | EN 1991-1-4 §7.2 ; zones locales F et G non traitées |
 | Plancher : poutre principale chargée des deux côtés | Choix | pour une poutre de rive, diviser les charges par deux |
+
+## Vent par zones, doubles cornières, pied de poteau
+
+| Point | Statut | Remarque |
+|---|---|---|
+| c_pe,10 des tableaux 7.1 à 7.4 (valeurs recommandées) | À confirmer | l'AN française peut les modifier |
+| Interpolation en pente entre valeurs de signes opposés | Prudent | la valeur la plus défavorable des deux pentes encadrantes est retenue |
+| Facteur 0,85 de manque de corrélation (§7.2.2(3)) | Prudent | non appliqué |
+| Doubles cornières : excentricité côté support négligée | Usuel | à confirmer pour des cornières épaisses |
+| Pied de poteau : β_j = 2/3, pas d'effet de levier | Usuel | calage courant, platine sur béton |
+| Pied de poteau : ancrage des tiges (EN 1992-4) | Non traité | à vérifier séparément |

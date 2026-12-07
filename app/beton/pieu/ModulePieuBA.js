@@ -27,7 +27,7 @@ function Coupe({ r }) {
 }
 
 export default function ModulePieuBA() {
-  const [D, setD] = useState("600"), [chemise, setChemise] = useState("0"), [qb, setQb] = useState("2500"), [NEd, setNEd] = useState("1500");
+  const [D, setD] = useState("600"), [chemise, setChemise] = useState("0"), [qb, setQb] = useState("2500"), [NEd, setNEd] = useState("1300");
   const [couches, setCouches] = useState(COUCHES0);
   const [fck, setFck] = useState("25"), [nb, setNb] = useState("8"), [phi, setPhi] = useState("16");
   const [g1, setG1] = useState("1.15"), [g2, setG2] = useState("1.1"), [gb, setGb] = useState("1.1"), [gs, setGs] = useState("1.1");

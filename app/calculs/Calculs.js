@@ -12,12 +12,18 @@ import ModulePontRoulant from "./pont/ModulePontRoulant.js";
 import ModulePortique from "./portique/ModulePortique.js";
 import ModuleTreillis from "./treillis/ModuleTreillis.js";
 import ModulePlancher from "./plancher/ModulePlancher.js";
+import ModuleVent from "./vent/ModuleVent.js";
+import ModuleCornieres from "./cornieres/ModuleCornieres.js";
+import ModulePiedPoteau from "./pied/ModulePiedPoteau.js";
 
 export const ONGLETS = [
   { id: "poutre", titre: "Poutre", Module: ModulePoutre },
   { id: "poteau", titre: "Poteau", Module: ModulePoteau },
   { id: "charges", titre: "Charges neige / vent", Module: ModuleCharges },
+  { id: "vent", titre: "Vent par zones", Module: ModuleVent },
   { id: "assemblage", titre: "Assemblage boulonné", Module: ModuleAssemblage },
+  { id: "cornieres", titre: "Doubles cornières", Module: ModuleCornieres },
+  { id: "pied", titre: "Pied de poteau", Module: ModulePiedPoteau },
   { id: "pluvial", titre: "Eaux pluviales", Module: ModulePluvial },
   { id: "pont", titre: "Ponts roulants", Module: ModulePontRoulant },
   { id: "portique", titre: "Portique", Module: ModulePortique },

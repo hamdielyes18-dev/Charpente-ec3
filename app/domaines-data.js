@@ -4,7 +4,10 @@ const modules = [
   { id: "poutre", titre: "Poutre", norme: "EN 1993-1-1", texte: "Flexion, déversement, effort tranchant et flèche. Charges ponctuelles et triangulaires, diagrammes V et M." },
   { id: "poteau", titre: "Poteau", norme: "EN 1993-1-1", texte: "Flambement y-y et z-z, classes de section, interaction effort normal – moments (annexe B)." },
   { id: "charges", titre: "Charges neige / vent", norme: "EN 1991-1-3 / 1-4", texte: "Neige avec surcharge d'altitude, pression de pointe du vent et coefficient d'exposition ce(z)." },
+  { id: "vent", titre: "Vent par zones", norme: "EN 1991-1-4 §7.2", texte: "Coefficients de pression extérieure par zones (parois, toiture-terrasse, un ou deux versants), pression intérieure selon les ouvertures, pressions nettes." },
   { id: "assemblage", titre: "Assemblage boulonné", norme: "EN 1993-1-8", texte: "Cisaillement, pression diamétrale, traction et interaction pour boulons non précontraints." },
+  { id: "cornieres", titre: "Attache par doubles cornières", norme: "EN 1993-1-8", texte: "Solive sur poutre ou poteau : boulons excentrés, pression diamétrale, cisaillement brut, net et de bloc des cornières, âme de la solive." },
+  { id: "pied", titre: "Pied de poteau articulé", norme: "EN 1993-1-8 §6.2.5, §6.2.6.11", texte: "Platine sur béton (tronçons en T), soulèvement par les tiges et la platine, tranchant par frottement et tiges, soudures." },
   { id: "pluvial", titre: "Eaux pluviales", norme: "DTU 60.11", texte: "Dimensionnement des gouttières, chéneaux et descentes d'eaux pluviales." },
   { id: "pont", titre: "Ponts roulants", norme: "EN 1991-3 · EN 1993-6", texte: "Actions d'un pont posé ou suspendu et vérification de la poutre de roulement continue." },
   { id: "portique", titre: "Portique à deux versants", norme: "EN 1993-1-1 §5.2, §5.3", texte: "Analyse élastique du portique, neige et vent, imperfections, αcr de Horne et amplification, vérification des poteaux et traverses, flèches." },
@@ -46,7 +49,7 @@ const modulesBA = [
 
 export const DOMAINES = [
   { id: "charpente", titre: "Charpente métallique", norme: "Eurocodes 3 et 1", chemin: "/calculs", modules: modules.map(m => ({ ...m, pret: true })),
-    texte: "Poutres, poteaux, assemblages boulonnés, charges de neige et de vent, eaux pluviales, ponts roulants, portiques, treillis, planchers." },
+    texte: "Poutres, poteaux, assemblages boulonnés, charges de neige et de vent, eaux pluviales, ponts roulants, portiques, treillis, planchers, vent par zones, attaches et pieds de poteaux." },
   { id: "beton", titre: "Béton armé", norme: "Eurocode 2", chemin: "/beton", modules: modulesBA,
     texte: "Poutres, poteaux, planchers et dalles, voiles, fondations et murs de soutènement." },
 ];

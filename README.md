@@ -490,3 +490,13 @@ Chaque module a des tests (`tests/ba-priorite3.test.js`, `tests/ec3-structure.te
 | Poutre treillis | Charpente | EN 1993-1-1 §6.2.3, §6.3.1 | Ritter, M/h au centre | longueurs de flambement prudentes, soulèvement et nœuds soudés non traités |
 | Plancher métallique | Charpente | EN 1993-1-1 §6.2, §6.3.2 | qL²/8, superposition des charges ponctuelles, IPE précédent refusé | pas d'action mixte, vibrations non vérifiées |
 | Portique à deux versants | Charpente | EN 1993-1-1 §5.2.1(4)B (Horne), §5.3.2, annexe B | α_cr et poussée H contre les formules du portique bi-articulé | sans jarrets, vent transversal seul, c_pe à saisir |
+
+## Vent par zones, attaches par doubles cornières, pieds de poteaux articulés
+
+Ces trois modules complètent les modules de charpente. Ils sont écrits à partir des normes ; les feuilles du site coursconstructionacier.fr n'ont été ni copiées ni exécutées. Leurs tests sont dans `tests/ec3-assemblages-vent.test.js`.
+
+| Module | Méthode | Validation | À vérifier |
+|---|---|---|---|
+| Vent par zones | EN 1991-1-4 §7.2 : tableaux 7.1, 7.2, 7.3a/b, 7.4a/b ; c_pi selon §7.2.9 | valeurs des tableaux, interpolations en h/d et en pente, zones e/5, 4e/5, d − e | valeurs recommandées (AN à confirmer), c_pe,1 non donnés, facteur 0,85 non appliqué |
+| Doubles cornières | EN 1993-1-8 tableau 3.4, §3.10.2, groupe de boulons excentré | effort du boulon par la méthode élastique, pression diamétrale, cisaillement de bloc recalculés | solive non grugée, résultats non comparés à CorniX |
+| Pied de poteau articulé | EN 1993-1-8 §6.2.5 (tronçons en T), §6.2.6.11, §6.2.2 | aire efficace contre la formule fermée (sans recouvrement), F_t,Rd, F_vb,Rd | ancrage des tiges dans le béton (EN 1992-4) et bêche non traités |
