@@ -117,7 +117,7 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Assemblage : section nette, cisaillement de bloc, effet de levier | Non traité | |
 | Poteau acier : effort tranchant ; portique : jarrets et assemblages | Non traité | |
 
-## Planchers préfabriqués et couverture
+## Préfabriqué et couverture
 
 | Point | Statut |
 |---|---|
@@ -126,6 +126,11 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Effort tranchant des poutrelles : min(V<sub>wu</sub> ; V<sub>cu</sub> ; V<sub>pu</sub>), prudent | À vérifier |
 | Poids indicatifs des montages génériques et des dalles alvéolées (G<sub>0</sub> dalles Rector = poids + clavetage) | À vérifier |
 | Prédalle : β = 1, σ<sub>n</sub> = 0 à l'interface ; phase provisoire à justifier par le fabricant | À vérifier |
+| KP1 : longueurs GP et prédimensionnement des dalles alvéolées repris de la documentation commerciale ; poids propres KP1 indicatifs (non publiés) | À vérifier |
+| SEAC : portées maximales de gamme (sans tableau par charge) ; Avis Techniques non consultés (documents sur demande) | À vérifier |
+| Prémur : béton frais hydrostatique × 1,5 ; raidisseurs calculés sur l'acier des diagonales (ancrages non vérifiés) ; compression par la méthode du béton non armé (prudent) | À vérifier |
+| Appuis §10.9.5 : valeurs recommandées des tableaux 10.2 à 10.5, à confirmer avec l'annexe nationale | À vérifier |
+| Levage : coefficients dynamiques et adhérences au moule indicatifs (CEN/TR 15728) ; 2 ancres porteuses sans palonnier | À vérifier |
 | Couverture : coefficients élastiques sans redistribution ; flèche limite et fixations selon NF DTU 40.35 / Avis Technique | À vérifier |
 | Bibliothèques : informations publiques, liste non exhaustive, liens à recontrôler | À vérifier |
 

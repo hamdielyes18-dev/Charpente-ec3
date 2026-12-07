@@ -102,6 +102,18 @@ e1, e2 ≥ 1,2d0 et p1 ≥ 2,2d0 ; poinçonnement B_p,Rd = 0,6π·d_m·t·f_u/γ
 d'origine sont inchangés. Limites : catégorie A seulement, trou normal d0 = d + 2 mm, section nette, cisaillement de bloc et
 effet de levier non traités.
 
+## Rubrique Préfabriqué (`/prefabrique`)
+
+Domaine indépendant (EN 1992-1-1 section 10 et Avis Techniques des fabricants), calculs dans `lib/prefa/`, tests dans `tests/prefa-couverture.test.js` et `tests/prefabrique.test.js`.
+
+- **Poutrelles et entrevous** (`planchers.js`, `gammes.js`) : Rector — valeurs d'utilisation par nervure du DTA n° 3.1/21-1049 (V2) pour 22 montages ; à la portée limite du DTA le moment ELU calculé atteint 0,996 à 1,010 de M<sub>Rd,u</sub> quand il gouverne (test). KP1 — gamme GP sans étais : longueurs maximales par cas de charge publiées (EcoVS 16+5, Milliwatt Isoleader 13+3+4, IsoGP 18+5 ; brochure GP, ATEx n° 2939). SEAC — portées maximales GF 170 / GF 180 (simple ou jumelé, avec ou sans étais) ; plancher à entrevous polystyrène (Avis Technique n° 3/87 152). Saisie libre pour les autres fabricants.
+- **Prédalles** : prédalle BA + béton coulé (flexion, A<sub>s,min</sub>, tranchant, interface §6.2.5, élancement, files d'étais) ; données des prédalles précontraintes SEAC (6 à 9 cm, 2,40 m, Avis Technique n° 3/87 143).
+- **Dalles alvéolées** : Rector VSF / SCF (poids + clavetage, longueurs) ; KP1 DSL / DSR : prédimensionnement de l'épaisseur selon l'usage (H, D1/D2, E1, F, B) et la portée (6 à 18 m), charges roulantes par essieu (ATEx de cas A n° 3552 (V1)). Seule la valeur utile au projet est affichée.
+- **Prémurs** (`premur.js`) : poussée du béton frais, traction des raidisseurs (diagonales), flexion des parois ; mur en service : compression (§12.6.5.2), poussée des terres (flexion, tranchant), interface paroi / béton coulé.
+- **Appuis** (`appui.js`) : longueur d'appui nominale §10.9.5.2, tableaux 10.2 à 10.5.
+- **Levage** (`levage.js`) : effort par ancre (poids, coefficient dynamique, adhérence au moule, ancres porteuses, angle des élingues) comparé à la CMU ; démarche du CEN/TR 15728.
+- **Fabricants et gammes** : KP1, Rector, SEAC, Soprel, Strudal, Elidal, avec liens vers les documents. L'ancien lien `/beton#ba-prefa` redirige vers `/prefabrique#prefa-poutrelles`.
+
 ## Module Couverture et bardage (`lib/ec3/couverture.js`, `lib/ec3/fournisseursCouverture.js`)
 
 - Bac acier (EN 1993-1-3) sur 1 à 4 travées et plus : moments en travée et sur appui, réaction sur appui intermédiaire, interaction moment – réaction (éq. 6.28c), arrachement des fixations, flèche ; résistances M<sub>Rd</sub>, R<sub>w,Rd</sub>, I<sub>eff</sub> de la fiche du profil.
@@ -268,13 +280,6 @@ en compte.
 **À vérifier (dalle) :** moments de deux sens simplifiés (Navier + forfaitaire ; dalles d'angle, tables de plaques élastiques §5.4 ou éléments
 finis peuvent différer) ; condition q ≤ max(2g ; 5 kN/m²) ; fissuration non calculée (dispense §7.3.3 pour h ≤ 200 mm) ;
 poinçonnement sans armatures et sans trémies (module Poinçonnement pour ces cas) ; pas d'arrêts de barres ni d'ancrages.
-
-### Module Planchers préfabriqués (`lib/prefa/planchers.js`, `lib/prefa/gammes.js`)
-
-- **Poutrelles et entrevous** : valeurs d'utilisation par nervure du DTA Rector n° 3.1/21-1049 (V2, CSTB, valide jusqu'au 05/12/2032) pour les montages 12+4 et 16+4 Rectolight 2 et 20+4 RectoplastVS : M<sub>Rd,u</sub>, min(V<sub>wu</sub> ; V<sub>cu</sub> ; V<sub>pu</sub>), moments ELS caractéristique et quasi permanent, non-décompression hors XC1, portée limite du tableau 2. Contrôle : à la portée limite du DTA, le moment ELU calculé atteint 0,996 à 1,010 de M<sub>Rd,u</sub> lorsqu'il gouverne (test). Autres fabricants (KP1, SEAC…) : saisie des valeurs de la fiche.
-- **Prédalles BA** : flexion (§6.1), A<sub>s,min</sub>, tranchant sans armatures (v<sub>min</sub> de l'AN), cisaillement à l'interface (§6.2.5, β = 1, σ<sub>n</sub> = 0), élancement (§7.4.2), files d'étais à partir de la portée sans étai du fabricant.
-- **Dalles alvéolées** : poids des dalles Rector VSF / SCF (brochure, poids + clavetage), longueur maximale fabriquée ; M<sub>Rd</sub>, V<sub>Rd</sub> de la fiche.
-- Bibliothèque des fabricants français (KP1, Rector, SEAC, Soprel, Strudal, Elidal) avec liens vers les documents. Le tableau de prédimensionnement KP1 n'est pas recopié.
 
 ### Module Poinçonnement (`lib/ba/poinconnement.js`)
 

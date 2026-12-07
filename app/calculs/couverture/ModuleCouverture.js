@@ -9,7 +9,7 @@ import { FAMILLES, FABRICANTS_COUVERTURE, DISTRIBUTEURS_COUVERTURE, NORMES_COUVE
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ } from "../commun/Resultats.js";
 import { Choix, TableVerifs } from "../../beton/commun/Outils.js";
-import { Bibliotheque } from "../../beton/prefa/ModulePrefaBA.js";
+import { Bibliotheque } from "../../prefabrique/Bibliotheque.js";
 
 export default function ModuleCouverture() {
   const [usage, setUsage] = useState("couverture"), [produit, setProduit] = useState("bac"), [nT, setNT] = useState("3");

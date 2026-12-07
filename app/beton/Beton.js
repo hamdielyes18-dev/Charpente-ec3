@@ -22,7 +22,6 @@ import ModuleVoileOuverturesBA from "./voile-ouvertures/ModuleVoileOuverturesBA.
 import ModuleFluageBA from "./fluage/ModuleFluageBA.js";
 import ModuleFeuBA from "./feu/ModuleFeuBA.js";
 import ModuleReservoirBA from "./reservoir/ModuleReservoirBA.js";
-import ModulePrefaBA from "./prefa/ModulePrefaBA.js";
 
 export const ONGLETS_BA = [
   { id: "ba-poutre", titre: "Poutre", Module: ModulePoutreBA },
@@ -31,7 +30,6 @@ export const ONGLETS_BA = [
   { id: "ba-poteau", titre: "Poteau", Module: ModulePoteauBA },
   { id: "ba-poteau-circ", titre: "Poteau circulaire", Module: ModulePoteauCirculaireBA },
   { id: "ba-dalle", titre: "Dalle", Module: ModuleDalleBA },
-  { id: "ba-prefa", titre: "Planchers préfabriqués", Module: ModulePrefaBA },
   { id: "ba-poinconnement", titre: "Poinçonnement", Module: ModulePoinconnementBA },
   { id: "ba-escalier", titre: "Escalier", Module: ModuleEscalierBA },
   { id: "ba-balcon", titre: "Balcon", Module: ModuleBalconBA },

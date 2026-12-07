@@ -132,7 +132,7 @@ export default function Vue3D({ module, legende, donnees: imposees, sansCotes = 
       <div className="cam" aria-hidden="true">
         {el.map((e, i) => <Element key={i} e={e} />)}
       </div>
-      {scene.fx && (
+      {scene.fx && EFFETS[scene.fx] && (
         <div className={`fx fx-${scene.fx}`} aria-hidden="true">
           {EFFETS[scene.fx].map((s, i) => <i key={i} style={s} />)}
         </div>

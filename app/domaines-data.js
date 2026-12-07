@@ -26,7 +26,6 @@ const modulesBA = [
   { id: "ba-poteau", pret: true, titre: "Poteau", norme: "EN 1992-1-1", texte: "Flexion composée déviée, second ordre (courbure nominale), armatures longitudinales et cadres. Appuis au choix." },
   { id: "ba-poteau-circ", pret: true, titre: "Poteau circulaire", norme: "EN 1992-1-1", texte: "Section circulaire (parabole-rectangle), second ordre par la courbure nominale, nombre de barres et cerces." },
   { id: "ba-dalle", pret: true, titre: "Planchers et dalles", norme: "EN 1992-1-1", texte: "Dalle pleine portant dans un ou deux sens : épaisseur, ferraillage principal et de répartition, chapeaux, flèche, poinçonnement." },
-  { id: "ba-prefa", pret: true, titre: "Planchers préfabriqués", norme: "EN 1992-1-1 · DTA / Avis Techniques", texte: "Poutrelles et entrevous (valeurs du DTA Rector), prédalles BA (flexion, interface, étaiement), dalles alvéolées ; bibliothèque des fabricants français (KP1, Rector, SEAC…)." },
   { id: "ba-poinconnement", pret: true, titre: "Poinçonnement", norme: "EN 1992-1-1 §6.4", texte: "Poteaux intérieurs, de rive, d'angle ou circulaires, trémie voisine, coefficient β, armatures de poinçonnement et contour extérieur." },
   { id: "ba-escalier", pret: true, titre: "Escalier droit", norme: "EN 1992-1-1", texte: "Paillasse et paliers sur deux appuis : charges selon la géométrie (Blondel), aciers principaux et de répartition, chapeaux, tranchant, élancement." },
   { id: "ba-balcon", pret: true, titre: "Balcon en console", norme: "EN 1992-1-1 · EN 1991-1-1", texte: "Dalle en porte-à-faux avec garde-corps : combinaisons, aciers supérieurs, tranchant, élancement d'une console." },
@@ -56,7 +55,18 @@ const autres = [
   { id: "bois-poutre", titre: "Poutre, solive, panne", norme: "EN 1995-1-1", texte: "Bois massif ou lamellé-collé sur deux appuis : flexion (déviée pour une panne), déversement, cisaillement, appui, flèches instantanée et finale avec fluage." },
   { id: "bois-poteau", titre: "Poteau, arbalétrier", norme: "EN 1995-1-1", texte: "Compression avec flambement selon les deux axes, flexion composée, déversement ; combinaisons avec le kmod de chaque action." },
 ];
-const tous = Object.fromEntries([...modules, ...modulesBA, ...autres].map(m => [m.id, { pret: true, ...m }]));
+
+// Domaine Préfabriqué (section 10 de l'EN 1992-1-1 et Avis Techniques des fabricants)
+const modulesPrefa = [
+  { id: "prefa-poutrelles", titre: "Poutrelles et entrevous", norme: "EN 1992-1-1 · DTA / ATEx", texte: "Rector (valeurs du DTA par nervure), KP1 gamme GP sans étais (longueurs par cas de charge), SEAC GF 170 / 180 ou saisie libre : moments, tranchant, ELS, portées." },
+  { id: "prefa-predalle", titre: "Prédalles", norme: "EN 1992-1-1 §6.1, §6.2.5, §7.4", texte: "Prédalle BA + béton coulé : flexion, tranchant, cisaillement à l'interface, élancement, files d'étais ; données SEAC des prédalles précontraintes." },
+  { id: "prefa-alveolaire", titre: "Dalles alvéolées", norme: "EN 1168 · Avis Techniques", texte: "Rector VSF / SCF et KP1 DSL / DSR : poids, longueurs, prédimensionnement KP1 selon l'usage, charges roulantes par essieu." },
+  { id: "prefa-premur", titre: "Prémurs", norme: "EN 1992-1-1 §6.2.5, §12.6.5", texte: "Murs à coffrage intégré : poussée du béton frais, raidisseurs, parois ; mur en service : compression, poussée des terres, interface." },
+  { id: "prefa-appui", titre: "Appuis des éléments", norme: "EN 1992-1-1 §10.9.5", texte: "Longueur d'appui nominale a = a1 + a2 + a3 + √(Δa2² + Δa3²) des poutres, dalles et prédalles préfabriquées." },
+  { id: "prefa-levage", titre: "Levage et manutention", norme: "CEN/TR 15728", texte: "Effort par ancre de levage : poids, coefficient dynamique, adhérence au moule, ancres porteuses, inclinaison des élingues ; comparaison à la CMU." },
+  { id: "prefa-fabricants", titre: "Fabricants et gammes", norme: "KP1 · Rector · SEAC…", texte: "Fabricants français du préfabriqué, valeurs publiées utilisées dans les calculs et liens vers les Avis Techniques et catalogues." },
+];
+const tous = Object.fromEntries([...modules, ...modulesBA, ...autres, ...modulesPrefa].map(m => [m.id, { pret: true, ...m }]));
 const choix = ids => ids.map(id => tous[id]);
 
 // Chaque domaine (répertoire) a sa page : l'ordre des modules suit celui des onglets de la rubrique.
@@ -68,15 +78,18 @@ export const DOMAINES = [
     modules: choix(["poutre", "poteau", "assemblage", "cornieres", "soudure", "pied", "pont", "portique", "treillis", "plancher", "couverture", "profils"]),
     texte: "Poutres, poteaux, assemblages boulonnés et soudés, attaches et pieds de poteaux, ponts roulants, portiques, treillis, planchers, couverture et bardage, profilés standard." },
   { id: "beton", titre: "Béton armé", norme: "Eurocode 2", chemin: "/beton",
-    modules: choix(["ba-poutre", "ba-continue", "ba-te", "ba-poteau", "ba-poteau-circ", "ba-dalle", "ba-prefa", "ba-poinconnement", "ba-escalier", "ba-balcon",
+    modules: choix(["ba-poutre", "ba-continue", "ba-te", "ba-poteau", "ba-poteau-circ", "ba-dalle", "ba-poinconnement", "ba-escalier", "ba-balcon",
       "ba-corbeau", "ba-linteau", "ba-voile", "ba-voile-ouvertures", "ba-contreventement", "ba-reservoir", "ba-feu", "ba-fluage", "ba-ancrage", "ba-enrobage"]),
-    texte: "Poutres, poteaux, planchers et dalles, planchers préfabriqués, poinçonnement, voiles, réservoirs, feu, ancrages et enrobages." },
+    texte: "Poutres, poteaux, planchers et dalles, poinçonnement, voiles, réservoirs, feu, ancrages et enrobages." },
   { id: "geotechnique", titre: "Géotechnique et fondations", norme: "Eurocodes 7 et 2", chemin: "/fondations",
     modules: choix(["ba-semelle", "ba-excentree", "ba-circulaire", "ba-pieux", "ba-pieu", "ba-radier", "ba-portance", "ba-mur"]),
     texte: "Semelles isolées, filantes, excentrées et circulaires, pieux et semelles sur pieux, radier, portance, murs de soutènement." },
   { id: "bois", titre: "Charpente bois", norme: "Eurocode 5", chemin: "/bois",
     modules: choix(["bois-poutre", "bois-poteau"]),
     texte: "Bois massif et lamellé-collé : poutres, solives et pannes, poteaux et arbalétriers." },
+  { id: "prefabrique", titre: "Préfabriqué", norme: "Eurocode 2 · Avis Techniques", chemin: "/prefabrique",
+    modules: choix(["prefa-poutrelles", "prefa-predalle", "prefa-alveolaire", "prefa-premur", "prefa-appui", "prefa-levage", "prefa-fabricants"]),
+    texte: "Planchers à poutrelles, prédalles, dalles alvéolées, prémurs, appuis et levage, avec les valeurs des fabricants français (KP1, Rector, SEAC)." },
   { id: "hydraulique", titre: "Hydraulique du bâtiment", norme: "NF DTU 60.11", chemin: "/hydraulique",
     modules: choix(["pluvial"]),
     texte: "Gouttières, chéneaux et descentes d'eaux pluviales." },
@@ -85,4 +98,4 @@ export const DOMAINES = [
 // Rubrique (chemin) de chaque module : sert à rediriger les anciens liens (/calculs#charges → /actions#charges).
 export const CHEMIN_MODULE = Object.fromEntries(DOMAINES.flatMap(d => d.modules.map(m => [m.id, d.chemin])));
 // Anciens identifiants de modules renommés
-export const ALIAS_MODULES = { atm: "profils" };
+export const ALIAS_MODULES = { atm: "profils", "ba-prefa": "prefa-poutrelles" };
