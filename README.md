@@ -287,6 +287,17 @@ fissuration du parement non vérifiée.
 - **À vérifier :** ancrage et équilibre dans le plancher (prolongement indicatif 1,5 L), rupteurs thermiques,
   ρ ≥ ρ0 pour l'élancement, valeur de H selon l'usage.
 
+### Module Corbeau (`lib/ba/corbeau.js`)
+
+- Modèle bielle–tirant de l'annexe J.3 et §6.5 : itération sur la hauteur y du nœud comprimé au nu
+  (y = (F_td − H_Ed)/(b·ν'·f_cd), z_0 = d − y/2), F_td = F_Ed·a_c/z_0 + H_Ed·(a_H + z_0)/z_0 ; A_s = F_td/f_yd.
+- Vérifications : 1 ≤ tan θ ≤ 2,5 ; nœud CCT sous l'appareil d'appui F_Ed/(a_1·b_1) ≤ 0,85·ν'·f_cd ; a_c ≤ z_0.
+- Cadres : horizontaux ≥ 0,25·A_s si a_c ≤ 0,5h_c ; verticaux ≥ 0,5·F_Ed/f_yd si a_c > 0,5h_c et F_Ed > V_Rd,c.
+- Tests : `tests/ba-corbeau.test.js` (équilibre des moments et des forces au nœud, refus si tan θ hors limites).
+  Pas de programme EGF comparable.
+- **À vérifier :** k1 = 1,0 et k2 = 0,85 (valeurs recommandées) ; ancrage du tirant au-delà de l'appareil d'appui et
+  dans le poteau ; H_Ed (0,2·F_Ed courant) ; poteau, hauteur à l'about et largeur de bielle non vérifiés.
+
 ### Module Voiles de contreventement (`lib/ba/voile.js`)
 
 - Voile rectangulaire l_w × t (l_w ≥ 4t, sinon module Poteau), section de base ; N_Ed,max et N_Ed,min ; efforts
