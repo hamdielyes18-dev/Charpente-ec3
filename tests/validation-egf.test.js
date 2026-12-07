@@ -205,3 +205,13 @@ test("EGF 146 – poinçonnement avec trémie 1,07 × 1,07 m à 0,74 m du poteau
   proche(r.u1, 2905.4, 5e-4); proche(r.vRdc, 0.74731, 1e-4); proche(r.vEd, 0.73168, 1e-3);
   proche(calculerPoinconnement({ ...base, VEd: 382.5576 }).vEd0, 2.52081, 2e-3);
 });
+
+test("EGF 183 – poutre continue (dalle) 3 × 5 m entre nus, h = 0,17 m, g1 = 1 et q = 2,5 kN/m, sans redistribution", async () => {
+  const { calculerPoutreContinue } = await import("../lib/ba/poutreContinue.js");
+  const r = calculerPoutreContinue({ t: 0.3, b: 1000, h: 170, c: 7, phiL: 8, phiT: 6, fck: 50, delta: 1,
+    travees: [0, 1, 2].map(() => ({ L: 5, g: 1, q: 2.5 })) });
+  const proche = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${a} au lieu de ${b}`);
+  proche(r.Leff[0], 5.17, 1e-9); proche(r.g0, 4.25, 1e-9); proche(r.M0[0], 36.20931, 1e-6);
+  proche(r.appuis[1].MelMin, -30.638, 1e-4);                 // travées 1 et 2 chargées
+  proche(r.travees[0].MtE, 25.22198, 1e-5); proche(r.travees[1].MtE, 12.25353, 1e-5);
+});

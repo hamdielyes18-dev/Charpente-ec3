@@ -138,6 +138,21 @@ séisme ; réduction α_A des planchers non appliquée.
 - Tests (`tests/ba-poutre.test.js`) : calculs à la main (μ, α, z, A_s ≈ 834 mm² pour M = 150 kN·m, b = 300, d = 450,
   C25/30), équilibre des sections, V_Rd,c, w_k, flèches 5qL⁴/384EI, qL⁴/384EI, qL⁴/8EI, moments ±pL²/12 et pL²/24.
 
+### Module Poutre continue (`lib/ba/poutreContinue.js`)
+
+- 2 à 8 travées de portées quelconques, section rectangulaire constante, extrémités sur appuis simples ;
+  l_eff = l_n + 2·min(h/2 ; t/2) (§5.3.2.2).
+- Équation des trois moments ; 1,35G sur toutes les travées et 1,5Q sur chacune des 2^N combinaisons de travées chargées ;
+  maximum exact en travée (sommet de la parabole).
+- Redistribution (§5.5) : moments sur appuis × δ dans tous les cas, travées recalculées par équilibre ;
+  δ ≥ 0,44 + 1,25·x_u/d et ≥ 0,7 ; portées adjacentes dans un rapport de 0,5 à 2.
+- Moment de calcul au nu des appuis monolithiques (≥ 0,65 M d'encastrement) ou écrêtement F·t/8 ; 0,15 M travée sur les rives.
+- Aciers (§6.1, A_s,min), cadres au nu (§6.2.3), contraintes ELS caractéristiques (élastique, non redistribué),
+  flèche par l'élancement limite (K = 1,3 / 1,5).
+- Tests : `tests/ba-poutre-continue.test.js` (coefficients classiques des trois travées) ; EGF 183 dans `tests/validation-egf.test.js`.
+- **À vérifier :** δ appliqué à tous les cas ; tranchant pris au nu (pas à d) ; épure d'arrêt des barres, ancrages,
+  fissuration et flèche calculée non traités ; pas d'extrémité encastrée ni de console.
+
 ### Module Section en Té (`lib/ba/sectionTe.js`)
 
 - Largeur participante (§5.3.2.1) : b_eff,i = 0,2·b_i + 0,1·l_0 ≤ 0,2·l_0 et ≤ b_i ; l_0 = L, 0,85 L ou 0,70 L (figure 5.2), ou b_eff saisie.

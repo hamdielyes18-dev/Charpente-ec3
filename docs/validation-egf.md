@@ -106,6 +106,18 @@ sévère : pour un poteau court et très comprimé, le résultat est à recouper
 **Correction apportée :** facteur 7/l_x pour les portées de plus de 7 m. **Écart assumé :** pour ρ < ρ0, EGF
 extrapole le tableau 7.4NF ; nous retenons la valeur « béton faiblement sollicité » (ρ = ρ0), plus prudente.
 
+## 183 – Poutre continue (3 × 5 m entre nus, h = 0,17 m, appuis de 0,30 m, sans redistribution)
+
+| Grandeur | EGF | Application | Écart |
+|---|---|---|---|
+| l_eff ; g_0 ; M_0 | 5,17 m ; 4,25 kN/m ; 36,209 kN·m | identiques | 0 |
+| M sur appui 2 (travées 1 et 2 chargées) | −30,638 kN·m | −30,638 kN·m | 0 |
+| M max travée 1 ; travée 2 | 25,222 ; 12,254 kN·m | identiques | 0 |
+
+EGF limite les cas de charge à quatre combinaisons ; l'application examine les 2^N combinaisons (même résultat ici).
+La redistribution et le moment au nu d'EGF ne sont pas reproduits terme à terme (règle d'application différente) ;
+les quantités d'acier et de coffrage d'EGF ne sont pas calculées.
+
 ## 191 – Voile (compression hors plan)
 
 | Grandeur | EGF | Nous | |
