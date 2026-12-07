@@ -8,7 +8,7 @@ import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
 import { Choix, TableVerifs, Indices } from "../../beton/commun/Outils.js";
 
-const FU = { 235: 360, 275: 430, 355: 490 };
+import { FU } from "../../../lib/ec3/commun.js";
 import { PROFILS_ATM } from "../../../lib/ec3/profilsATM.js";
 // Cornières du stock standard (acier, aile ≥ 40 mm)
 const CORNIERES = PROFILS_ATM.filter(p => p.famille === "corniere" && p.matiere === "Acier" && p.dims.a >= 40).map(p => [p.dims.a, p.dims.t]);

@@ -113,7 +113,7 @@ export default function ModulePoutreBA() {
   const supprimer = id => setCharges(cs => cs.filter(q => q.id !== id));
   const diam = DIAMETRES.map(v => [String(v), `HA${v}`]);
 
-  useVue3D("ba-poutre", { b, h, L, c, phiL, phiT, appuis });
+  useVue3D("ba-poutre", { b, h, L, c, phiL, phiT, appuis, nInf: r?.nInf || undefined, nSup: r?.nSup || undefined, sCadres: r?.cadres?.sAdopte || undefined });
   return (
     <section id="ba-poutre" className="panel active">
       <div className="card">

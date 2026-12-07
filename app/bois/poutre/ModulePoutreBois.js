@@ -84,7 +84,8 @@ export default function ModulePoutreBois() {
       <div className="note">
         <strong>À vérifier :</strong> poutre isostatique sous charges uniformes ; classes de durée des actions selon l'annexe nationale française
         (exploitation : moyen terme, neige jusqu'à 1000 m et entretien : court terme) ; caractéristiques de l'EN 338:2016 et de l'EN 14080 ;
-        déversement en flexion déviée cumulé de façon simple (σ<sub>m,y</sub>/(k<sub>crit</sub>f<sub>m,y,d</sub>) + k<sub>m</sub>σ<sub>m,z</sub>/f<sub>m,z,d</sub>) ;
+        déversement en flexion déviée cumulé linéairement (σ<sub>m,y</sub>/(k<sub>crit</sub>f<sub>m,y,d</sub>) + k<sub>m</sub>σ<sub>m,z</sub>/f<sub>m,z,d</sub>,
+        non écrit dans l'EC5 : plus sévère que la forme au carré de l'éq. (6.35), puisque x ≤ 1 entraîne x² ≤ x) ;
         k<sub>c,90</sub> = 1 (prudent) ; limites de flèche du tableau 7.2 à adapter à l'ouvrage (AN : selon le type d'élément) ;
         entailles, assemblages et résistance au feu (EN 1995-1-2) non traités.
       </div>

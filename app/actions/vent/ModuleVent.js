@@ -90,6 +90,9 @@ export default function ModuleVent() {
           <div className="grid"><Choix id="vz-vue" label="Direction du vent" valeur={String(Math.min(+vue, r.cas.length - 1))} onChange={setVue} options={r.cas.map((k, i) => [String(i), k.nom])} /></div>
           <Plan c={c} typeToit={r.typeToit} />
           <p>e = min(b ; 2h) = {fmt(c.e, 2)} m ; h/d = {fmt(c.hd, 2)}</p>
+          <p>Résultante horizontale (faces D et E, §7.2.2(3)) : c<sub>pe,D</sub> − c<sub>pe,E</sub> = {fmt(c.resultante.cNet, 2)} ;
+            facteur de corrélation {fmt(c.resultante.fcor, 3)} (0,85 pour h/d ≤ 1, 1 pour h/d ≥ 5) → w = {fmt(c.resultante.w, 3)} kN/m²,
+            soit F<sub>w</sub> ≈ {fmt(c.resultante.F, 0)} kN sur la façade ({fmt(c.B, 2)} × h). Le facteur ne s'applique pas aux pressions locales ni aux zones ci-dessous.</p>
           <Tableau id="vz-murs" titre="Paroi (zone)" lignes={c.murs} />
           <Tableau id="vz-toit" titre="Toiture (zone)" lignes={c.toit} />
           {r.portique && (
@@ -115,8 +118,8 @@ export default function ModuleVent() {
       <div className="note">
         <strong>À vérifier :</strong> valeurs c<sub>pe,10</sub> recommandées de l'EN 1991-1-4 (l'annexe nationale française peut les
         modifier) ; c<sub>pe,1</sub> pour les petites surfaces (fixations, bacs) non donné ; toiture-terrasse à rives vives seulement
-        (acrotères, rives arrondies non traités) ; facteur 0,85 de manque de corrélation entre faces (§7.2.2(3)) non appliqué
-        (prudent) ; z<sub>e</sub> = h pour toutes les parois (h ≤ b) ; bâtiments ouverts, toitures isolées, auvents non traités.
+        (acrotères, rives arrondies non traités) ; facteur de manque de corrélation (§7.2.2(3)) appliqué à la seule résultante
+        horizontale, pas aux pressions des zones (prudent) ; z<sub>e</sub> = h pour toutes les parois (h ≤ b) ; bâtiments ouverts, toitures isolées, auvents non traités.
       </div>
     </section>
   );

@@ -158,7 +158,7 @@ Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s =
 
 - Poteau d'un bâtiment, niveau par niveau du haut vers le bas : dalle (aire tributaire l_x × l_y × e), retombées de
   poutres b·(h − e)·L, poteau b·h·(H − e) ; g' (revêtements, cloisons fixes), q (exploitation), q' (cloisons mobiles).
-- Coefficient de continuité k (1 ; 1,10 ; 1,15) sur les charges du plancher, pas sur le poteau.
+- Coefficient de continuité k sur les charges du plancher, pas sur le poteau : réactions élastiques de poutres à travées égales sous charge uniforme (1 ; 1,10 et 1,143 au premier appui intérieur pour 3 et 4 travées ; 1,25 à l'appui central de 2 travées), calculées par l'équation des trois moments (`reactionContinue`).
 - Dégression verticale (EN 1991-1-1 §6.3.1.2(11)) sur les catégories A à D : α_n = (2 + (n − 2)·0,7)/n, ou
   0,5 + 1,36/n (annexe nationale, à vérifier), ou coefficient saisi par niveau, ou aucune.
 - N_Ed = 1,35ΣG + 1,5ΣQ, N_ser = ΣG + ΣQ et σ = N_Ed/(b·h) au pied du poteau de chaque niveau.
@@ -507,7 +507,7 @@ Tests : `tests/poteau-nm.test.js`, valeurs attendues issues d'un calcul indépen
 
 Points à valider :
 - choix de la méthode (annexe A ou B) au regard de l'annexe nationale française ;
-- C1 = 1,88 − 1,40ψ + 0,52ψ² ≤ 2,70 : formule approchée usuelle, absente de l'EN 1993-1-1 ;
+- C1 (diagramme linéaire, k = 1) : valeurs tabulées NCCI SN003 interpolées, absentes de l'EN 1993-1-1 ; l'ancienne formule ENV 1,88 − 1,40ψ + 0,52ψ² surestimait C1 pour ψ ≤ 0 et n'est plus retenue qu'en borne ;
 - W_pl,z calculé sans congés (≈ 1 % sous le catalogue, côté sécurité) ;
 - section : moments maximaux supposés simultanés (côté sécurité) ; effort tranchant non pris en compte ;
 - non traités : UPN (sections non symétriques), classe 4, charges transversales en travée.
@@ -531,7 +531,7 @@ Chaque module a des tests (`tests/ba-priorite3.test.js`, `tests/ec3-structure.te
 | Voile à ouvertures | Béton | trumeaux bi-encastrés, flexion + cisaillement | somme des efforts, symétrie, largeurs d'influence | linteaux supposés raides |
 | Analyse de structure plane | (moteur) | méthode des déplacements | qL²/8, qL²/12, PL³/3EI, Kleinlogel, Ritter | premier ordre |
 | Poutre treillis | Charpente | EN 1993-1-1 §6.2.3, §6.3.1 | Ritter, M/h au centre | longueurs de flambement prudentes, soulèvement et nœuds soudés non traités |
-| Plancher métallique | Charpente | EN 1993-1-1 §6.2, §6.3.2 | qL²/8, superposition des charges ponctuelles, IPE précédent refusé | pas d'action mixte, vibrations non vérifiées |
+| Plancher métallique | Charpente | EN 1993-1-1 §6.2, §6.3.2 | qL²/8, superposition des charges ponctuelles, IPE précédent refusé ; poutre intérieure ou de rive | pas d'action mixte, vibrations non vérifiées |
 | Portique à deux versants | Charpente | EN 1993-1-1 §5.2.1(4)B (Horne), §5.3.2, annexe B | α_cr et poussée H contre les formules du portique bi-articulé | sans jarrets, vent transversal seul, c_pe à saisir |
 
 ## Vent par zones, attaches par doubles cornières, pieds de poteaux articulés
@@ -540,9 +540,9 @@ Ces trois modules complètent les modules de charpente. Ils sont écrits à part
 
 | Module | Méthode | Validation | À vérifier |
 |---|---|---|---|
-| Vent par zones | EN 1991-1-4 §7.2 : tableaux 7.1, 7.2, 7.3a/b, 7.4a/b ; c_pi selon §7.2.9 | valeurs des tableaux, interpolations en h/d et en pente, zones e/5, 4e/5, d − e | valeurs recommandées (AN à confirmer), c_pe,1 non donnés, facteur 0,85 non appliqué |
+| Vent par zones | EN 1991-1-4 §7.2 : tableaux 7.1, 7.2, 7.3a/b, 7.4a/b ; c_pi selon §7.2.9 | valeurs des tableaux, interpolations en h/d et en pente, zones e/5, 4e/5, d − e | valeurs recommandées (AN à confirmer), c_pe,1 non donnés ; facteur de corrélation §7.2.2(3) sur la résultante seule |
 | Doubles cornières | EN 1993-1-8 tableau 3.4, §3.10.2, groupe de boulons excentré | effort du boulon par la méthode élastique, pression diamétrale, cisaillement de bloc recalculés | solive non grugée, résultats non comparés à CorniX |
-| Pied de poteau articulé | EN 1993-1-8 §6.2.5 (tronçons en T), §6.2.6.11, §6.2.2 | aire efficace contre la formule fermée (sans recouvrement), F_t,Rd, F_vb,Rd | ancrage des tiges dans le béton (EN 1992-4) et bêche non traités |
+| Pied de poteau articulé | EN 1993-1-8 §6.2.5 (tronçons en T), §6.2.6.11, §6.2.2 | aire efficace contre la formule fermée (sans recouvrement), F_t,Rd, F_vb,Rd | cône de béton EN 1992-4 §7.2.1.4 vérifié si h_ef est donné (tiges à tête) ; arrachement des tiges à crosse et bêche non traités |
 
 ## Profilés standard
 

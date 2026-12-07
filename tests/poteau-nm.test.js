@@ -18,7 +18,13 @@ test("ψ, Cm (tableau B.3) et C1 pour un diagramme linéaire", () => {
   assert.equal(cmLineaire(1), 1);
   assert.equal(cmLineaire(-1), 0.4);           // borne 0,4
   proche(c1Lineaire(1), 1.0, 1e-12, "C1(ψ = 1)");
-  assert.equal(c1Lineaire(-1), 2.7);           // plafond 2,70
+  // valeurs tabulées NCCI SN003 (k = 1) ; l'ancienne formule ENV (1,88 − 1,40ψ + 0,52ψ²) les surestime pour ψ ≤ 0
+  proche(c1Lineaire(0), 1.77, 1e-12, "C1(ψ = 0)");
+  proche(c1Lineaire(-0.5), 2.33, 1e-12, "C1(ψ = −0,5)");
+  proche(c1Lineaire(-1), 2.55, 1e-12, "C1(ψ = −1)");
+  proche(c1Lineaire(0.5), 1.31, 1e-12, "C1(ψ = 0,5)");
+  proche(c1Lineaire(0.125), (1.77 + 1.52) / 2, 1e-12, "interpolation");
+  for (let x = -1; x <= 1; x += 0.05) assert.ok(c1Lineaire(x) <= 1.88 - 1.4 * x + 0.52 * x * x + 1e-12);
 });
 
 test("sans moment : aucun terme d'interaction (compression centrée inchangée)", () => {
@@ -31,7 +37,7 @@ test("HEB 300 S355, classe 1, χLT = 1, moments y et z", () => {
   const r = poteau("HEB 300", 355, 1000, 4, 4, { MyTete: 150, MyPied: -75, MzTete: 10, MzPied: 10, LLT: 4 });
   const i = r.interaction;
   assert.equal(i.plastique, true);
-  proche(i.LT.C1, 2.7, 1e-9, "C1");
+  proche(i.LT.C1, 2.33, 1e-9, "C1 (ψ = −0,5, SN003)");
   proche(i.LT.chi, 1, 1e-9, "χLT");
   proche(i.Cmy, 0.4, 1e-9, "Cmy");
   proche(i.kyy, 0.41658, 1e-4, "kyy");
@@ -67,12 +73,12 @@ test("IPE 270 S355, classe 3 : formules élastiques", () => {
   const i = r.interaction;
   assert.equal(r.classes.classe, 3);
   assert.equal(i.plastique, false);
-  proche(i.LT.chi, 0.99154, 1e-4, "χLT");
+  proche(i.LT.chi, 0.97881, 1e-4, "χLT (C1 = 2,33)");
   proche(i.kyy, 0.42204, 1e-4, "kyy");
   proche(i.kzy, 0.92209, 1e-4, "kzy");
   proche(i.kzz, 0.68415, 1e-4, "kzz");
-  proche(i.eq661, 0.40202, 1e-4, "éq. 6.61");
-  proche(i.eq662, 0.60721, 1e-4, "éq. 6.62");
+  proche(i.eq661, 0.40347, 1e-4, "éq. 6.61");
+  proche(i.eq662, 0.61039, 1e-4, "éq. 6.62");
   proche(i.section.taux, 0.58301, 1e-4, "section élastique");
 });
 

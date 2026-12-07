@@ -24,10 +24,10 @@ function Plan({ r }) {
 
 export default function ModulePlancher() {
   const [Ls, setLs] = useState("6.0"), [e, setE] = useState("2.0"), [Lp, setLp] = useState("8.0"), [G, setG] = useState("3.5"), [Q, setQ] = useState("2.5");
-  const [fy, setFy] = useState("235"), [fam, setFam] = useState("IPE"), [limQ, setLimQ] = useState("300"), [limT, setLimT] = useState("250");
+  const [fy, setFy] = useState("235"), [fam, setFam] = useState("IPE"), [limQ, setLimQ] = useState("300"), [limT, setLimT] = useState("250"), [pos, setPos] = useState("int");
   const refResultats = useRef(null), refDetail = useRef(null);
-  const r = useMemo(() => calculerPlancher({ Ls: +Ls, e: +e, Lp: +Lp, G: +G, Q: +Q, fy: +fy, famillePoutre: fam, limQ: +limQ, limT: +limT }),
-    [Ls, e, Lp, G, Q, fy, fam, limQ, limT]);
+  const r = useMemo(() => calculerPlancher({ Ls: +Ls, e: +e, Lp: +Lp, G: +G, Q: +Q, fy: +fy, famillePoutre: fam, limQ: +limQ, limT: +limT, rive: pos === "rive" }),
+    [Ls, e, Lp, G, Q, fy, fam, limQ, limT, pos]);
   const tauxMax = r.ok ? Math.max(r.solive.tauxMax, r.poutre.tauxMax) : 0;
 
   useVue3D("plancher", { Ls, e, Lp });
@@ -44,6 +44,7 @@ export default function ModulePlancher() {
           <Champ id="pl-Q" label="Charge d'exploitation Q (kN/m²)" valeur={Q} onChange={setQ} min="0" step="0.25" aide="Bureaux 2,5 ; stockage 5 et plus (EN 1991-1-1/AN)." />
           <Choix id="pl-fy" label="Nuance d'acier" valeur={fy} onChange={setFy} options={NUANCES} />
           <Choix id="pl-fam" label="Profilés de la poutre principale" valeur={fam} onChange={setFam} options={[["IPE", "IPE"], ["HEA", "HEA"]]} />
+          <Choix id="pl-pos" label="Position de la poutre principale" valeur={pos} onChange={setPos} options={[["int", "Intérieure (solives des deux côtés)"], ["rive", "De rive (solives d'un seul côté)"]]} />
           <Champ id="pl-limQ" label="Flèche limite sous Q : L/…" valeur={limQ} onChange={setLimQ} min="100" step="50" />
           <Champ id="pl-limT" label="Flèche limite sous G + Q : L/…" valeur={limT} onChange={setLimT} min="100" step="50" />
         </div>
@@ -67,8 +68,8 @@ export default function ModulePlancher() {
             Solive : poids propre {fmt(r.solive.pp, 3)} kN/m ; q<sub>u</sub> = 1,35(G·e + pp) + 1,5Q·e = {fmt(r.solive.qu, 2)} kN/m ;
             M<sub>Ed</sub> = q<sub>u</sub>L²/8 = {fmt(r.solive.MEd, 1)} kN·m ; V<sub>Ed</sub> = {fmt(r.solive.VEd, 1)} kN ;
             M<sub>c,Rd</sub> = W<sub>pl</sub>·f<sub>y</sub> = {fmt(r.solive.McRd, 1)} kN·m ; flèches 5qL⁴/(384EI) : {fmt(r.solive.fQ, 1)} mm (Q), {fmt(r.solive.fT, 1)} mm (G + Q)<br />
-            Réactions d'une solive (ELS) : G {fmt(r.solive.R.G, 1)} kN, Q {fmt(r.solive.R.Q, 1)} kN ; la poutre principale reçoit les solives des deux côtés :
-            P<sub>u</sub> = 1,35·2R<sub>G</sub> + 1,5·2R<sub>Q</sub> = {fmt(r.poutre.Pu, 1)} kN en {r.poutre.xs.length} points (x = {r.poutre.xs.map(x => fmt(x, 2)).join(" ; ")} m)<br />
+            Réactions d'une solive (ELS) : G {fmt(r.solive.R.G, 1)} kN, Q {fmt(r.solive.R.Q, 1)} kN ; la poutre principale reçoit les solives {r.poutre.cotes === 2 ? "des deux côtés" : "d'un seul côté (rive)"} :
+            P<sub>u</sub> = 1,35·{r.poutre.cotes === 2 ? "2" : ""}R<sub>G</sub> + 1,5·{r.poutre.cotes === 2 ? "2" : ""}R<sub>Q</sub> = {fmt(r.poutre.Pu, 1)} kN en {r.poutre.xs.length} points (x = {r.poutre.xs.map(x => fmt(x, 2)).join(" ; ")} m)<br />
             Poutre : M<sub>Ed</sub> = {fmt(r.poutre.MEd, 1)} kN·m ; V<sub>Ed</sub> = {fmt(r.poutre.VEd, 1)} kN ; déversement entre solives (L<sub>LT</sub> = {fmt(r.e, 2)} m, C<sub>1</sub> = 1) :
             M<sub>cr</sub> = {fmt(r.poutre.Mcr, 0)} kN·m, λ̄<sub>LT</sub> = {fmt(r.poutre.lamLT, 3)}, χ<sub>LT</sub> = {fmt(r.poutre.chi, 3)}, M<sub>b,Rd</sub> = {fmt(r.poutre.MbRd, 1)} kN·m ;
             flèches par superposition exacte des charges ponctuelles : {fmt(r.poutre.fQ, 1)} mm (Q), {fmt(r.poutre.fT, 1)} mm (G + Q)
@@ -77,8 +78,8 @@ export default function ModulePlancher() {
       </div>
       <div className="note">
         <strong>À vérifier :</strong> profilés seuls (pas d'action mixte acier-béton, EN 1994 non traité, prudent) ; solives
-        maintenues latéralement par le plancher ; poutre principale intérieure chargée des deux côtés (poutre de rive : charges
-        divisées par deux à reprendre) ; classe de section déterminée par la semelle comprimée (W<sub>el</sub> en classe 3) ; vibrations du plancher (fréquence propre) et assemblages non vérifiés.
+        maintenues latéralement par le plancher ; poutre de rive : torsion due à l'excentrement des attaches et poids de la façade
+        non comptés (à ajouter dans G si la façade est portée) ; classe de section déterminée par la semelle comprimée (W<sub>el</sub> en classe 3) ; vibrations du plancher (fréquence propre) et assemblages non vérifiés.
       </div>
     </section>
   );

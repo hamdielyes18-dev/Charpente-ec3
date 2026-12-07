@@ -35,10 +35,11 @@ export default function ModulePiedPoteau() {
   const [profil, setProfil] = useState("IPE 400"), [fy, setFy] = useState("235");
   const [Nc, setNc] = useState("300"), [Nt, setNt] = useState("40"), [V, setV] = useState("45"), [NcV, setNcV] = useState("0");
   const [bp, setBp] = useState("260"), [lp, setLp] = useState("480"), [tp, setTp] = useState("20"), [fck, setFck] = useState("25"), [kj, setKj] = useState("1");
+  const [hef, setHef] = useState("400"), [cB, setCB] = useState("250");
   const [nT, setNT] = useState("2"), [dT, setDT] = useState("24"), [cl, setCl] = useState("4.6"), [s, setS] = useState("120"), [pT, setPT] = useState("150"), [aw, setAw] = useState("5");
   const refResultats = useRef(null), refDetail = useRef(null);
   const r = useMemo(() => calculerPiedPoteau({ profil, fy: +fy, NcEd: +Nc, NtEd: +Nt, VEd: +V, NcV: +NcV, bp: +bp, lp: +lp, tp: +tp, fck: +fck, kj: +kj,
-    nTiges: +nT, dT: +dT, classeT: cl, s: +s, pT: +pT, aw: +aw }), [profil, fy, Nc, Nt, V, NcV, bp, lp, tp, fck, kj, nT, dT, cl, s, pT, aw]);
+    nTiges: +nT, dT: +dT, classeT: cl, s: +s, pT: +pT, aw: +aw, hef: +hef || 0, cBord: +cB || Infinity }), [profil, fy, Nc, Nt, V, NcV, bp, lp, tp, fck, kj, nT, dT, cl, s, pT, aw, hef, cB]);
 
   useVue3D("pied", { profil: geo(PROFILS.find(p => p.n === profil)), bp, lp, tp, nT, dT, s, pT });
   return (
@@ -66,6 +67,8 @@ export default function ModulePiedPoteau() {
           <Champ id="pp-s" label="Entraxe s des deux files de tiges (mm)" valeur={s} onChange={setS} min="40" step="10" />
           {nT === "4" && <Champ id="pp-pT" label="Entraxe p dans une file (mm)" valeur={pT} onChange={setPT} min="40" step="10" />}
           <Champ id="pp-aw" label="Gorge des soudures a (mm)" valeur={aw} onChange={setAw} min="3" step="1" />
+          <Champ id="pp-hef" label={<>Profondeur d'ancrage effective h<sub>ef</sub> (mm, 0 = non vérifiée)</>} valeur={hef} onChange={setHef} min="0" step="25" aide="Tiges à tête (plaque ou écrou d'ancrage) : distance du dessus du béton à la face d'appui de la tête." />
+          <Champ id="pp-cb" label="Distance des tiges au bord du massif c (mm)" valeur={cB} onChange={setCB} min="50" step="10" aide="Plus petite distance axe de tige – bord libre du massif." />
         </div>
       </div>
       <div className="card" ref={refResultats}><h2>Résultats</h2>
@@ -85,6 +88,9 @@ export default function ModulePiedPoteau() {
             M<sub>pl,Rd</sub> = {fmt(r.Mpl / 1e6, 2)} kN·m ; F<sub>T,1-2</sub> = 2M<sub>pl</sub>/m = {fmt(r.FT12, 1)} kN ; tiges F<sub>T,3</sub> = {fmt(r.FT3, 1)} kN (F<sub>t,Rd</sub> = {fmt(r.FtRd, 1)} kN par tige) ;
             âme tendue {fmt(r.Fwt, 1)} kN → N<sub>t,Rd</sub> = {fmt(r.NtRd, 1)} kN<br />
             Tranchant : α<sub>bc</sub> = 0,44 − 0,0003·f<sub>yb</sub> = {fmt(r.abc, 3)} ; F<sub>vb,Rd</sub> = {fmt(r.FvbRd, 1)} kN par tige ; frottement {fmt(r.FfRd, 1)} kN → V<sub>Rd</sub> = {fmt(r.VRd, 1)} kN<br />
+            {r.cone && <>Cône de béton (EN 1992-4) : N⁰<sub>Rk,c</sub> = 8,9·√f<sub>ck</sub>·h<sub>ef</sub><sup>1,5</sup> = {fmt(r.cone.N0, 1)} kN ;
+            A<sub>c,N</sub>/A⁰<sub>c,N</sub> = {fmt(r.cone.Ac / r.cone.A0, 3)} ; ψ<sub>s,N</sub> = {fmt(r.cone.psiS, 3)} ; ψ<sub>re,N</sub> = {fmt(r.cone.psiRe, 3)}{" "}
+            → N<sub>Rk,c</sub> = {fmt(r.cone.NRk, 1)} kN ; N<sub>Rd,c</sub> = N<sub>Rk,c</sub>/1,5 = {fmt(r.cone.NRd, 1)} kN<br /></>}
             Soudures : f<sub>vw,d</sub> = f<sub>u</sub>/(√3·β<sub>w</sub>·γ<sub>M2</sub>) = {fmt(r.fvw, 0)} MPa ; cordons {fmt(r.Lw, 0)} mm (âme {fmt(r.Lame, 0)} mm) → τ = {fmt(r.tauW, 1)} MPa
           </div>
         )}</div>
@@ -92,8 +98,9 @@ export default function ModulePiedPoteau() {
       <div className="note">
         <strong>À vérifier :</strong> pied articulé (moment nul) ; calage de qualité courante (β<sub>j</sub> = 2/3, épaisseur ≤ 0,2 fois la
         plus petite dimension de la platine) ; tiges sur l'axe perpendiculaire à l'âme ; pas d'effet de levier (platine sur béton) ;
-        ancrage des tiges dans le béton (EN 1992-4 : arrachement du cône, adhérence, crosse ou plaque), bêche de cisaillement,
-        trous surdimensionnés et résistance du massif non vérifiés.
+        cône de béton (EN 1992-4) vérifié pour des tiges à tête en béton fissuré, sans effet favorable de la compression ;
+        arrachement des tiges à crosse, fendage, éclatement latéral, bêche de cisaillement, trous surdimensionnés et
+        ferraillage du massif non vérifiés.
       </div>
     </section>
   );

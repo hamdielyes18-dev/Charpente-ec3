@@ -85,7 +85,7 @@ export default function ModulePoteauBA() {
   const kY = longueurFlambement(appuis.y.pied, appuis.y.tete), kZ = longueurFlambement(appuis.z.pied, appuis.z.tete);
   const diam = DIAMETRES.map(v => [String(v), `HA${v}`]);
 
-  useVue3D("ba-poteau", { b, h, L, c, phiL, phiT });
+  useVue3D("ba-poteau", { b, h, L, c, phiL, phiT, pos: r?.pos, sCadres: r?.sCadres });
   return (
     <section id="ba-poteau" className="panel active">
       <div className="card">

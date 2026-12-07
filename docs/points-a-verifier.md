@@ -1,4 +1,10 @@
-# Revue des points « À vérifier » (béton armé)
+# Revue des points « À vérifier »
+
+Dernière reprise : décembre 2026. Chaque point a été repris : corrigé, complété (ajout de calcul), justifié par une
+démonstration ou un test, ou laissé « À confirmer » quand il dépend d'un texte AFNOR non consultable ici (annexes
+nationales, NF P 94-261/262, tableaux 4.3NF, EN 338). Les tests correspondants sont dans `tests/points-verifies.test.js`.
+
+## Béton armé
 
 Chaque point signalé dans l'interface a été repris. Statut :
 
@@ -37,11 +43,11 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Pieu : γR;d1 = 1,15, γR;d2 = 1,1, γb = γs = 1,1 | À confirmer | dépend de la méthode (pressiomètre / pénétromètre) de la NF P 94-262 |
 | Réservoir : w_k1 entre 0,2 et 0,05 mm selon hD/t | À confirmer | valeurs recommandées de l'EN 1992-3 ; l'AN française n'a pas été vérifiée |
 | Feu : poutres et dalles continues traitées comme isostatiques | Prudent | tableaux 5.6 et « continues » non utilisés |
-| Treillis : L_cr = longueur d'épure | Prudent | l'annexe BB permet 0,9·L |
+| Treillis : longueurs de flambement | Ajouté (option) | L d'épure par défaut ; annexe BB.1.3 en option : membrures 0,9·L, barres de treillis soudées sur tout le pourtour 0,75·L |
 | Portique : traverse avec C_m = 1 et C1 = 1 | Prudent | |
 | Portique : limites ELS L/200 et h/150 | À confirmer | valeurs de l'AN française utilisées couramment |
 | Portique : c_pe moyens par versant | À saisir | EN 1991-1-4 §7.2 ; zones locales F et G non traitées |
-| Plancher : poutre principale chargée des deux côtés | Choix | pour une poutre de rive, diviser les charges par deux |
+| Plancher : poutre principale | Ajouté (option) | intérieure (solives des deux côtés) ou de rive (un seul côté) ; torsion de la poutre de rive non comptée |
 
 ## Vent par zones, doubles cornières, pied de poteau
 
@@ -49,10 +55,10 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 |---|---|---|
 | c_pe,10 des tableaux 7.1 à 7.4 (valeurs recommandées) | À confirmer | l'AN française peut les modifier |
 | Interpolation en pente entre valeurs de signes opposés | Prudent | la valeur la plus défavorable des deux pentes encadrantes est retenue |
-| Facteur 0,85 de manque de corrélation (§7.2.2(3)) | Prudent | non appliqué |
+| Facteur de manque de corrélation (§7.2.2(3)) | Ajouté | 0,85 (h/d ≤ 1) à 1 (h/d ≥ 5) sur la résultante horizontale D + E ; pressions des zones non réduites |
 | Doubles cornières : excentricité côté support négligée | Usuel | à confirmer pour des cornières épaisses |
 | Pied de poteau : β_j = 2/3, pas d'effet de levier | Usuel | calage courant, platine sur béton |
-| Pied de poteau : ancrage des tiges (EN 1992-4) | Non traité | à vérifier séparément |
+| Pied de poteau : ancrage des tiges (EN 1992-4) | Ajouté (cône) | rupture par cône de béton du groupe tendu §7.2.1.4 (k₁ = 8,9 béton fissuré, ψ_s,N, ψ_re,N ; ψ_ec,N = ψ_M,N = 1), contrôlée par un calcul à la main ; arrachement des tiges à crosse, fendage, éclatement latéral non traités |
 
 ## Tubes standard (Poutre, Poteau)
 
@@ -60,7 +66,8 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 |---|---|---|
 | Fabrication des tubes standard (EN 10219 formés à froid ou EN 10210 finis à chaud) | À confirmer | courbe c retenue par défaut, côté sécurité |
 | Tubes ronds : M_N = M_pl·(1 − n) | Prudent | relation plus favorable non utilisée |
-| Tubes ronds : k_zz des sections rectangulaires (tableau B.1) | À vérifier | le tableau B.1 vise les sections creuses rectangulaires |
+| Tubes ronds : k_zz du tableau B.1 | Justifié | section de révolution : y et z sont équivalents, k_zz prend la forme de k_yy (formule des sections creuses) ; test : k_zz = k_yy et k_yz = k_zy |
+| Poteau : C1 pour un diagramme linéaire | Corrigé | l'ancienne formule ENV surestimait C1 pour ψ ≤ 0 (2,70 au lieu de 2,33 à ψ = −0,5 : M_cr surévalué) ; valeurs tabulées NCCI SN003, minimum avec la formule ; hors EN 1993-1-1, à confirmer |
 | Caractéristiques calculées à partir des dimensions | Contrôlé | écart < 0,3 % avec les catalogues EN 10219-2 sur les exemples testés |
 | Portique en tubes | Non traité | module Portique limité aux profilés en I |
 
@@ -68,9 +75,9 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 
 | Point | Statut | Remarque |
 |---|---|---|
-| Caractéristiques EN 338:2016 (C18, C24, C30) | À confirmer | f_t,0,k et f_v,k différents dans l'EN 338:2009 ; C18 f_v,k = 3,4 MPa à vérifier |
+| Caractéristiques EN 338:2016 (C18, C24, C30) | À confirmer | valeurs cohérentes avec les tableaux couramment cités de l'édition 2016 ; tableau 1 officiel non consultable en ligne (norme payante) |
 | Classes de durée : exploitation moyen terme, neige (≤ 1000 m), entretien et vent court terme | À confirmer | annexe nationale française NF EN 1995-1-1/NA |
-| Déversement en flexion déviée : σ_m,y/(k_crit·f_m,y,d) + k_m·σ_m,z/f_m,z,d | À vérifier | cumul simple, non écrit tel quel dans l'EC5 |
+| Déversement en flexion déviée : σ_m,y/(k_crit·f_m,y,d) + k_m·σ_m,z/f_m,z,d | Prudent | non écrit tel quel dans l'EC5 ; cumul linéaire plus sévère que la forme au carré de l'éq. (6.35) (x ≤ 1 ⇒ x² ≤ x) |
 | k_c,90 = 1 sur appui | Prudent | 1,5 (massif) ou 1,75 (lamellé-collé) admis sous conditions |
 | Limites de flèche L/300 et L/250 par défaut | À adapter | tableau 7.2 et AN selon l'élément |
 | Entailles, assemblages, feu (EN 1995-1-2) | Non traité | |
@@ -79,7 +86,7 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 
 | Point | Statut | Remarque |
 |---|---|---|
-| f_u S355 = 510 MPa (EN 1993-1-1 tableau 3.1) | Incohérence | Doubles cornières et Pied de poteau retiennent 490 MPa |
+| f_u des aciers (EN 1993-1-1 tableau 3.1, t ≤ 40 mm) | Corrigé | table unique `FU` (360 / 430 / 510 MPa) utilisée par Assemblage, Doubles cornières, Pied de poteau (platine, soudures, tiges S355) et Soudures ; test de cohérence |
 | Gorge maximale 0,7·t_min | Pratique | pas une règle de l'EN 1993-1-8 |
 | Moment repris élastiquement par les cordons | Usuel | |
 
@@ -87,7 +94,7 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 
 | Point | Statut | Remarque |
 |---|---|---|
-| Descente de charges : majoration de continuité k = 1,10 à 1,15 | À justifier | usage hérité, non prévu par l'EC2 ; k = 1 avec calcul en poutre continue sinon |
+| Descente de charges : coefficient de continuité k | Justifié | réactions élastiques de poutres à travées égales sous charge uniforme (équation des trois moments, EN 1992-1-1 §5.4) : 1,25 (2 travées), 1,10 et 1,143 (premier appui intérieur, 3 et 4 travées) ; testé (5/8, 1,1, 8/7, équilibre) ; travées inégales : onglet Poutre continue |
 | Validation EGF 170 : charges permanentes seules comparées | Modifié | l'exemple publié utilise la dégression NF P06-001, retirée |
 
 ## Interface : vues 3D
@@ -95,8 +102,15 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Point | Statut | Remarque |
 |---|---|---|
 | Vues 3D des modules | Reliées aux saisies | dimensions principales à l'échelle (portées, sections, profilés, nombres d'éléments) ; contrôlé dans le navigateur : les 44 vues changent quand une donnée change |
-| Armatures, cadres, soudures dans les vues 3D | À vérifier | épaisseur minimale d'affichage (non à l'échelle) ; nombre et espacement des cadres et des barres indicatifs, pas ceux du calcul |
+| Armatures dans les vues 3D | Corrigé | Poutre BA : barres inférieures et supérieures et espacement des cadres du calcul ; Poteau BA : positions des barres et espacement des cadres du calcul ; Dalle : espacements des nappes du calcul ; épaisseur minimale d'affichage maintenue (barres et soudures non à l'échelle) |
 | Scènes sans donnée géométrique saisie (charges neige-vent, descente de charges, fluage, feu) | Illustratives | bâtiment ou élément type ; seules les valeurs rappelées dans la légende viennent du module |
+
+## Actions
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Vent : c_e(z) = k_r²·ln(z/z_0)·(ln(z/z_0) + 7) | Démontré | à partir des éq. 4.4, 4.5, 4.7 et 4.8 de l'EN 1991-1-4 (c_0 = k_I = 1) ; c_e(10 m, II) = 2,35 retrouvé (figure 4.2) |
+| Descente de charges : dégression α_n = 0,5 + 1,36/n (option AN) | À confirmer | expression usuelle de l'AN française, texte non consulté ; α_n de l'EN (ψ₀ = 0,7) par défaut |
 
 ## Assistant Eurocodes
 

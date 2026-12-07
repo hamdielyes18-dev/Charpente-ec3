@@ -37,11 +37,11 @@ function Schema({ r }) {
 export default function ModuleTreillis() {
   const [type, setType] = useState("pratt"), [L, setL] = useState("16"), [h, setH] = useState("1.6"), [n, setN] = useState("8");
   const [entraxe, setEntraxe] = useState("6"), [G, setG] = useState("0.4"), [Q, setQ] = useState("0.6"), [fy, setFy] = useState("355");
-  const [fab, setFab] = useState("chaud"), [Lhp, setLhp] = useState("2.0");
+  const [fab, setFab] = useState("chaud"), [Lhp, setLhp] = useState("2.0"), [bb, setBb] = useState("non");
   const [sec, setSec] = useState({ sup: ["80", "4"], inf: ["70", "4"], mont: ["50", "3"], diag: ["60", "3"] });
   const refResultats = useRef(null), refDetail = useRef(null);
-  const r = useMemo(() => calculerTreillis({ type, L: +L, h: +h, n: +n, entraxe: +entraxe, G: +G, Q: +Q, fy: +fy, fabrication: fab, LcrHorsPlan: +Lhp,
-    sections: Object.fromEntries(Object.entries(sec).map(([g, [b, t]]) => [g, [+b, +t]])) }), [type, L, h, n, entraxe, G, Q, fy, fab, Lhp, sec]);
+  const r = useMemo(() => calculerTreillis({ type, L: +L, h: +h, n: +n, entraxe: +entraxe, G: +G, Q: +Q, fy: +fy, fabrication: fab, LcrHorsPlan: +Lhp, annexeBB: bb === "oui",
+    sections: Object.fromEntries(Object.entries(sec).map(([g, [b, t]]) => [g, [+b, +t]])) }), [type, L, h, n, entraxe, G, Q, fy, fab, Lhp, sec, bb]);
   const majSec = (g, i, v) => setSec(s => ({ ...s, [g]: s[g].map((x, k) => (k === i ? v : x)) }));
   const pire = g => (r.erreur ? null : r.verifs.filter(v => v.g === g).reduce((a, v) => (v.taux > a.taux ? v : a)));
   const tauxMax = r.erreur ? 0 : Math.max(r.tauxMax, r.fleche / r.flecheLim);
@@ -63,6 +63,8 @@ export default function ModuleTreillis() {
           <Choix id="tr-fab" label="Fabrication des tubes" valeur={fab} onChange={setFab} options={[["chaud", "Finis à chaud (courbe a)"], ["froid", "Formés à froid (courbe c)"]]} />
           <Champ id="tr-lhp" label="Longueur de flambement hors plan de la membrure supérieure (m)" valeur={Lhp} onChange={setLhp} min="0.5" step="0.1"
             aide="Entraxe des pannes contreventées ou des points du contreventement de toiture." />
+          <Choix id="tr-bb" label="Longueurs de flambement" valeur={bb} onChange={setBb} options={[["non", "Longueurs d'épure L (prudent)"],
+            ["oui", "Annexe BB.1.3 : membrures 0,9·L, barres de treillis 0,75·L (tubes soudés sur tout le pourtour)"]]} />
         </div>
         <h2>2. Sections (tubes carrés b × t, mm, standards ou libres)</h2>
         <div className="grid">
@@ -110,15 +112,16 @@ export default function ModuleTreillis() {
             Poids propre du treillis : {fmt(r.poids, 2)} kN ({fmt(r.poids / r.L / r.entraxe, 3)} kN/m²) ; charges aux nœuds de la membrure supérieure :
             (1,35G + 1,5Q)·p·e = {fmt((1.35 * r.G + 1.5 * r.Q) * r.L / r.n * r.entraxe, 2)} kN (nœuds courants)<br />
             Analyse : nœuds articulés, méthode des déplacements (efforts normaux seuls) ; traction N<sub>t,Rd</sub> = A·f<sub>y</sub>/γ<sub>M0</sub> ;
-            compression N<sub>b,Rd</sub> = χ·A·f<sub>y</sub>/γ<sub>M1</sub>, L<sub>cr</sub> = longueur d'épure (hors plan : {fmt(r.Lhp, 2)} m pour la membrure supérieure)<br />
+            compression N<sub>b,Rd</sub> = χ·A·f<sub>y</sub>/γ<sub>M1</sub>, L<sub>cr</sub> = {r.annexeBB ? <>0,9·L (membrures) et 0,75·L (montants, diagonales), EN 1993-1-1 annexe BB.1.3</> : "longueur d'épure"} (hors plan : {fmt(r.Lhp, 2)} m{r.annexeBB ? " × 0,9" : ""} pour la membrure supérieure)<br />
             Tubes : angles arrondis normalisés (r<sub>o</sub> = 2t à 3t formés à froid, 1,5t finis à chaud) ; classe de paroi c/t = (b − 3t)/t (tableau 5.2)
           </div>
         )}</div>
       </div>
       <div className="note">
         <strong>À vérifier :</strong> treillis isostatique sur deux appuis, charges descendantes appliquées aux nœuds supérieurs
-        (pannes au droit des nœuds) ; soulèvement au vent (inversion des efforts) non traité ; longueurs de flambement prises
-        égales aux longueurs d'épure (0,9·L admis pour les barres de treillis par l'annexe BB non utilisé, prudent) ;
+        (pannes au droit des nœuds) ; soulèvement au vent (inversion des efforts) non traité ; longueurs de flambement égales aux
+        longueurs d'épure par défaut ; les réductions de l'annexe BB.1.3 (option) supposent des tubes soudés sur tout leur
+        pourtour, sans découpe ni écrasement des extrémités, et une membrure maintenue hors plan aux points indiqués ;
         assemblages soudés des tubes (EN 1993-1-8 chapitre 7) et excentricités aux nœuds non vérifiés.
       </div>
     </section>

@@ -70,7 +70,7 @@ export default function ModuleDalleBA() {
   const nomChapeau = k => `Chapeaux ${NOMS_RIVES[saisie(k)].split(" (")[0].toLowerCase()} (${r.bords[k] === "continu" ? "continue" : "appui simple, 15 %"})`;
   const sChap = !r.erreur ? Math.min(...["x0", "x1"].map(k => r.app[k]?.s ?? Infinity)) : 0;
 
-  useVue3D("ba-dalle", { lx, ly, h, phi, bords, unSens });
+  useVue3D("ba-dalle", { lx, ly, h, phi, bords, unSens: r?.unSens ?? unSens, sx: r?.travX?.s, sy: r?.travY?.s });
   return (
     <section id="ba-dalle" className="panel active">
       <div className="card">

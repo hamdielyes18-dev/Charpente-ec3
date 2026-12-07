@@ -286,8 +286,8 @@ export default function ModulePoteau() {
                 ? <>Interaction N–M selon l'annexe B (méthode 2) de l'EN 1993-1-1 : choix de la méthode à confirmer avec l'annexe nationale.
                     {" "}{tube
                       ? <>Tube : caractéristiques calculées à partir des dimensions (angles arrondis EN 10219-2), pas de déversement (section fermée),
-                          k<sub>zz</sub> des sections creuses rectangulaires (tableau B.1) appliqué aussi aux tubes ronds (à vérifier). </>
-                      : <>C<sub>1</sub> par formule approchée (à vérifier) ; W<sub>pl,z</sub> approché. </>}Section : moments maximaux supposés simultanés.
+                          k<sub>zz</sub> des sections creuses du tableau B.1, de même forme que k<sub>yy</sub> (symétrie de révolution pour les tubes ronds). </>
+                      : <>C<sub>1</sub> des valeurs tabulées NCCI SN003 (diagramme linéaire, k = 1 ; hors EN 1993-1-1, à confirmer) ; W<sub>pl,z</sub> approché. </>}Section : moments maximaux supposés simultanés.
                     Effort tranchant et charges transversales en travée non pris en compte.</>
                 : <>Compression centrée seule (aucun moment saisi).</>}
               {" "}{parAppuis

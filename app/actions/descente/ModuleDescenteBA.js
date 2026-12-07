@@ -30,7 +30,7 @@ const vers = n => ({
 
 export default function ModuleDescenteBA() {
   const [niveaux, setNiveaux] = useState(DEPART);
-  const [k, setK] = useState("1.15"), [deg, setDeg] = useState("en");
+  const [k, setK] = useState("1.1"), [deg, setDeg] = useState("en");
   const refResultats = useRef(null), refDetail = useRef(null);
 
   const r = useMemo(() => calculerDescente({ k: +k, gammaB: 25, degression: deg, niveaux: niveaux.map(vers) }), [niveaux, k, deg]);
@@ -48,11 +48,12 @@ export default function ModuleDescenteBA() {
           <div>
             <label htmlFor="bdc-k">Coefficient de continuité k</label>
             <select id="bdc-k" value={k} onChange={e => setK(e.target.value)}>
-              <option value="1">1,00 — appuis de rive, travées isostatiques</option>
-              <option value="1.1">1,10 — appuis intermédiaires (3 travées et plus)</option>
-              <option value="1.15">1,15 — appui central d'une poutre à 2 travées</option>
+              <option value="1">1,00 — appui de rive, travées isostatiques, appuis intérieurs courants</option>
+              <option value="1.1">1,10 — premier appui intérieur, 3 travées égales</option>
+              <option value="1.143">1,143 — premier appui intérieur, 4 travées égales et plus</option>
+              <option value="1.25">1,25 — appui central, 2 travées égales</option>
             </select>
-            <div className="hint">Majoration forfaitaire de continuité (1,10 à 1,15 au premier appui intermédiaire) : hypothèse à justifier, l'EN 1992-1-1 ne la prévoit pas (sinon k = 1 et calcul en poutre continue).</div>
+            <div className="hint">Rapport réaction continue / réaction isostatique d'une poutre à travées égales sous charge uniforme (analyse élastique, EN 1992-1-1 §5.4). Pour des travées inégales, utiliser les réactions de l'onglet Poutre continue.</div>
           </div>
           <div>
             <label htmlFor="bdc-deg">Dégression des charges d'exploitation</label>
@@ -143,7 +144,7 @@ export default function ModuleDescenteBA() {
       </div>
 
       <div className="note">
-        <strong>À vérifier :</strong> aires tributaires (moitié des portées adjacentes) ; coefficient k selon la continuité réelle ;
+        <strong>À vérifier :</strong> aires tributaires (moitié des portées adjacentes) ; k établi pour des travées égales sous charge uniforme (travées inégales : réactions de l'onglet Poutre continue) ;
         expression de la dégression de l'annexe nationale française (NF EN 1991-1-1/NA) à confirmer sur le texte en vigueur ;
         la réduction α<sub>A</sub> des planchers de grande surface n'est pas appliquée. Charges de neige, de vent et sismiques non comprises ;
         poids des façades et murs portés à ajouter dans g' (en kN/m² équivalents sur l'aire tributaire).
