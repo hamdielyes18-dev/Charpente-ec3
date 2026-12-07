@@ -132,3 +132,16 @@ test("EGF 136 – ancrage d'un fil HA10 de treillis avec barre transversale HA12
   // EGF : f_ctm arrondi du tableau 3.1 (2,6 MPa) → l_bd = 286,5 mm ; nous : f_ctm = 0,3·f_ck^(2/3) = 2,565 MPa
   proche(r.lbd, 286.49451, 0.015, "l_bd");
 });
+
+test("EGF 137 – section circulaire D = 0,60 m, 6 HA16, C30 : points du diagramme d'interaction", async () => {
+  const { barresCercle, effortsPlan } = await import("../lib/ba/poteauCirculaire.js");
+  const b = barresCercle(6, 16, 600, 250, 0), bet = beton(30), ac = acier(500);
+  // [ε haut ‰, ε bas ‰, N_Rd MN, M_Rd MN·m] relevés dans le classeur (parabole-rectangle, palier horizontal)
+  const pts = [[3.5, -93.333, -0.47641, 0.013905], [3.5, -53.333, -0.38052, 0.039334],
+    [3.5, -13.333, 0.342144, 0.201233], [3.5, -3.3333, 2.235737, 0.407027], [3.425, 0.1, 5.249408, 0.175233], [2.975, 0.7, 5.701583, 0.089041]];
+  for (const [eh, eb, N, M] of pts) {
+    const r = effortsPlan(eh / 1000, eb / 1000, 600, b, bet, ac, 400);
+    proche(r.N / 1e6, N, 0.013, `N (${eh} ; ${eb})`);
+    proche(r.M / 1e9, M, 0.013, `M (${eh} ; ${eb})`);
+  }
+});

@@ -152,6 +152,19 @@ séisme ; réduction α_A des planchers non appliquée.
 - Tests (`tests/ba-poteau.test.js`) : N_Rd centré, M_Rd à N = 0 identique à la poutre, point du domaine à la main,
   λ_lim, M2 et M0e à la main, exposant a, excentricité minimale.
 
+### Module Poteau circulaire (`lib/ba/poteauCirculaire.js`)
+
+- Section circulaire, diagramme parabole-rectangle (n = 2, ε_c2 = 2 ‰, ε_cu2 = 3,5 ‰) intégré par changement de
+  variable angulaire (Simpson), acier à palier horizontal, béton déplacé déduit ; deux orientations des barres, la plus
+  défavorable retenue.
+- Second ordre par la courbure nominale : i = D/4, d = D/2 + r_s/√2, λ_lim avec A et B calculés ; e_i = l0/400,
+  e_0 = max(D/30 ; 20 mm). Recherche du nombre de barres (≥ 6) ; A_s,min, A_s,max, espacement, cerces (§9.5.3).
+- Tests (`tests/ba-poteau-circulaire.test.js`) ; diagramme d'interaction EGF 137 retrouvé à moins de 1,3 %.
+
+**À vérifier (poteau circulaire) :** φ_ef ; longueur efficace ; la méthode générale (EGF 196, §5.8.6, avec
+e_i = 20 mm ajouté) donne N_Rd = 963 kN contre 1 070 kN par la courbure nominale sur le même poteau ; frettage non pris
+en compte.
+
 ### Module Planchers et dalles (`lib/ba/dalle.js`)
 
 - Dalle pleine rectangulaire sous charge uniforme (g, q, poids propre 25 kN/m³), ELU 1,35G + 1,5Q. Chaque rive est

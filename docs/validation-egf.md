@@ -54,6 +54,18 @@ glissement ; l'EN 1997-1 prend une action variable favorable nulle et nous négl
 excavé). Les moments de semelle diffèrent par la répartition des contraintes (Meyerhof uniforme non pondéré chez
 EGF, trapèze ELU chez nous).
 
+## 137 et 196 – Poteau circulaire
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| 137 : 7 points (N_Rd ; M_Rd) du diagramme d'interaction, D = 0,60 m, 6 HA16 | — | écarts ≤ 1,3 % (souvent < 0,5 %) | ✅ |
+| 196 : N_Rd du poteau D = 0,30 m, l0 = 1,895 m, 6 HA8, φ_ef = 1,36 | 963 kN (méthode générale) | 1 070 kN (courbure nominale) | ⚠ +11 % |
+
+EGF 196 applique la méthode générale (§5.8.6 : lois non linéaires, fluage) **et** une imperfection forfaitaire
+e_i = 20 mm ajoutée à e2. Nous appliquons la courbure nominale (§5.8.8) avec e_i = l0/400 = 4,7 mm et l'excentricité
+minimale e0 = 20 mm du §6.1(4), qui n'est pas cumulée. Les deux sont conformes à l'EC2, mais la nôtre est ici moins
+sévère : pour un poteau court et très comprimé, le résultat est à recouper.
+
 ## 168 – Dispense de calcul de flèche (dalle 7,15 m)
 
 | Grandeur | EGF | Nous | |
