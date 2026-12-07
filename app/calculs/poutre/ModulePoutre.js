@@ -32,7 +32,12 @@ function Detail({ r }) {
       I<sub>z</sub> = {fmt(r.g.Iz / 1e4, 1)} cm⁴ — I<sub>t</sub> ≈ {fmt(r.g.It / 1e4, 2)} cm⁴ — {r.tube ? <>I<sub>w</sub> = 0 (section fermée)</> : <>I<sub>w</sub> ≈ {fmt(r.g.Iw / 1e6, 0)}·10³ cm⁶</>}<br />
       M<sub>cr</sub> = <strong>{fmt(r.Mcr / 1e6, 1)} kN·m</strong> ; λ̄<sub>LT</sub> = <strong>{fmt(r.lamLT, 3)}</strong> — courbe {r.cLT} (α<sub>LT</sub> = {r.alphaLT})<br />
       χ<sub>LT</sub> = <strong>{fmt(r.chi, 3)}</strong>{r.tube ? " (cas général, éq. 6.56)" : ""} ; M<sub>b,Rd</sub> = <strong>{fmt(r.MbRd, 2)} kN·m</strong><br /><br />
-      {r.tube ? <>A<sub>v</sub> = {p.forme === "rond" ? "2A/π" : "A·h/(b + h)"} (§6.2.6(3))</> : <>h<sub>w</sub> = {fmt(r.hw, 1)} mm</>} ; A<sub>v</sub> retenu = <strong>{fmt(r.Av / 100, 2)} cm²</strong> → V<sub>pl,Rd</sub> = <strong>{fmt(r.VplRd, 2)} kN</strong><br /><br />
+      {r.tube ? <>A<sub>v</sub> = {p.forme === "rond" ? "2A/π" : "A·h/(b + h)"} (§6.2.6(3))</> : <>h<sub>w</sub> = {fmt(r.hw, 1)} mm</>} ; A<sub>v</sub> retenu = <strong>{fmt(r.Av / 100, 2)} cm²</strong> → V<sub>pl,Rd</sub> = <strong>{fmt(r.VplRd, 2)} kN</strong><br />
+      {r.mv.reduit
+        ? <>Interaction M–V (§6.2.8) : en x = {fmt(r.mv.x, 2)} m, V<sub>Ed</sub> = {fmt(r.mv.VEd, 1)} kN &gt; 0,5·V<sub>pl,Rd</sub> → ρ = (2V<sub>Ed</sub>/V<sub>pl,Rd</sub> − 1)² = {fmt(r.mv.rho, 3)} ;
+          {r.tube ? <> M<sub>V,Rd</sub> = (1 − ρ)·M<sub>c,Rd</sub></> : <> A<sub>w</sub> = h<sub>w</sub>·t<sub>w</sub> = {fmt(r.Aw, 0)} mm² ; M<sub>y,V,Rd</sub> = (W<sub>pl,y</sub> − ρ·A<sub>w</sub>²/(4t<sub>w</sub>))·f<sub>y</sub>/γ<sub>M0</sub></>}
+          {" "}= <strong>{fmt(r.mv.MVRd, 2)} kN·m</strong> pour M<sub>Ed</sub> = {fmt(r.mv.MEd, 2)} kN·m (section la plus défavorable)<br /><br /></>
+        : <>Interaction M–V (§6.2.8) : V<sub>Ed</sub> ≤ 0,5·V<sub>pl,Rd</sub> dans toute la poutre → pas de réduction du moment résistant<br /><br /></>}
       δ<sub>max</sub> (ELS, G + Q) = <strong>{fmt(r.delta, 2)} mm</strong> ; δ<sub>adm</sub> = L/{r.lim} = {fmt(r.deltaAdm, 2)} mm
     </div>
   );

@@ -56,6 +56,7 @@ for (const [nom, d, res, taux] of REFERENCES) {
     const r = calculerAssemblage(d);
     const a1 = x => Math.round(x * 10) / 10;
     assert.deepEqual([a1(r.Fv), a1(r.Fb), a1(r.Ft)], res);
-    assert.deepEqual(r.verifs.map(v => Math.round(v.taux * 100)), taux);
+    // les quatre vérifications d'origine ; le poinçonnement (ajouté depuis) est contrôlé dans calculs-complementaires.test.js
+    assert.deepEqual(r.verifs.slice(0, 4).map(v => Math.round(v.taux * 100)), taux);
   });
 }

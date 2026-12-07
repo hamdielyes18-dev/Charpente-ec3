@@ -80,7 +80,10 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Déversement en flexion déviée : σ_m,y/(k_crit·f_m,y,d) + k_m·σ_m,z/f_m,z,d | Prudent | non écrit tel quel dans l'EC5 ; cumul linéaire plus sévère que la forme au carré de l'éq. (6.35) (x ≤ 1 ⇒ x² ≤ x) |
 | k_c,90 = 1 sur appui | Prudent | 1,5 (massif) ou 1,75 (lamellé-collé) admis sous conditions |
 | Limites de flèche L/300 et L/250 par défaut | À adapter | tableau 7.2 et AN selon l'élément |
-| Entailles, assemblages, feu (EN 1995-1-2) | Non traité | |
+| Entaille sur appui (§6.5.2) | Ajouté | entaille droite (i = 0) du côté de l'appui, k_n = 5 (massif) ou 6,5 (lamellé-collé) ; entaille côté opposé (k_v = 1) non proposée |
+| Vibrations des planchers (§7.3.3) | Ajouté, partiel | seule la fréquence propre f1 ≥ 8 Hz est contrôlée ; flèche sous 1 kN (a) et vitesse impulsionnelle (b) : valeurs de l'AN à confirmer, non traitées |
+| Poteau : flexion déviée et cisaillement | Ajouté | moments maximaux des deux axes supposés dans la même section (prudent) ; terme k_m·σ_m,z/f_m,z,d ajouté à (6.35) par prudence |
+| Assemblages, feu (EN 1995-1-2) | Non traité | |
 
 ## Soudures (EN 1993-1-8)
 
@@ -104,6 +107,15 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Vues 3D des modules | Reliées aux saisies | dimensions principales à l'échelle (portées, sections, profilés, nombres d'éléments) ; contrôlé dans le navigateur : les 44 vues changent quand une donnée change |
 | Armatures dans les vues 3D | Corrigé | Poutre BA : barres inférieures et supérieures et espacement des cadres du calcul ; Poteau BA : positions des barres et espacement des cadres du calcul ; Dalle : espacements des nappes du calcul ; épaisseur minimale d'affichage maintenue (barres et soudures non à l'échelle) |
 | Scènes sans donnée géométrique saisie (charges neige-vent, descente de charges, fluage, feu) | Illustratives | bâtiment ou élément type ; seules les valeurs rappelées dans la légende viennent du module |
+
+## Compléments de charpente métallique
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Poutre : interaction M–V (§6.2.8) | Ajouté | section par section ; tubes : (1 − ρ) appliqué à toute la section (prudent, l'EN ne réduit que l'aire de cisaillement) |
+| Assemblage : e2, p1, pinces minimales, poinçonnement B_p,Rd | Ajouté | α_b et k1 les plus défavorables appliqués à tous les boulons (prudent) ; d_m tiré de l'ouverture de clé s (ISO 4014 / 4032) |
+| Assemblage : section nette, cisaillement de bloc, effet de levier | Non traité | |
+| Poteau acier : effort tranchant ; portique : jarrets et assemblages | Non traité | |
 
 ## Actions
 

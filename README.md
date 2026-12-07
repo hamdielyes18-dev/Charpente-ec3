@@ -96,8 +96,11 @@ quand z est remplacé par zmin. La recherche par code postal du cahier des charg
 Migré sans changement de formule ni de valeur : résistances F_v,Rd, F_b,Rd, F_t,Rd et les quatre taux identiques à ceux du
 script d'origine sur quatre jeux de données (`tests/assemblage.test.js`), et contrôlées sur les valeurs usuelles des
 tableaux de boulons (M16 8.8 : 60,3 kN par plan ; M20 8.8 : 94,1 kN par plan, 141,1 kN en traction). Le détail affiche en
-plus les trois termes du minimum de α_b. Limites inchangées : catégorie A seulement, k1 = 2,5 (pince e2 et entraxes non
-vérifiés), boulon de rive seulement (pas de α_d = p1/3d0 − 1/4), trou normal d0 = d + 2 mm.
+plus les termes du minimum de α_b. Ajouts (tableaux 3.3 et 3.4) : pince transversale e2 (k1 = min(2,8e2/d0 − 1,7 ; 2,5)),
+entraxe p1 (α_d = p1/3d0 − 1/4 des boulons intérieurs), le plus défavorable appliqué à tous les boulons ; pinces minimales
+e1, e2 ≥ 1,2d0 et p1 ≥ 2,2d0 ; poinçonnement B_p,Rd = 0,6π·d_m·t·f_u/γ_M2 lorsque N_Ed > 0. Sans e2 ni p1, les résultats
+d'origine sont inchangés. Limites : catégorie A seulement, trou normal d0 = d + 2 mm, section nette, cisaillement de bloc et
+effet de levier non traités.
 
 ## Module Eaux pluviales
 
@@ -599,3 +602,9 @@ Tests : `tests/ec3-soudure.test.js`.
 **Bois (EN 1995-1-1)** : classes C18, C24, C30 (EN 338:2016) et GL24h, GL28h, GL32h (EN 14080) ; k_mod, k_def, γ_M (1,3 / 1,25),
 k_h, k_cr = 0,67, k_m = 0,7, k_c (β_c), k_crit (σ_m,crit = 0,78b²E_0,05/(h·l_ef)) ; combinaisons 1,35G et 1,35G + 1,5Q avec le k_mod de
 chaque combinaison ; flèches avec cisaillement et fluage (u_fin = u_G(1 + k_def) + u_Q(1 + ψ2·k_def)). Tests : `tests/bois.test.js`.
+Compléments : poutre — entaille sur appui (§6.5.2, k_v de l'éq. 6.62, entaille droite) et fréquence propre des solives
+(§7.3.3, f1 = π/(2L²)·√(EI/m) ≥ 8 Hz, facultative) ; poteau — moments autour de l'axe faible z (flexion déviée composée,
+éq. 6.19, 6.20, 6.23, 6.24 avec k_m) et cisaillement (6.13).
+
+**Poutre acier** : interaction flexion – effort tranchant (EN 1993-1-1 §6.2.8, éq. 6.30) évaluée section par section
+lorsque V_Ed > 0,5V_pl,Rd ; tubes : (1 − ρ)·M_c,Rd. Tests des compléments : `tests/calculs-complementaires.test.js`.
