@@ -2,7 +2,7 @@
 
 // Module Poteau en React. Les calculs sont dans lib/ec3/poteau.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
-import { PROFILS } from "../../../lib/ec3/profils.js";
+import { SECTIONS as PROFILS, NB_LAMINES, FABRICATIONS, avecFabrication } from "../../../lib/ec3/tubes.js";
 import { calculerPoteau, classesSection, longueurFlambement, PIEDS, TETES } from "../../../lib/ec3/poteau.js";
 import { ALPHA } from "../../../lib/ec3/commun.js";
 import { fmt } from "../../../lib/format.js";
@@ -35,7 +35,7 @@ function DetailInteraction({ r }) {
     <div className="formula" style={{ marginTop: 12 }}>
       <strong>Interaction N–M (annexe B, méthode 2)</strong> — section de classe {r.classes.classe} :
       modules {i.plastique ? "plastiques" : "élastiques"}<br />
-      W<sub>y</sub> = {fmt(i.Wy / 1e3, 1)} cm³ ; W<sub>z</sub> = {fmt(i.Wz / 1e3, 1)} cm³{i.plastique && " (Wpl,z approché, sans congés)"} ;
+      W<sub>y</sub> = {fmt(i.Wy / 1e3, 1)} cm³ ; W<sub>z</sub> = {fmt(i.Wz / 1e3, 1)} cm³{i.plastique && !i.tube && " (Wpl,z approché, sans congés)"} ;
       M<sub>y,Rk</sub> = {kNm(i.MyRk)} kN·m ; M<sub>z,Rk</sub> = {kNm(i.MzRk)} kN·m<br />
       M<sub>y,Ed</sub> = {kNm(i.MyEd)} kN·m (ψ<sub>y</sub> = {fmt(i.psiY, 2)}) ; M<sub>z,Ed</sub> = {kNm(i.MzEd)} kN·m (ψ<sub>z</sub> = {fmt(i.psiZ, 2)})<br />
       C<sub>my</sub> = {fmt(i.Cmy, 3)}{i.deplacableY && " (nœuds déplaçables)"} ; C<sub>mz</sub> = {fmt(i.Cmz, 3)}{i.deplacableZ && " (nœuds déplaçables)"} ;
@@ -43,7 +43,9 @@ function DetailInteraction({ r }) {
       {i.sensibleDeversement
         ? <>Déversement : L<sub>LT</sub> = {fmt(i.LLT, 2)} m ; C<sub>1</sub> = {fmt(lt.C1, 3)} (formule approchée, à vérifier) ;
             M<sub>cr</sub> = {kNm(lt.Mcr)} kN·m ; λ̄<sub>LT</sub> = {fmt(lt.lam, 3)} — courbe {lt.courbe} → <strong>χ<sub>LT</sub> = {fmt(lt.chi, 3)}</strong><br /></>
-        : <>Élément non sensible au déversement (maintenu) : χ<sub>LT</sub> = 1, tableau B.1<br /></>}
+        : i.tube
+          ? <>Section creuse fermée, non sensible à la déformation de torsion : χ<sub>LT</sub> = 1, tableau B.1 (k<sub>zz</sub> des sections creuses rectangulaires)<br /></>
+          : <>Élément non sensible au déversement (maintenu) : χ<sub>LT</sub> = 1, tableau B.1<br /></>}
       n<sub>y</sub> = N<sub>Ed</sub>/(χ<sub>y</sub>·N<sub>Rk</sub>/γ<sub>M1</sub>) = {fmt(i.ny, 3)} ;
       n<sub>z</sub> = N<sub>Ed</sub>/(χ<sub>z</sub>·N<sub>Rk</sub>/γ<sub>M1</sub>) = {fmt(i.nz, 3)}<br />
       k<sub>yy</sub> = {fmt(i.kyy, 3)} ; k<sub>yz</sub> = {fmt(i.kyz, 3)} ; k<sub>zy</sub> = {fmt(i.kzy, 3)}{i.sensibleDeversement && " (tableau B.2)"} ; k<sub>zz</sub> = {fmt(i.kzz, 3)}<br />
@@ -52,14 +54,14 @@ function DetailInteraction({ r }) {
       (6.62) : n<sub>z</sub> + k<sub>zy</sub>·M<sub>y,Ed</sub>/(χ<sub>LT</sub>·M<sub>y,Rk</sub>/γ<sub>M1</sub>) + k<sub>zz</sub>·M<sub>z,Ed</sub>/(M<sub>z,Rk</sub>/γ<sub>M1</sub>)
       = {fmt(i.nz, 3)} + {fmt(i.kzy, 3)}·{fmt(i.termeMy, 3)} + {fmt(i.kzz, 3)}·{fmt(i.termeMz, 3)} = <strong>{fmt(i.eq662, 3)}</strong><br />
       {s.methode === "plastique"
-        ? <>Section (§6.2.9.1) : n = {fmt(s.n, 3)} ; a = {fmt(s.a, 3)} ; M<sub>N,y,Rd</sub> = {kNm(s.MNy)} kN·m ; M<sub>N,z,Rd</sub> = {kNm(s.MNz)} kN·m ;
-            (M<sub>y</sub>/M<sub>N,y</sub>)<sup>2</sup> + (M<sub>z</sub>/M<sub>N,z</sub>)<sup>{fmt(s.beta, 2)}</sup> = <strong>{fmt(s.taux, 3)}</strong></>
+        ? <>Section (§6.2.9.1{i.tube && (r.profil.forme === "rond" ? <>, tube rond : M<sub>N</sub> = M<sub>pl</sub>·(1 − n), prudent</> : ", éq. 6.39 et 6.40")}) : n = {fmt(s.n, 3)} ;{s.a !== null && <> a = {fmt(s.a, 3)} ;</>} M<sub>N,y,Rd</sub> = {kNm(s.MNy)} kN·m ; M<sub>N,z,Rd</sub> = {kNm(s.MNz)} kN·m ;
+            (M<sub>y</sub>/M<sub>N,y</sub>)<sup>{fmt(s.alpha, 2)}</sup> + (M<sub>z</sub>/M<sub>N,z</sub>)<sup>{fmt(s.beta, 2)}</sup> = <strong>{fmt(s.taux, 3)}</strong></>
         : <>Section (§6.2.9.2) : σ = N/A + M<sub>y</sub>/W<sub>el,y</sub> + M<sub>z</sub>/W<sub>el,z</sub> = <strong>{fmt(s.sigma, 1)} MPa</strong> ≤ f<sub>y</sub>/γ<sub>M0</sub> = {r.fy} MPa</>}
     </div>
   );
 }
 
-function ClassesSection({ c, upn }) {
+function ClassesSection({ c, upn, tube }) {
   const ligne = (nom, e) => (
     <tr>
       <td>{nom}</td>
@@ -75,8 +77,10 @@ function ClassesSection({ c, upn }) {
         <table>
           <thead><tr><th>Élément</th><th>Rapport c/t</th><th>Limites classe 1 / 2 / 3</th><th>Classe</th></tr></thead>
           <tbody>
-            {ligne(upn ? "Semelle (console, c = b − tw − r)" : "Semelle (console)", c.semelle)}
-            {ligne("Âme (compression)", c.ame)}
+            {tube ? (c.rond ? ligne("Paroi du tube rond (D/t, limites 50ε², 70ε², 90ε²)", c.semelle)
+              : <>{ligne("Paroi b (c = b − 3t)", c.semelle)}{ligne("Paroi h (c = h − 3t)", c.ame)}</>)
+              : <>{ligne(upn ? "Semelle (console, c = b − tw − r)" : "Semelle (console)", c.semelle)}
+                {ligne("Âme (compression)", c.ame)}</>}
           </tbody>
         </table>
       </div>
@@ -98,6 +102,7 @@ function ClassesSection({ c, upn }) {
 export default function ModulePoteau() {
   const [profil, setProfil] = useState(String(INDEX_DEFAUT));
   const [fy, setFy] = useState("275");
+  const [fab, setFab] = useState("froid");
   const [N, setN] = useState("600");
   const [Ly, setLy] = useState("4");
   const [Lz, setLz] = useState("4");
@@ -125,7 +130,8 @@ export default function ModulePoteau() {
   const dY = parAppuis ? !!kY.deplacable : depY, dZ = parAppuis ? !!kZ.deplacable : depZ;
   const conditions = parAppuis && !erreurAppuis ? { y: { ...appuis.y, K: kY.K }, z: { ...appuis.z, K: kZ.K } } : null;
 
-  const p = PROFILS[+profil];
+  const p = useMemo(() => avecFabrication(PROFILS[+profil], fab), [profil, fab]);
+  const tube = p?.t === "TUBE";
   const r = useMemo(() => erreurAppuis ? { erreur: erreurAppuis } : calculerPoteau({
     profil: p, fy: nombre(fy), N: nombre(N), Lcry: LcrY, Lcrz: LcrZ,
     moments: {
@@ -159,9 +165,18 @@ export default function ModulePoteau() {
           <div>
             <label htmlFor="t-profil">Profilé</label>
             <select id="t-profil" value={profil} onChange={e => setProfil(e.target.value)}>
-              {PROFILS.map((q, i) => <option key={q.n} value={i}>{q.n}</option>)}
+              <optgroup label="Profilés laminés">{PROFILS.slice(0, NB_LAMINES).map((q, i) => <option key={q.n} value={i}>{q.n}</option>)}</optgroup>
+              <optgroup label="Tubes standard ATM (acier)">{PROFILS.slice(NB_LAMINES).map((q, i) => <option key={q.n} value={NB_LAMINES + i}>{q.n}</option>)}</optgroup>
             </select>
           </div>
+          {tube && (
+            <div>
+              <label htmlFor="t-fab">Fabrication du tube</label>
+              <select id="t-fab" value={fab} onChange={e => setFab(e.target.value)}>
+                {Object.entries(FABRICATIONS).map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+              </select>
+            </div>
+          )}
           <div>
             <label htmlFor="t-nuance">Nuance d'acier</label>
             <select id="t-nuance" value={fy} onChange={e => setFy(e.target.value)}>
@@ -214,7 +229,10 @@ export default function ModulePoteau() {
           </div>
         )}
         <div className="hint" style={{ marginTop: 10 }}>
-          Courbes de flambement EC3 Tab. 6.2 pour profilés I laminés : h/b &gt; 1,2 et t<sub>f</sub> ≤ 40 mm → axe y-y courbe a, axe z-z courbe b.
+          {tube
+            ? <>Courbes de flambement EC3 Tab. 6.2 pour sections creuses : courbe a si le tube est fini à chaud (EN 10210), courbe c s'il est formé à froid (EN 10219).
+                Fabrication des tubes ATM à confirmer avec le fournisseur (formés à froid retenu par défaut, côté sécurité).</>
+            : <>Courbes de flambement EC3 Tab. 6.2 pour profilés I laminés : h/b &gt; 1,2 et t<sub>f</sub> ≤ 40 mm → axe y-y courbe a, axe z-z courbe b.</>}
         </div>
       </div>
 
@@ -229,7 +247,9 @@ export default function ModulePoteau() {
             min="0.5" step="0.1" placeholder={`= Lcr,z (${fmt(LcrZ, 2)} m)`} aide="Vide : égale à Lcr,z." />
         </div>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 12, fontSize: ".88rem" }}>
-          <label className="case"><input type="checkbox" checked={sensible} onChange={e => setSensible(e.target.checked)} /> <span>Poteau sensible au déversement (tableau B.2)</span></label>
+          {tube
+            ? <span className="hint">Tube (section fermée) : pas de déversement, tableau B.1.</span>
+            : <label className="case"><input type="checkbox" checked={sensible} onChange={e => setSensible(e.target.checked)} /> <span>Poteau sensible au déversement (tableau B.2)</span></label>}
           {!parAppuis && (
             <>
               <label className="case"><input type="checkbox" checked={depY} onChange={e => setDepY(e.target.checked)} /> <span>Nœuds déplaçables selon y (C<sub>my</sub> = 0,9)</span></label>
@@ -262,7 +282,10 @@ export default function ModulePoteau() {
               <strong>Hypothèses :</strong> classe de section du tableau 5.2 en compression pure (côté sécurité en flexion composée).{" "}
               {r.avecMoments && !r.classe4
                 ? <>Interaction N–M selon l'annexe B (méthode 2) de l'EN 1993-1-1 : choix de la méthode à confirmer avec l'annexe nationale.
-                    C<sub>1</sub> par formule approchée (à vérifier) ; W<sub>pl,z</sub> approché. Section : moments maximaux supposés simultanés.
+                    {" "}{tube
+                      ? <>Tube : caractéristiques calculées à partir des dimensions (angles arrondis EN 10219-2), pas de déversement (section fermée),
+                          k<sub>zz</sub> des sections creuses rectangulaires (tableau B.1) appliqué aussi aux tubes ronds (à vérifier). </>
+                      : <>C<sub>1</sub> par formule approchée (à vérifier) ; W<sub>pl,z</sub> approché. </>}Section : moments maximaux supposés simultanés.
                     Effort tranchant et charges transversales en travée non pris en compte.</>
                 : <>Compression centrée seule (aucun moment saisi).</>}
               {" "}{parAppuis
@@ -304,7 +327,7 @@ export default function ModulePoteau() {
       )}
 
       <div className="card"><h2>Voilement local (classes de section)</h2>
-        <div id="t-voil"><ClassesSection c={classes} upn={p.t === "UPN"} /></div>
+        <div id="t-voil"><ClassesSection c={classes} upn={p.t === "UPN"} tube={p.t === "TUBE"} /></div>
       </div>
     </section>
   );

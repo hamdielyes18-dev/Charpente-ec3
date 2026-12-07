@@ -2,7 +2,7 @@
 
 // Module Poutre en React. Les calculs sont dans lib/ec3/poutre.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
-import { PROFILS } from "../../../lib/ec3/profils.js";
+import { SECTIONS as PROFILS, NB_LAMINES } from "../../../lib/ec3/tubes.js";
 import { calculerPoutre, LIMITES_FLECHE, APPUIS, NOMS_SCHEMAS } from "../../../lib/ec3/poutre.js";
 import { fmt } from "../../../lib/format.js";
 import Diagramme from "./Diagramme.js";
@@ -23,11 +23,15 @@ function Detail({ r }) {
         M<sub>B</sub> = {fmt(r.extremites.MB, 2)} kN·m</>}<br />
       Charges ELU : 1,35·G + 1,50·Q (G : g<sub>k</sub> et charges permanentes ; Q : q<sub>k</sub> et charges d'exploitation)<br />
       M<sub>Ed</sub> = max |M(x)| = <strong>{fmt(r.MEd, 2)} kN·m</strong> ; V<sub>Ed</sub> = max |V(x)| = <strong>{fmt(r.VEd, 2)} kN</strong><br />
-      M<sub>c,Rd</sub> = W<sub>pl,y</sub>·f<sub>y</sub>/γ<sub>M0</sub> = {fmt(p.Wpl, 1)}·10³·{r.fy}/1,00 = <strong>{fmt(r.MRd, 2)} kN·m</strong><br /><br />
-      I<sub>z</sub> = {fmt(r.g.Iz / 1e4, 1)} cm⁴ — I<sub>t</sub> ≈ {fmt(r.g.It / 1e4, 2)} cm⁴ — I<sub>w</sub> ≈ {fmt(r.g.Iw / 1e6, 0)}·10³ cm⁶<br />
+      {r.tube && <>Tube : classe en flexion {r.classes.classe} ({r.classes.semelle.nom} : c/t = {fmt(r.classes.semelle.rapport, 1)}
+        {!r.classes.rond && <> ; {r.classes.ame.nom} : c/t = {fmt(r.classes.ame.rapport, 1)}</>}) — tableau 5.2<br /></>}
+      {r.tube && r.classes.classe === 3
+        ? <>M<sub>c,Rd</sub> = W<sub>el,y</sub>·f<sub>y</sub>/γ<sub>M0</sub> = {fmt(p.Wel, 1)}·10³·{r.fy}/1,00 = <strong>{fmt(r.MRd, 2)} kN·m</strong><br /><br /></>
+        : <>M<sub>c,Rd</sub> = W<sub>pl,y</sub>·f<sub>y</sub>/γ<sub>M0</sub> = {fmt(p.Wpl, 1)}·10³·{r.fy}/1,00 = <strong>{fmt(r.MRd, 2)} kN·m</strong><br /><br /></>}
+      I<sub>z</sub> = {fmt(r.g.Iz / 1e4, 1)} cm⁴ — I<sub>t</sub> ≈ {fmt(r.g.It / 1e4, 2)} cm⁴ — {r.tube ? <>I<sub>w</sub> = 0 (section fermée)</> : <>I<sub>w</sub> ≈ {fmt(r.g.Iw / 1e6, 0)}·10³ cm⁶</>}<br />
       M<sub>cr</sub> = <strong>{fmt(r.Mcr / 1e6, 1)} kN·m</strong> ; λ̄<sub>LT</sub> = <strong>{fmt(r.lamLT, 3)}</strong> — courbe {r.cLT} (α<sub>LT</sub> = {r.alphaLT})<br />
-      χ<sub>LT</sub> = <strong>{fmt(r.chi, 3)}</strong> ; M<sub>b,Rd</sub> = <strong>{fmt(r.MbRd, 2)} kN·m</strong><br /><br />
-      h<sub>w</sub> = {fmt(r.hw, 1)} mm ; A<sub>v</sub> retenu = <strong>{fmt(r.Av / 100, 2)} cm²</strong> → V<sub>pl,Rd</sub> = <strong>{fmt(r.VplRd, 2)} kN</strong><br /><br />
+      χ<sub>LT</sub> = <strong>{fmt(r.chi, 3)}</strong>{r.tube ? " (cas général, éq. 6.56)" : ""} ; M<sub>b,Rd</sub> = <strong>{fmt(r.MbRd, 2)} kN·m</strong><br /><br />
+      {r.tube ? <>A<sub>v</sub> = {p.forme === "rond" ? "2A/π" : "A·h/(b + h)"} (§6.2.6(3))</> : <>h<sub>w</sub> = {fmt(r.hw, 1)} mm</>} ; A<sub>v</sub> retenu = <strong>{fmt(r.Av / 100, 2)} cm²</strong> → V<sub>pl,Rd</sub> = <strong>{fmt(r.VplRd, 2)} kN</strong><br /><br />
       δ<sub>max</sub> (ELS, G + Q) = <strong>{fmt(r.delta, 2)} mm</strong> ; δ<sub>adm</sub> = L/{r.lim} = {fmt(r.deltaAdm, 2)} mm
     </div>
   );
@@ -67,7 +71,8 @@ export default function ModulePoutre() {
           <div>
             <label htmlFor="p-profil">Profilé</label>
             <select id="p-profil" value={profil} onChange={e => setProfil(e.target.value)}>
-              {PROFILS.map((p, i) => <option key={p.n} value={i}>{p.n}</option>)}
+              <optgroup label="Profilés laminés">{PROFILS.slice(0, NB_LAMINES).map((p, i) => <option key={p.n} value={i}>{p.n}</option>)}</optgroup>
+              <optgroup label="Tubes standard ATM (acier)">{PROFILS.slice(NB_LAMINES).map((p, i) => <option key={p.n} value={NB_LAMINES + i}>{p.n}</option>)}</optgroup>
             </select>
           </div>
           <div>
@@ -133,7 +138,8 @@ export default function ModulePoutre() {
 
       <div className="card" ref={refResultats}>
         <h2>2. Résultats</h2>
-        <div id="p-verdict"><Verdict erreur={r.erreur} ok={r.ok} tauxMax={r.tauxMax} /></div>
+        <div id="p-verdict"><Verdict erreur={r.erreur} ok={r.ok} tauxMax={r.tauxMax}
+          message={!r.erreur && r.classe4 ? "Tube de classe 4 en flexion : non traité (largeurs efficaces), choisir une paroi plus épaisse" : undefined} /></div>
         <div style={{ overflowX: "auto" }}>
           <table>
             <thead><tr><th>Vérification</th><th>Sollicitation</th><th>Résistance</th><th>Taux</th><th></th></tr></thead>
@@ -147,7 +153,10 @@ export default function ModulePoutre() {
         <div id="p-notes">
           {!r.erreur && (
             <div className="note">
-              <strong>Hypothèses :</strong> classe de section 1 ou 2 supposée ; {NOMS_SCHEMAS[r.schema]}, appuis supposés
+              <strong>Hypothèses :</strong> {r.tube
+                ? <>tube de classe {r.classes.classe} en flexion ({r.classes.classe <= 2 ? "module plastique" : r.classes.classe === 3 ? "module élastique" : "non traité"}),
+                    flexion autour de l'axe fort, caractéristiques calculées à partir des dimensions (angles arrondis EN 10219-2) ;</>
+                : "classe de section 1 ou 2 supposée ;"} {NOMS_SCHEMAS[r.schema]}, appuis supposés
               parfaits (un encastrement réel est toujours partiellement souple : moment en travée sous-estimé si l'encastrement
               n'est pas assuré). Déversement pour une longueur libre L<sub>c</sub> = {fmt(r.Lc, 2)} m ;{" "}
               {r.schema === "AA"
@@ -157,7 +166,7 @@ export default function ModulePoutre() {
               {r.schema.includes("L") && <> <strong>Console :</strong> L<sub>c</sub> = L ne convient que si l'extrémité libre est
                 maintenue latéralement et en torsion ; sinon prendre une longueur de déversement plus grande (jusqu'à 2L et plus selon
                 le maintien, à justifier). La limite de flèche d'une console se rapporte usuellement à 2L : à vérifier.</>}
-              {" "}{r.g.catalogue ? " Iz, It et Iw du catalogue." : " It approximatif (côté sécurité)."} Voilement de l'âme et assemblages non traités.
+              {" "}{r.tube ? " Section fermée : déversement calculé avec Iw = 0, pratiquement sans effet." : r.g.catalogue ? " Iz, It et Iw du catalogue." : " It approximatif (côté sécurité)."} Voilement de l'âme et assemblages non traités.
             </div>
           )}
         </div>
@@ -188,12 +197,12 @@ export default function ModulePoutre() {
               Traits pointillés : résistance V<sub>pl,Rd</sub> (tranchant) et M<sub>c,Rd</sub> (moment).
               Le moment est tracé positif vers le haut (fibres tendues en partie basse).
             </div>
-            <div id="p-web" className="note">
+            {!r.ame.sansObjet && <div id="p-web" className="note">
               <strong>Voilement de l'âme en cisaillement :</strong> h<sub>w</sub>/t<sub>w</sub> = {fmt(r.ame.ratio, 1)} ;
               limite sans raidisseur 72ε/η = {fmt(r.ame.lim, 1)} → {r.ame.ok
                 ? "pas de voilement à vérifier (EN 1993-1-5)"
                 : "limite dépassée : vérification du voilement par cisaillement à conduire (raidisseurs ou calcul complet)"}.
-            </div>
+            </div>}
           </div>
         </>
       )}

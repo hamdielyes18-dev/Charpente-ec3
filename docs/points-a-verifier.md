@@ -53,3 +53,13 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Doubles cornières : excentricité côté support négligée | Usuel | à confirmer pour des cornières épaisses |
 | Pied de poteau : β_j = 2/3, pas d'effet de levier | Usuel | calage courant, platine sur béton |
 | Pied de poteau : ancrage des tiges (EN 1992-4) | Non traité | à vérifier séparément |
+
+## Tubes ATM (Poutre, Poteau)
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Fabrication des tubes ATM (EN 10219 formés à froid ou EN 10210 finis à chaud) | À confirmer | courbe c retenue par défaut, côté sécurité |
+| Tubes ronds : M_N = M_pl·(1 − n) | Prudent | relation plus favorable non utilisée |
+| Tubes ronds : k_zz des sections rectangulaires (tableau B.1) | À vérifier | le tableau B.1 vise les sections creuses rectangulaires |
+| Caractéristiques calculées à partir des dimensions | Contrôlé | écart < 0,3 % avec les catalogues EN 10219-2 sur les exemples testés |
+| Portique en tubes | Non traité | module Portique limité aux profilés en I |

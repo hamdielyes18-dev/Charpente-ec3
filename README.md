@@ -513,3 +513,19 @@ Le catalogue `lib/ec3/profilsATM.js` reprend la liste du fichier « Standard ATM
 - **À vérifier** :
   - la nuance des tubes et de l'inox ;
   - l'inox (EN 1993-1-4), qui n'est pas utilisé dans les vérifications.
+
+## Tubes ATM dans les modules Poutre et Poteau
+
+Les 41 tubes acier du stock ATM (ronds, carrés, rectangulaires) sont proposés à la suite des profilés laminés
+(`lib/ec3/tubes.js`). Règles propres aux sections creuses (EN 1993-1-1) :
+
+- classes du tableau 5.2 : parois c = b − 3t et h − 3t (âme fléchie 72ε / 83ε / 124ε pour la poutre), D/t ≤ 50ε², 70ε², 90ε² pour les tubes ronds ;
+  classe 3 : module élastique ; classe 4 : refusée (largeurs efficaces non traitées) ;
+- flambement : courbe c (formés à froid, par défaut) ou a (finis à chaud), au choix dans le module Poteau ;
+- déversement : I_w = 0, cas général éq. 6.56, courbe d (poutre) ; pas de déversement pour le poteau (tableau B.1) ;
+- tranchant : A_v = A·h/(b + h) ou 2A/π ;
+- N + M en section : éq. 6.39 et 6.40, α = β = 1,66/(1 − 1,13n²) ≤ 6 ; tubes ronds : M_N = M_pl·(1 − n) (prudent) ;
+- k_zz des sections creuses rectangulaires (tableau B.1).
+
+Tests : `tests/ec3-tubes.test.js` (classes, χ contre la formule fermée, M_cr = C1·π/L·√(E·I_z·G·I_t), A_v, M_N,y).
+Le module Portique reste limité aux profilés en I.
