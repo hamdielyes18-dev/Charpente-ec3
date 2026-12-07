@@ -15,8 +15,19 @@ const domaineDe = onglets => DOMAINES.find(d => d.modules.some(m => m.id === ong
 
 export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", autre }) {
   const [onglet, setOnglet] = useState(onglets[0].id);
-  const refOnglets = useRef(null);
+  const refOnglets = useRef(null), refPlateau = useRef(null), refEntete = useRef(null);
   const valide = id => onglets.some(o => o.id === id);
+
+  // Ouverture d'un module : on va directement à ses éléments (formulaire), juste sous l'en-tête fixe ; la vue 3D reste
+  // au-dessus (bouton « Vue 3D » pour y remonter). Défilement doux sauf si le système demande moins d'animations.
+  const allerAuModule = (doux = false) => requestAnimationFrame(() => {
+    const plateau = refPlateau.current, entete = refEntete.current;
+    if (!plateau) return;
+    const haut = entete ? entete.getBoundingClientRect().bottom : 0;
+    const cible = plateau.getBoundingClientRect().top + window.scrollY - haut - 12;
+    const reduit = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(cible, 0), behavior: doux && !reduit ? "smooth" : "auto" });
+  });
 
   useEffect(() => {
     const lireAncre = () => {
@@ -26,7 +37,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
       // Module rangé dans une autre rubrique (ancien lien, par ex. /calculs#charges) : redirection vers sa page
       if (!valide(id) && CHEMIN_MODULE[id] && location.pathname !== CHEMIN_MODULE[id] && location.protocol.startsWith("http")
         && !document.getElementById("app")) { location.replace(`${CHEMIN_MODULE[id]}#${id}`); return; }
-      if (valide(id)) { setOnglet(id); window.scrollTo({ top: 0 }); }   // l'onglet s'ouvre en haut de page
+      if (valide(id)) { setOnglet(id); if (brut) { allerAuModule(); setTimeout(allerAuModule, 250); } }   // lien vers un module : directement à ses éléments (2e passe une fois la mise en page terminée)
     };
     lireAncre();
     window.addEventListener("hashchange", lireAncre);
@@ -42,7 +53,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
   const choisir = id => {
     setOnglet(id);
     history.replaceState(history.state, "", `#${id}`);
-    if (window.scrollY > 0) window.scrollTo({ top: 0 });
+    allerAuModule(true);
   };
 
   const actif = onglets.find(o => o.id === onglet);
@@ -65,7 +76,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
         </nav>
 
         <div className="cadre-corps">
-          <header className="entete">
+          <header className="entete" ref={refEntete}>
             <div className="entete-in">
               <div className="entete-haut">
                 <Marque href={accueil} taille={34} />
@@ -73,6 +84,8 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
                   <div className="fil">{titre} › {actif?.titre}</div>
                   <h1>{actif?.titre}</h1>
                 </div>
+                <button type="button" className="lien-accueil lien-3d" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  title="Remonter à la vue 3D du module">Vue 3D ↑</button>
                 {autre && <a className="lien-accueil" href={autre.href}>{autre.libelle}</a>}
                 <a className="lien-accueil" href={accueil}>← Accueil</a>
               </div>
@@ -88,7 +101,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
           </header>
 
           <main className="wrap">
-            <section className="bandeau" aria-label="Présentation du module">
+            <section className="bandeau" id="vue-3d" aria-label="Présentation du module">
               <Vue3D key={onglet} module={onglet} legende={actif?.titre} />
               <div className="bandeau-texte">
                 <div className="bandeau-sur">{titre}</div>
@@ -97,7 +110,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
                 <p className="bandeau-note">Vue 3D à l'échelle, redessinée à chaque saisie (dimensions, profilé, nombre d'éléments). Les très petites pièces gardent une épaisseur minimale pour rester visibles.</p>
               </div>
             </section>
-            <div className="plateau">
+            <div className="plateau" ref={refPlateau} id="elements">
               {onglets.map(({ id, Module }) => (
                 <div key={id} hidden={onglet !== id}><Module /></div>
               ))}
