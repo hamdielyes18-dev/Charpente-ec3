@@ -107,3 +107,28 @@ test("EGF 170 – descente de charges d'un poteau sur 8 niveaux, dégression man
     proche(l.sigma, ref[i][3], 1e-5, `σ niveau ${l.nom}`);
   });
 });
+
+test("EGF 198 – ancrage d'une HA16 droite et avec crochet (C25, p = 3,75 MPa)", async () => {
+  const { calculerAncrage } = await import("../lib/ba/ancrage.js");
+  const base = { phi: 16, fck: 25, a: 75, c: 25, c1: 25, p: 3.75 };
+  const r1 = calculerAncrage({ ...base, sigma: 63e3 / (Math.PI * 64) });
+  proche(r1.fctd, 1.19698, 1e-5, "f_ctd");
+  proche(r1.fbd, 2.69321, 1e-5, "f_bd");
+  proche(r1.lbrqd, 465.37188, 1e-5, "l_b,rqd");
+  proche(r1.a2, 0.91563, 1e-5, "α2");
+  proche(r1.a5, 0.85, 1e-9, "α5");
+  proche(r1.lbd, 362.19021, 1e-5, "l_bd");
+  const r2 = calculerAncrage({ ...base, forme: "courbe", sigma: 87e3 / (Math.PI * 64) });
+  proche(r2.lbrqd, 642.6564, 1e-5, "l_b,rqd (crochet)");
+  proche(r2.lbd, 546.25794, 1e-5, "l_bd (crochet, α1 = α2 = 1)");
+});
+
+test("EGF 136 – ancrage d'un fil HA10 de treillis avec barre transversale HA12 non soudée", async () => {
+  const { calculerAncrage } = await import("../lib/ba/ancrage.js");
+  // u = 30 mm à l'axe → enrobage au nu 25 mm ; K = 0,05 ; ΣA_st = HA12, ΣA_st,min = 0 (dalle)
+  const r = calculerAncrage({ phi: 10, fck: 25, a: 200, c: 25, c1: 25, K: 0.05, sumAst: Math.PI * 36, sumAstMin: 0, sigma: 435 });
+  proche(r.a2, 0.775, 1e-9, "α2");
+  proche(r.a3, 0.928, 1e-3, "α3");
+  // EGF : f_ctm arrondi du tableau 3.1 (2,6 MPa) → l_bd = 286,5 mm ; nous : f_ctm = 0,3·f_ck^(2/3) = 2,565 MPa
+  proche(r.lbd, 286.49451, 0.015, "l_bd");
+});

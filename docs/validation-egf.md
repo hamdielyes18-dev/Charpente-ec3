@@ -86,6 +86,17 @@ module (voile rectangulaire isolé).
 Dans l'exemple publié, G dalle = 1,15·25·7,56 = 217,35 kN : les charges g' saisies n'entrent pas dans G. La
 comparaison est faite avec g' = 0 ; notre module les compte.
 
+## 198 et 136 – Ancrages
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| 198, HA16 droite : f_bd ; l_b,rqd ; α2 ; α5 ; l_bd | 2,693 ; 465,4 ; 0,916 ; 0,85 ; 362,2 mm | identiques | ✅ |
+| 198, HA16 crochet : l_b,rqd ; l_bd | 642,7 ; 546,3 mm | identiques | ✅ |
+| 136, fil HA10 de treillis : α2 ; α3 ; l_bd | 0,775 ; 0,928 ; 286,5 mm | 0,775 ; 0,928 ; 290 mm | ✅ (f_ctm arrondi chez EGF) |
+
+Mandrin : EGF prend a_b = min(a + φ ; c1 + φ/2) ; l'EC2 (§8.3(3)) définit a_b comme la **moitié** de l'entraxe,
+que nous retenons (mandrin plus grand, côté sécurité).
+
 ## 205 – Semelle filante, N_Ed = 306,75 kN/m
 
 | Grandeur | EGF | Nous | |

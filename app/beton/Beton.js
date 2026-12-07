@@ -4,6 +4,7 @@
 // Les calculs sont des fonctions pures dans lib/ba/ (testées dans tests/). Modules livrés un par un.
 import Rubrique from "../calculs/commun/Rubrique.js";
 import ModuleDescenteBA from "./descente/ModuleDescenteBA.js";
+import ModuleAncrageBA from "./ancrage/ModuleAncrageBA.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModulePoteauBA from "./poteau/ModulePoteauBA.js";
 import ModuleDalleBA from "./dalle/ModuleDalleBA.js";
@@ -19,6 +20,7 @@ export const ONGLETS_BA = [
   { id: "ba-voile", titre: "Voile", Module: ModuleVoileBA },
   { id: "ba-semelle", titre: "Fondations", Module: ModuleSemelleBA },
   { id: "ba-mur", titre: "Mur de soutènement", Module: ModuleMurBA },
+  { id: "ba-ancrage", titre: "Ancrages", Module: ModuleAncrageBA },
 ];
 
 export default function Beton({ accueil = "/", charpente = "/calculs" }) {

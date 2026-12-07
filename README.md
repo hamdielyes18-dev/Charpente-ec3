@@ -238,6 +238,17 @@ granulat de 20 mm pour l'espacement des barres ; flèche sans retrait, section n
 **Non traités :** poutres en T, plusieurs lits, torsion, redistribution, arrêts de barres et ancrages, armatures de peau,
 effort normal, sismique, incendie.
 
+### Module Ancrages et recouvrements (`lib/ba/ancrage.js`)
+
+- f_bd = 2,25·η1·η2·f_ctd (f_ctd = 0,7f_ctm/γ_c, α_ct = 1) ; l_b,rqd = (φ/4)·σ_sd/f_bd, σ_sd = f_yd ou saisie.
+- l_bd = α1·α2·α3·α4·α5·l_b,rqd ≥ l_b,min (tableau 8.2 : c_d, K et λ, barre soudée, pression p ; α2α3α5 ≥ 0,7) ;
+  l_0 = α1·α2·α3·α5·α6·l_b,rqd ≥ l_0,min, α6 = √(ρ1/25) ∈ [1 ; 1,5] ; mandrin : 4φ / 7φ et non-écrasement (8.1).
+- Tests (`tests/ba-ancrage.test.js`) ; exemples EGF 198 (barre droite et crochet) reproduits exactement, EGF 136 à
+  1,3 % près (f_ctm arrondi du tableau 3.1 chez EGF).
+
+**À vérifier (ancrages) :** F_bt = A_s·σ_sd au début de la courbure (prudent) ; dispositions des recouvrements
+(§8.7.2, §8.7.4), treillis soudés (§8.6) et paquets de barres (§8.9) non traités.
+
 ## Conditions d'appui (Poutre, Poteau, Ponts roulants)
 
 Sur chaque schéma mécanique, un clic sur un symbole d'appui change son type (aussi au clavier : Tab puis Entrée) ;

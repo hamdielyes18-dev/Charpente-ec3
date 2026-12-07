@@ -18,6 +18,7 @@ const modulesBA = [
   { id: "ba-voile", pret: true, titre: "Voiles de contreventement", norme: "EN 1992-1-1", texte: "Flexion composée dans le plan, potelets, ferraillage vertical et horizontal, compression hors plan ; efforts latéraux (vent, séisme)." },
   { id: "ba-semelle", pret: true, titre: "Fondations", norme: "EN 1992 · EN 1997", texte: "Semelles isolées et filantes : dimensions selon la contrainte admissible du sol, hauteur, aciers (bielles), poinçonnement, ancrage." },
   { id: "ba-mur", pret: true, titre: "Mur de soutènement", norme: "EN 1992 · EN 1997", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },
+  { id: "ba-ancrage", pret: true, titre: "Ancrages et recouvrements", norme: "EN 1992-1-1", texte: "Longueurs d'ancrage et de recouvrement (coefficients α1 à α6), barres droites ou courbées, mandrin de cintrage." },
 ];
 
 export const DOMAINES = [
