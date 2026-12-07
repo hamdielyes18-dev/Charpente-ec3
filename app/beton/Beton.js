@@ -7,6 +7,7 @@ import ModuleDescenteBA from "./descente/ModuleDescenteBA.js";
 import ModuleAncrageBA from "./ancrage/ModuleAncrageBA.js";
 import ModuleEnrobageBA from "./enrobage/ModuleEnrobageBA.js";
 import ModuleEscalierBA from "./escalier/ModuleEscalierBA.js";
+import ModuleBalconBA from "./balcon/ModuleBalconBA.js";
 import ModulePoteauCirculaireBA from "./poteau/ModulePoteauCirculaireBA.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModuleSectionTeBA from "./te/ModuleSectionTeBA.js";
@@ -28,6 +29,7 @@ export const ONGLETS_BA = [
   { id: "ba-dalle", titre: "Dalle", Module: ModuleDalleBA },
   { id: "ba-poinconnement", titre: "Poinçonnement", Module: ModulePoinconnementBA },
   { id: "ba-escalier", titre: "Escalier", Module: ModuleEscalierBA },
+  { id: "ba-balcon", titre: "Balcon", Module: ModuleBalconBA },
   { id: "ba-voile", titre: "Voile", Module: ModuleVoileBA },
   { id: "ba-semelle", titre: "Fondations", Module: ModuleSemelleBA },
   { id: "ba-mur", titre: "Mur de soutènement", Module: ModuleMurBA },

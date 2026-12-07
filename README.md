@@ -278,6 +278,15 @@ fissuration du parement non vérifiée.
 - **À vérifier :** appuis simples ; épaisseur la plus faible retenue ; ρ ≥ ρ_0 pour l'élancement ; ψ2 = 0,3 ;
   aciers aux angles palier–paillasse et ancrages non traités.
 
+### Module Balcon en console (`lib/ba/balcon.js`)
+
+- Par mètre : G = 25e + revêtement, q, garde-corps (poids P en bout, effort H à la hauteur h) ; ELU (6.10) avec
+  chaque action variable dominante à son tour (ψ0 = 0,7) ; aciers supérieurs à l'encastrement, répartition 20 %,
+  V_Rd,c, élancement d'une console (K = 0,4).
+- Tests : `tests/ba-balcon.test.js` (moments et combinaisons à la main).
+- **À vérifier :** ancrage et équilibre dans le plancher (prolongement indicatif 1,5 L), rupteurs thermiques,
+  ρ ≥ ρ0 pour l'élancement, valeur de H selon l'usage.
+
 ### Module Voiles de contreventement (`lib/ba/voile.js`)
 
 - Voile rectangulaire l_w × t (l_w ≥ 4t, sinon module Poteau), section de base ; N_Ed,max et N_Ed,min ; efforts
