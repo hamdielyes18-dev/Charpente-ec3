@@ -2,6 +2,7 @@
 
 // Module Poteau ou arbalétrier en bois (EN 1995-1-1). Calculs dans lib/bois/poteau.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPoteauBois } from "../../../lib/bois/poteau.js";
 import { NOMS_CLASSES, ACTIONS_Q, DUREES } from "../../../lib/bois/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -17,6 +18,7 @@ export default function ModulePoteauBois() {
   const r = useMemo(() => calculerPoteauBois({ classe, b: +b, h: +h, Lcry: +Ly, Lcrz: +Lz, NG: +NG, NQ: +NQ, MG: +MG, MQ: +MQ, typeQ, sc: +sc }),
     [classe, b, h, Ly, Lz, NG, NQ, MG, MQ, typeQ, sc]);
 
+  useVue3D("bois-poteau", { classe, b, h, Ly });
   return (
     <section id="bois-poteau" className="panel active">
       <div className="card">

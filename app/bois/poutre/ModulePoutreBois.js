@@ -2,6 +2,7 @@
 
 // Module Poutre, solive ou panne en bois (EN 1995-1-1). Calculs dans lib/bois/poutre.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPoutreBois } from "../../../lib/bois/poutre.js";
 import { NOMS_CLASSES, ACTIONS_Q, DUREES } from "../../../lib/bois/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -22,6 +23,7 @@ export default function ModulePoutreBois() {
   [classe, b, h, L, alpha, G, Q, typeQ, sc, Ld, dessus, lAppui, limInst, limFin]);
   const e = r.erreur ? null : r.elu[1];
 
+  useVue3D("bois-poutre", { classe, b, h, L, alpha });
   return (
     <section id="bois-poutre" className="panel active">
       <div className="card">

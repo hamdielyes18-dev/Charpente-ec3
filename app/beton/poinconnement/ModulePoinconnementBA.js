@@ -2,6 +2,7 @@
 
 // Module Poinçonnement des dalles. Calculs dans lib/ba/poinconnement.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPoinconnement, BETA_FORFAIT } from "../../../lib/ba/poinconnement.js";
 import { CLASSES_BETON } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -99,6 +100,7 @@ export default function ModulePoinconnementBA() {
   const circ = forme === "circulaire";
   const a = r.armatures;
 
+  useVue3D("ba-poinconnement", { forme, position, c1, c2, D, h });
   return (
     <section id="ba-poinconnement" className="panel active">
       <div className="card">

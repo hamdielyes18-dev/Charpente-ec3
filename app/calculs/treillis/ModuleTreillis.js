@@ -2,6 +2,7 @@
 
 // Module Poutre treillis en tubes carrés (Pratt, Howe, Warren). Calculs dans lib/ec3/treillis.js et lib/ec3/structure2d.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerTreillis, TYPES } from "../../../lib/ec3/treillis.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
@@ -45,6 +46,7 @@ export default function ModuleTreillis() {
   const pire = g => (r.erreur ? null : r.verifs.filter(v => v.g === g).reduce((a, v) => (v.taux > a.taux ? v : a)));
   const tauxMax = r.erreur ? 0 : Math.max(r.tauxMax, r.fleche / r.flecheLim);
 
+  useVue3D("treillis", { type, L, h, n, sec });
   return (
     <section id="treillis" className="panel active">
       <div className="card">

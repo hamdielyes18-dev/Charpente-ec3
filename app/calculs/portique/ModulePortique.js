@@ -2,6 +2,7 @@
 
 // Module Portique à deux versants. Calculs dans lib/ec3/portique.js (analyse par lib/ec3/structure2d.js).
 import { useMemo, useRef, useState } from "react";
+import { useVue3D, geo } from "../../vue3d-donnees.js";
 import { calculerPortique } from "../../../lib/ec3/portique.js";
 import { PROFILS } from "../../../lib/ec3/profils.js";
 import { fmt } from "../../../lib/format.js";
@@ -54,6 +55,7 @@ export default function ModulePortique() {
   [L, h, f, e, pieds, pot, tra, fy, G, S, qp, cD, cE, cTV, cTS, LzP, LzT]);
   const kVue = r.erreur ? null : r.cas[Math.min(+vue, r.cas.length - 1)];
 
+  useVue3D("portique", { L, h, f, e, pot: geo(PROFILS.find(p => p.n === pot)), tra: geo(PROFILS.find(p => p.n === tra)) });
   return (
     <section id="portique" className="panel active">
       <div className="card">

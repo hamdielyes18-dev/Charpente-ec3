@@ -2,6 +2,7 @@
 
 // Module Eaux pluviales en React. Les calculs sont dans lib/ec3/pluvial.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerGouttiere, calculerDescente, FORMES, CAS_DESCENTE } from "../../../lib/ec3/pluvial.js";
 import { fmt } from "../../../lib/format.js";
 import { Champ } from "../../calculs/commun/Resultats.js";
@@ -105,6 +106,7 @@ export default function ModulePluvial() {
     S: nombre(S), debit: nombre(debit), nd: nombre(nd), mode, cs: nombre(cs2), dmin: nombre(dmin), dprop: facultatif(dprop),
   }), [S, debit, nd, mode, cs2, dmin, dprop]);
 
+  useVue3D("pluvial", { S, nd });
   return (
     <section id="pluvial" className="panel active">
       <div className="card">

@@ -2,6 +2,7 @@
 
 // Module Semelle excentrée avec longrine de redressement. Calculs dans lib/ba/semelleExcentree.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerSemelleExcentree } from "../../../lib/ba/semelleExcentree.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -40,6 +41,7 @@ export default function ModuleSemelleExcentreeBA() {
   [N1G, N1Q, N2G, a1, b1, L, sigmaAdm, B1, h1, bl, hl, fck, c, phi, phiT, phiS]);
   const diam = DIAMETRES.filter(v => v >= 8 && v <= 25).map(v => [String(v), `HA${v}`]);
 
+  useVue3D("ba-excentree", { a1, b1, L, B1, h1, bl, hl });
   return (
     <section id="ba-excentree" className="panel active">
       <div className="card">

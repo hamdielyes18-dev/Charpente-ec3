@@ -2,6 +2,7 @@
 
 // Module Attache par doubles cornières. Calculs dans lib/ec3/doublesCornieres.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D, geo } from "../../vue3d-donnees.js";
 import { calculerDoublesCornieres, PROFILS_SOLIVE } from "../../../lib/ec3/doublesCornieres.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
@@ -36,6 +37,7 @@ export default function ModuleCornieres() {
   const r = useMemo(() => calculerDoublesCornieres({ V: +V, solive, support, tSupport: +ts, a, t, n: +n, p1: +p1, e1: +e1, e2: +e2, dB: +dB, classe,
     fy: +fy, fu: FU[fy], fuSupport: FU[fy] }), [V, solive, support, ts, a, t, n, p1, e1, e2, dB, classe, fy]);
 
+  useVue3D("cornieres", { solive: geo(PROFILS_SOLIVE.find(p => p.n === solive)), support, ts, cor, n, p1, e1, dB });
   return (
     <section id="cornieres" className="panel active">
       <div className="card">

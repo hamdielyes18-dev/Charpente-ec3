@@ -58,7 +58,12 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
   - mur de soutènement, réservoir ;
   - pannes bois sur arbalétriers ;
   - bâtiment sous vent, neige ou pluie.
-  Charges, vent, neige, pluie et poussée des terres sont animés en surimpression. La vue est un **schéma de principe** : elle ne suit pas les valeurs saisies.
+  Charges, vent, neige, pluie et poussée des terres sont animés en surimpression.
+- **Vues reliées aux saisies** : chaque module publie ses dimensions et choix principaux (`useVue3D` dans `app/vue3d-donnees.js`), la vue 3D les lit et redessine la scène.
+  - Scène construite en mètres à l'échelle réelle, puis mise à l'échelle du cadre (encombrement calculé, scène recentrée).
+  - Exemples : profilé choisi (hauteur, largeur, épaisseurs ; IPE, HE, UPN, tubes), portée et appuis, nombre de boulons, de tiges, de pieux, de travées, de niveaux, d'ouvertures et de voiles ; dimensions de semelle calculées (A, B, h) ; l<sub>bd</sub> et c<sub>nom</sub> calculés.
+  - Une légende rappelle les cotes affichées (indices en `<sub>`).
+  - Les très petites pièces (armatures, soudures) gardent une épaisseur minimale à l'écran : elles ne sont pas à l'échelle. Le nombre et l'espacement des cadres et des barres sont indicatifs.
 - **Moins d'animations** : quand le système le demande (`prefers-reduced-motion`), le fond, la caméra 3D et les effets s'arrêtent, et le décor reste fixe.
 
 ## Assistant Eurocodes (chatbot)

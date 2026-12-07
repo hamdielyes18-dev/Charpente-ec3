@@ -2,6 +2,7 @@
 
 // Module Semelle sur pieux (méthode des bielles). Calculs dans lib/ba/semellePieux.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerSemellePieux } from "../../../lib/ba/semellePieux.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -60,6 +61,7 @@ export default function ModuleSemellePieuxBA() {
   const r = useMemo(() => calculerSemellePieux({ n: +n, e: +e, Dp: +Dp, a: +a, b: +b, h: +h, debord: +debord, NEd: +NEd,
     fck: +fck, fyk: 500, c: +c, phi: +phi }), [n, e, Dp, a, b, h, debord, NEd, fck, c, phi]);
 
+  useVue3D("ba-pieux", { n, e, Dp, a, b, h, debord });
   return (
     <section id="ba-pieux" className="panel active">
       <div className="card">

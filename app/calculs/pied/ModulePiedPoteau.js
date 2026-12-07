@@ -2,6 +2,7 @@
 
 // Module Pied de poteau articulé. Calculs dans lib/ec3/piedPoteau.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D, geo } from "../../vue3d-donnees.js";
 import { calculerPiedPoteau, TIGES, CLASSES_TIGES } from "../../../lib/ec3/piedPoteau.js";
 import { PROFILS } from "../../../lib/ec3/profils.js";
 import { fmt } from "../../../lib/format.js";
@@ -39,6 +40,7 @@ export default function ModulePiedPoteau() {
   const r = useMemo(() => calculerPiedPoteau({ profil, fy: +fy, NcEd: +Nc, NtEd: +Nt, VEd: +V, NcV: +NcV, bp: +bp, lp: +lp, tp: +tp, fck: +fck, kj: +kj,
     nTiges: +nT, dT: +dT, classeT: cl, s: +s, pT: +pT, aw: +aw }), [profil, fy, Nc, Nt, V, NcV, bp, lp, tp, fck, kj, nT, dT, cl, s, pT, aw]);
 
+  useVue3D("pied", { profil: geo(PROFILS.find(p => p.n === profil)), bp, lp, tp, nT, dT, s, pT });
   return (
     <section id="pied" className="panel active">
       <div className="card">

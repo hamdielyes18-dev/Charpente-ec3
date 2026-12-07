@@ -2,6 +2,7 @@
 
 // Module Planchers et dalles (dalle pleine). Les calculs sont dans lib/ba/dalle.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerDalle } from "../../../lib/ba/dalle.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -69,6 +70,7 @@ export default function ModuleDalleBA() {
   const nomChapeau = k => `Chapeaux ${NOMS_RIVES[saisie(k)].split(" (")[0].toLowerCase()} (${r.bords[k] === "continu" ? "continue" : "appui simple, 15 %"})`;
   const sChap = !r.erreur ? Math.min(...["x0", "x1"].map(k => r.app[k]?.s ?? Infinity)) : 0;
 
+  useVue3D("ba-dalle", { lx, ly, h, phi, bords, unSens });
   return (
     <section id="ba-dalle" className="panel active">
       <div className="card">

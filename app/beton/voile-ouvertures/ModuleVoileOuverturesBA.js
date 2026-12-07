@@ -2,6 +2,7 @@
 
 // Module Voile de contreventement à ouvertures (méthode des trumeaux). Calculs dans lib/ba/voileOuvertures.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerVoileOuvertures } from "../../../lib/ba/voileOuvertures.js";
 import { CLASSES_BETON } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -40,6 +41,7 @@ export default function ModuleVoileOuverturesBA() {
     F: +F, fck: +fck, fyk: 500, c: +c, phiV: +phiV, phiH: +phiH, phiB: +phiB }), [L, t, hs, ho, ouv, q, qMin, F, fck, c, phiV, phiH, phiB]);
   const maj = (i, cle, v) => setOuv(os => os.map((o, k) => (k === i ? { ...o, [cle]: v } : o)));
 
+  useVue3D("ba-voile-ouvertures", { L, t, hs, ho, ouv });
   return (
     <section id="ba-voile-ouvertures" className="panel active">
       <div className="card">

@@ -2,6 +2,7 @@
 
 // Module Vent par zones (EN 1991-1-4 §7.2). Calculs dans lib/ec3/ventZones.js ; q_p par lib/ec3/charges.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerVentZones } from "../../../lib/ec3/ventZones.js";
 import { calculerCharges, VB0, TERRAIN } from "../../../lib/ec3/charges.js";
 import { fmt } from "../../../lib/format.js";
@@ -54,6 +55,7 @@ export default function ModuleVent() {
     [b, d, h, qp, toit, pente, ouv, rap]);
   const c = r.erreur ? null : r.cas[Math.min(+vue, r.cas.length - 1)];
 
+  useVue3D("vent", { b, d, h, toit, pente });
   return (
     <section id="vent" className="panel active">
       <div className="card">

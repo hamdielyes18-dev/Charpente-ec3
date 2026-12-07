@@ -2,6 +2,7 @@
 
 // Catalogue des profilés standard. Données et calcul des caractéristiques dans lib/ec3/profilsATM.js.
 import { useMemo, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { PROFILS_ATM, FAMILLES_ATM, classeCompression } from "../../../lib/ec3/profilsATM.js";
 import { fmt } from "../../../lib/format.js";
 import { NUANCES } from "../commun/Resultats.js";
@@ -14,6 +15,7 @@ export default function ModuleProfilsATM() {
   const liste = useMemo(() => PROFILS_ATM.filter(p => p.famille === fam && (mat === "tous" || p.matiere === mat)), [fam, mat]);
   const corniere = fam === "corniere";
 
+  useVue3D("profils", { fam });
   return (
     <section id="profils" className="panel active">
       <div className="card">

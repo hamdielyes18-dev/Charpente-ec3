@@ -2,6 +2,7 @@
 
 // Module Balcon (dalle en console). Calculs dans lib/ba/balcon.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerBalcon } from "../../../lib/ba/balcon.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -58,6 +59,7 @@ export default function ModuleBalconBA() {
     c: +c, phi: +phi, phiR: +phiR }), [L, e, rev, q, P, H, hgc, fck, c, phi, phiR]);
   const diam = DIAMETRES.filter(v => v <= 20).map(v => [String(v), `HA${v}`]);
 
+  useVue3D("ba-balcon", { L, e, H });
   return (
     <section id="ba-balcon" className="panel active">
       <div className="card">

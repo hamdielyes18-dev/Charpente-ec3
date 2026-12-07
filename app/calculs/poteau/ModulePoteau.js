@@ -2,6 +2,7 @@
 
 // Module Poteau en React. Les calculs sont dans lib/ec3/poteau.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D, geo } from "../../vue3d-donnees.js";
 import { SECTIONS as PROFILS, NB_LAMINES, FABRICATIONS, avecFabrication } from "../../../lib/ec3/tubes.js";
 import { calculerPoteau, classesSection, longueurFlambement, PIEDS, TETES } from "../../../lib/ec3/poteau.js";
 import { ALPHA } from "../../../lib/ec3/commun.js";
@@ -157,6 +158,7 @@ export default function ModulePoteau() {
     return <LigneVerif key={v.cle} nom={v.nom} taux={v.taux} sol={sol} res={res} />;
   });
 
+  useVue3D("poteau", { profil: geo(p), H: parAppuis ? H : Math.max(LcrY, LcrZ) || H, Ly: LcrY, Lz: LcrZ });
   return (
     <section id="poteau" className="panel active">
       <div className="card">

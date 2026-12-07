@@ -2,6 +2,7 @@
 
 // Module Descente de charges d'un poteau. Calculs dans lib/ba/descente.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerDescente, CATEGORIES, alphaN } from "../../../lib/ba/descente.js";
 import { fmt } from "../../../lib/format.js";
 import { BoutonCopier } from "../../calculs/commun/Resultats.js";
@@ -38,6 +39,7 @@ export default function ModuleDescenteBA() {
   const supprimer = i => setNiveaux(ns => (ns.length > 1 ? ns.filter((_, j) => j !== i) : ns));
   const cellule = { width: 62, padding: "3px 4px" };
 
+  useVue3D("ba-descente", { niveaux: niveaux.length });
   return (
     <section id="ba-descente" className="panel active">
       <div className="card">

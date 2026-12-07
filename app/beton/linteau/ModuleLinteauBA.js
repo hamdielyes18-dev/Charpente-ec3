@@ -2,6 +2,7 @@
 
 // Module Linteau (baie dans un mur en maçonnerie). Calculs dans lib/ba/linteau.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerLinteau } from "../../../lib/ba/linteau.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -61,6 +62,7 @@ export default function ModuleLinteauBA() {
   const r = useMemo(() => calculerLinteau({ Lo: +Lo, a: +a, b: +b, h: +h, gMac: +gMac, hm: +hm, voute: voute === "oui", Gp: +Gp, Qp: +Qp, hp: +hp,
     fck: +fck, fyk: 500, c: +c, phi: +phi, phiT: +phiT, fd: +fd }), [Lo, a, b, h, gMac, hm, voute, Gp, Qp, hp, fck, c, phi, phiT, fd]);
 
+  useVue3D("ba-linteau", { Lo, a, b, h, hm });
   return (
     <section id="ba-linteau" className="panel active">
       <div className="card">

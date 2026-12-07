@@ -2,6 +2,7 @@
 
 // Module Poutre continue BA. Calculs dans lib/ba/poutreContinue.js.
 import { Fragment, useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPoutreContinue } from "../../../lib/ba/poutreContinue.js";
 import { CLASSES_BETON, DIAMETRES, aireBarres } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -86,6 +87,7 @@ export default function ModulePoutreContinueBA() {
   const maj = (i, cle, v) => setTravees(l => l.map((s, j) => (j === i ? { ...s, [cle]: v } : s)));
   const barres = n => (n > 0 ? `${n} HA${phiL} (${fmt(aireBarres(n, +phiL), 0)} mm²)` : "—");
 
+  useVue3D("ba-continue", { travees: travees.map(t => t.L), b, h, c, phiL, phiT });
   return (
     <section id="ba-continue" className="panel active">
       <div className="card">

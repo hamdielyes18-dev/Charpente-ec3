@@ -2,6 +2,7 @@
 
 // Module Pieu foré isolé (portance par couches et fût en béton armé). Calculs dans lib/ba/pieu.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPieu } from "../../../lib/ba/pieu.js";
 import { CLASSES_BETON } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -36,6 +37,7 @@ export default function ModulePieuBA() {
   const r = useMemo(() => calculerPieu({ D: +D, chemise: chemise === "1", qb: +qb, NEd: +NEd, couches: couches.map(c => ({ nom: c.nom, e: +c.e, qs: +c.qs })),
     fck: +fck, fyk: 500, nBarres: +nb, phi: +phi, gRd1: +g1, gRd2: +g2, gb: +gb, gs: +gs }), [D, chemise, qb, NEd, couches, fck, nb, phi, g1, g2, gb, gs]);
 
+  useVue3D("ba-pieu", { D, couches: couches.map(c => c.e) });
   return (
     <section id="ba-pieu" className="panel active">
       <div className="card">

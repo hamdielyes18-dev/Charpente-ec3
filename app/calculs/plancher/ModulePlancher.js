@@ -2,6 +2,7 @@
 
 // Module Plancher métallique (solives et poutre principale). Calculs dans lib/ec3/plancher.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPlancher } from "../../../lib/ec3/plancher.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
@@ -29,6 +30,7 @@ export default function ModulePlancher() {
     [Ls, e, Lp, G, Q, fy, fam, limQ, limT]);
   const tauxMax = r.ok ? Math.max(r.solive.tauxMax, r.poutre.tauxMax) : 0;
 
+  useVue3D("plancher", { Ls, e, Lp });
   return (
     <section id="plancher" className="panel active">
       <div className="card">

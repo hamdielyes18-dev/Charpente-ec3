@@ -2,6 +2,7 @@
 
 // Module Charges neige / vent en React. Les calculs sont dans lib/ec3/charges.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerCharges, ZONES_NEIGE, VB0, TERRAIN } from "../../../lib/ec3/charges.js";
 import { fmt } from "../../../lib/format.js";
 import { BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
@@ -47,6 +48,7 @@ export default function ModuleCharges() {
     ["Pression sur surface", <>w = c<sub>pe</sub>·q<sub>p</sub></>, `${fmt(r.w, 3)} kN/m²`],
   ];
 
+  useVue3D("charges", { zone, A, region, terrain });
   return (
     <section id="charges" className="panel active">
       <div className="card">

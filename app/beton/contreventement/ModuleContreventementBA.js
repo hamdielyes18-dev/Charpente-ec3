@@ -2,6 +2,7 @@
 
 // Module Contreventement : répartition des efforts horizontaux entre voiles. Calculs dans lib/ba/contreventement.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerContreventement } from "../../../lib/ba/contreventement.js";
 import { fmt } from "../../../lib/format.js";
 import { BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
@@ -39,6 +40,7 @@ export default function ModuleContreventementBA() {
     Fx: +Fx, Fy: +Fy, xm: +xm, ym: +ym, Lx: +Lx, Ly: +Ly, ea: +ea, hF: +hF }), [voiles, Fx, Fy, xm, ym, Lx, Ly, ea, hF]);
   const maj = (i, k, val) => setVoiles(vs => vs.map((v, j) => (j === i ? { ...v, [k]: val } : v)));
 
+  useVue3D("ba-contreventement", { voiles, Lx, Ly, hF });
   return (
     <section id="ba-contreventement" className="panel active">
       <div className="card">

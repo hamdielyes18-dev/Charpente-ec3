@@ -2,6 +2,7 @@
 
 // Module Semelle circulaire. Calculs dans lib/ba/semelleCirculaire.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerSemelleCirculaire } from "../../../lib/ba/semelleCirculaire.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -34,6 +35,7 @@ export default function ModuleSemelleCirculaireBA() {
   const r = useMemo(() => calculerSemelleCirculaire({ b: +b, carre: forme === "carre", G: +G, Q: +Q, sigmaAdm: +sig, h: +h, fck: +fck, fyk: 500, c: +c, phi: +phi }),
     [b, forme, G, Q, sig, h, fck, c, phi]);
 
+  useVue3D("ba-circulaire", { b, forme, h, Dsem: r?.D });
   return (
     <section id="ba-circulaire" className="panel active">
       <div className="card">

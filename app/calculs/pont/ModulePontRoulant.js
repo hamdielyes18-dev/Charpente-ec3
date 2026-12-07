@@ -3,6 +3,7 @@
 // Module Ponts roulants en React. Les calculs sont dans lib/ec3/pontRoulant.js (actions EN 1991-3, vérifications
 // EN 1993-6) et lib/ec3/poutreContinue.js (poutre continue sous convoi) ; ce composant fait la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D, geo } from "../../vue3d-donnees.js";
 import { calculerPontRoulant, CLASSES_LEVAGE, SYSTEMES, PROFILS_PR, GAMMA_Q } from "../../../lib/ec3/pontRoulant.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, LigneVerif, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
@@ -142,6 +143,7 @@ export default function ModulePontRoulant() {
 
   const X = r.erreur ? [] : r.parSection.map(q => q.x);
 
+  useVue3D("pont", { type, l, N, L, profil: geo(PROFILS_PR.find(p => p.n === profil)) });
   return (
     <section id="pont" className="panel active">
       <div className="card">

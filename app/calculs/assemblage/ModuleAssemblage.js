@@ -2,6 +2,7 @@
 
 // Module Assemblage boulonné en React. Les calculs sont dans lib/ec3/assemblage.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerAssemblage, BOULONS, FUB, FU_PLAQUE } from "../../../lib/ec3/assemblage.js";
 import { fmt } from "../../../lib/format.js";
 import { Sym, Verdict, LigneVerif, BoutonCopier, Champ } from "../commun/Resultats.js";
@@ -46,6 +47,7 @@ export default function ModuleAssemblage() {
     </div>
   );
 
+  useVue3D("assemblage", { d, classe, m, n, e1, t });
   return (
     <section id="assemblage" className="panel active">
       <div className="card">

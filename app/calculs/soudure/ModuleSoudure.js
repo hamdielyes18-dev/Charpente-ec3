@@ -2,6 +2,7 @@
 
 // Module Soudures d'angle (EN 1993-1-8 §4.5). Calculs dans lib/ec3/soudure.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerSoudure } from "../../../lib/ec3/soudure.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
@@ -32,6 +33,7 @@ export default function ModuleSoudure() {
   const r = useMemo(() => calculerSoudure({ fy: +fy, a: +a, L: +L, t: +t, tSupport: +tS, N: +N, V: +V, M: +M, retour: retour === "oui" }),
     [fy, a, L, t, tS, N, V, M, retour]);
 
+  useVue3D("soudure", { a, L, t, tS, retour });
   return (
     <section id="soudure" className="panel active">
       <div className="card">

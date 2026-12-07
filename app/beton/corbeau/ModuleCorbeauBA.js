@@ -2,6 +2,7 @@
 
 // Module Corbeau (bielles et tirants). Calculs dans lib/ba/corbeau.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerCorbeau } from "../../../lib/ba/corbeau.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -61,6 +62,7 @@ export default function ModuleCorbeauBA() {
   const r = useMemo(() => calculerCorbeau({ b: +b, hc: +hc, d: +dd, ac: +ac, aH: +aH, a1: +a1, b1: +b1, FEd: +FEd, HEd: +HEd,
     fck: +fck, fyk: 500, phi: +phi, phiL: +phiL }), [b, hc, dd, ac, aH, a1, b1, FEd, HEd, fck, phi, phiL]);
 
+  useVue3D("ba-corbeau", { b, hc, ac });
   return (
     <section id="ba-corbeau" className="panel active">
       <div className="card">

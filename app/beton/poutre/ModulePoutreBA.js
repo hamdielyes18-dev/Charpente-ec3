@@ -2,6 +2,7 @@
 
 // Module Poutre en béton armé. Les calculs sont dans lib/ba/poutre.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPoutreBA, EXPOSITIONS, LIMITES_FLECHE, AE_ELS, DG } from "../../../lib/ba/poutre.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { APPUIS, NOMS_SCHEMAS } from "../../../lib/ec3/poutre.js";
@@ -112,6 +113,7 @@ export default function ModulePoutreBA() {
   const supprimer = id => setCharges(cs => cs.filter(q => q.id !== id));
   const diam = DIAMETRES.map(v => [String(v), `HA${v}`]);
 
+  useVue3D("ba-poutre", { b, h, L, c, phiL, phiT, appuis });
   return (
     <section id="ba-poutre" className="panel active">
       <div className="card">

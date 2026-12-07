@@ -2,6 +2,7 @@
 
 // Module Fondations superficielles (semelle isolée, semelle filante). Calculs dans lib/ba/semelle.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerSemelle, S_MAX } from "../../../lib/ba/semelle.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -49,6 +50,7 @@ export default function ModuleSemelleBA() {
 
   const diam = DIAMETRES.filter(v => v >= 8 && v <= 25).map(v => [String(v), `HA${v}`]);
 
+  useVue3D("ba-semelle", { type, a, b, D, A: r?.A, B: r?.B, h: r?.h });
   return (
     <section id="ba-semelle" className="panel active">
       <div className="card">

@@ -2,6 +2,7 @@
 
 // Module Réservoir cylindrique en béton armé (paroi sous pression hydrostatique). Calculs dans lib/ba/reservoir.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerReservoir } from "../../../lib/ba/reservoir.js";
 import { CLASSES_BETON } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -35,6 +36,7 @@ export default function ModuleReservoirBA() {
   const r = useMemo(() => calculerReservoir({ R: +R, H: +H, t: +t, base, classe: +classe, fck: +fck, fyk: 500, c: +c, phi: +phi, phiV: +phiV, bande: +bande }),
     [R, H, t, base, classe, fck, c, phi, phiV, bande]);
 
+  useVue3D("ba-reservoir", { R, H, t, base });
   return (
     <section id="ba-reservoir" className="panel active">
       <div className="card">

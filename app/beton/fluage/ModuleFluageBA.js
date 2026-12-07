@@ -2,6 +2,7 @@
 
 // Module Fluage et retrait du béton. Calculs dans lib/ba/fluage.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerFluageRetrait } from "../../../lib/ba/fluage.js";
 import { CLASSES_BETON } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -43,6 +44,7 @@ export default function ModuleFluageBA() {
   const r = useMemo(() => calculerFluageRetrait({ fck: +fck, RH: +RH, Ac, u, t0: +t0, ts: +ts, t: +t, ciment, sigmaC: +sig }),
     [fck, RH, Ac, u, t0, ts, t, ciment, sig]);
 
+  useVue3D("ba-fluage", { b, h, RH, fck });
   return (
     <section id="ba-fluage" className="panel active">
       <div className="card">

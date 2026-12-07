@@ -2,6 +2,7 @@
 
 // Module Radier général plat (panneau intérieur). Calculs dans lib/ba/radier.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerRadier } from "../../../lib/ba/radier.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -19,6 +20,7 @@ export default function ModuleRadierBA() {
   const r = useMemo(() => calculerRadier({ lx: +lx, ly: +ly, NG: +NG, NQ: +NQ, c1: +c1, c2: +c2, h: +h, sigmaAdm: +sig, fck: +fck, fyk: 500,
     c: +c, phi: +phi, phiW: +phiW }), [lx, ly, NG, NQ, c1, c2, h, sig, fck, c, phi, phiW]);
 
+  useVue3D("ba-radier", { lx, ly, h, c1, c2 });
   return (
     <section id="ba-radier" className="panel active">
       <div className="card">

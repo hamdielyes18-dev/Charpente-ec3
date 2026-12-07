@@ -2,6 +2,7 @@
 
 // Module Mur de soutènement en T renversé. Calculs dans lib/ba/mur.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerMur, predimensionner } from "../../../lib/ba/mur.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -95,6 +96,7 @@ export default function ModuleMurBA() {
 
   const diam = DIAMETRES.filter(v => v >= 8 && v <= 25).map(v => [String(v), `HA${v}`]);
 
+  useVue3D("ba-mur", { H, et, eb, hs, Lp, Lt });
   return (
     <section id="ba-mur" className="panel active">
       <div className="card">

@@ -2,6 +2,7 @@
 
 // Module Poutre en React. Les calculs sont dans lib/ec3/poutre.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D, geo } from "../../vue3d-donnees.js";
 import { SECTIONS as PROFILS, NB_LAMINES } from "../../../lib/ec3/tubes.js";
 import { calculerPoutre, LIMITES_FLECHE, APPUIS, NOMS_SCHEMAS } from "../../../lib/ec3/poutre.js";
 import { fmt } from "../../../lib/format.js";
@@ -63,6 +64,7 @@ export default function ModulePoutre() {
   const modifier = (id, champ, val) => setCharges(cs => cs.map(c => c.id === id ? { ...c, [champ]: val } : c));
   const supprimer = id => setCharges(cs => cs.filter(c => c.id !== id));
 
+  useVue3D("poutre", { profil: geo(PROFILS[+profil]), L, appuis, nCharges: charges.length });
   return (
     <section id="poutre" className="panel active">
       <div className="card">

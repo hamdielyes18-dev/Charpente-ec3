@@ -2,6 +2,7 @@
 
 // Module Poteau en béton armé. Les calculs sont dans lib/ba/poteau.js ; ce composant ne fait que la saisie et l'affichage.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPoteauBA, courbeInteraction } from "../../../lib/ba/poteau.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { PIEDS, TETES, longueurFlambement } from "../../../lib/ec3/poteau.js";
@@ -84,6 +85,7 @@ export default function ModulePoteauBA() {
   const kY = longueurFlambement(appuis.y.pied, appuis.y.tete), kZ = longueurFlambement(appuis.z.pied, appuis.z.tete);
   const diam = DIAMETRES.map(v => [String(v), `HA${v}`]);
 
+  useVue3D("ba-poteau", { b, h, L, c, phiL, phiT });
   return (
     <section id="ba-poteau" className="panel active">
       <div className="card">

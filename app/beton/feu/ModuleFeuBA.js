@@ -2,6 +2,7 @@
 
 // Module Résistance au feu par les méthodes tabulées (NF EN 1992-1-2). Calculs dans lib/ba/feu.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerFeu } from "../../../lib/ba/feu.js";
 import { CLASSES_BETON, aireBarres } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -26,6 +27,7 @@ export default function ModuleFeuBA() {
     : calculerFeu({ type, b: +pb, h: +ph, a: +a, l0fi: +l0, As, fck: +fck, fyk: 500, NEdfi: +NEdfi, NRd: +NRd, nBarres: +nb, e: +ex }),
   [type, b, bw, a, unLit, hs, sens, rap, pb, ph, l0, As, fck, NEdfi, NRd, nb, ex]);
 
+  useVue3D("ba-feu", { type, b, a, hs, pb, ph, l0 });
   return (
     <section id="ba-feu" className="panel active">
       <div className="card">

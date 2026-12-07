@@ -166,7 +166,7 @@ export default function Accueil() {
           </dl>
           </div>
           <figure className="hero-vue" style={{ margin: 0 }}>
-            <Vue3D module="portique" legende="portique de hangar sous vent" />
+            <Vue3D module="portique" legende="portique de hangar sous vent" sansCotes />
             <p>VUE 3D · PORTIQUE DE HANGAR SOUS VENT</p>
           </figure>
         </div>

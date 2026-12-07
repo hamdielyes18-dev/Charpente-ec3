@@ -2,6 +2,7 @@
 
 // Module Poteau circulaire. Calculs dans lib/ba/poteauCirculaire.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPoteauCirculaire } from "../../../lib/ba/poteauCirculaire.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -75,6 +76,7 @@ export default function ModulePoteauCirculaireBA() {
   const diam = DIAMETRES.filter(v => v >= 6 && v <= 32).map(v => [String(v), `HA${v}`]);
   const so = r.erreur ? null : r.choix.so;
 
+  useVue3D("ba-poteau-circ", { D, L, c, phiL, nb: r?.choix?.n ?? nImp });
   return (
     <section id="ba-poteau-circ" className="panel active">
       <div className="card">

@@ -94,7 +94,9 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 
 | Point | Statut | Remarque |
 |---|---|---|
-| Vues 3D des modules | Illustratives | schémas de principe, non liés aux données saisies ni aux résultats (proportions arbitraires) |
+| Vues 3D des modules | Reliées aux saisies | dimensions principales à l'échelle (portées, sections, profilés, nombres d'éléments) ; contrôlé dans le navigateur : les 44 vues changent quand une donnée change |
+| Armatures, cadres, soudures dans les vues 3D | À vérifier | épaisseur minimale d'affichage (non à l'échelle) ; nombre et espacement des cadres et des barres indicatifs, pas ceux du calcul |
+| Scènes sans donnée géométrique saisie (charges neige-vent, descente de charges, fluage, feu) | Illustratives | bâtiment ou élément type ; seules les valeurs rappelées dans la légende viennent du module |
 
 ## Assistant Eurocodes
 

@@ -2,6 +2,7 @@
 
 // Module Portance d'une fondation superficielle (EN 1997-1 annexe D). Calculs dans lib/ba/portance.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerPortance } from "../../../lib/ba/portance.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
@@ -16,6 +17,7 @@ export default function ModulePortanceBA() {
   const r = useMemo(() => calculerPortance({ B: +B, L: +L, D: +D, eB: +eB, eL: 0, V: +V, H: +H, mode, phi: +phi, c: +c, cu: +cu,
     gamma: +gamma, nappe: nappe === "oui", gammaRdv: +gRdv }), [B, L, D, eB, V, H, mode, phi, c, cu, gamma, nappe, gRdv]);
 
+  useVue3D("ba-portance", { B, L, D, mode });
   return (
     <section id="ba-portance" className="panel active">
       <div className="card">

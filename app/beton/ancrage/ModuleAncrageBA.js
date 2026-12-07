@@ -2,6 +2,7 @@
 
 // Module Ancrages et recouvrements. Calculs dans lib/ba/ancrage.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerAncrage } from "../../../lib/ba/ancrage.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -43,6 +44,7 @@ export default function ModuleAncrageBA() {
   const diam = DIAMETRES.map(v => [String(v), `HA${v}`]);
   const T = traction === "1";
 
+  useVue3D("ba-ancrage", { phi, forme, lbd: r?.lbd });
   return (
     <section id="ba-ancrage" className="panel active">
       <div className="card">

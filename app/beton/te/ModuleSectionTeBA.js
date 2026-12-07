@@ -2,6 +2,7 @@
 
 // Module Section en Té. Calculs dans lib/ba/sectionTe.js.
 import { useMemo, useRef, useState } from "react";
+import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerSectionTe, SURFACES, L0 } from "../../../lib/ba/sectionTe.js";
 import { CLASSES_BETON, DIAMETRES, aireBarres } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
@@ -69,6 +70,7 @@ export default function ModuleSectionTeBA() {
   const nBarres = r.erreur ? 0 : Math.max(2, Math.ceil(r.AsRetenu / aireBarres(1, +phiL) - 1e-9));
   const cm2m = v => `${fmt(v * 10, 2)} cm²/m`;
 
+  useVue3D("ba-te", { bw, h, hf, beff: r?.beff ?? beff, L, phiL });
   return (
     <section id="ba-te" className="panel active">
       <div className="card">

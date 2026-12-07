@@ -94,7 +94,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
                 <div className="bandeau-sur">{titre}</div>
                 <h2>{actif?.titre}</h2>
                 <div className="sub"><span>{sousTitre}</span></div>
-                <p className="bandeau-note">Vue 3D de principe : elle illustre l'élément, sans reprendre les valeurs saisies.</p>
+                <p className="bandeau-note">Vue 3D à l'échelle, redessinée à chaque saisie (dimensions, profilé, nombre d'éléments). Les très petites pièces gardent une épaisseur minimale pour rester visibles.</p>
               </div>
             </section>
             <div className="plateau">
