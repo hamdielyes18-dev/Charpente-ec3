@@ -117,6 +117,18 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Assemblage : section nette, cisaillement de bloc, effet de levier | Non traité | |
 | Poteau acier : effort tranchant ; portique : jarrets et assemblages | Non traité | |
 
+## Planchers préfabriqués et couverture
+
+| Point | Statut |
+|---|---|
+| Valeurs Rector reprises du DTA 3.1/21-1049 (V2) ; à recontrôler à chaque révision du DTA | À vérifier |
+| Flèche active des poutrelles non recalculée : portée limite du tableau 2 valable seulement pour G<sub>2</sub> ≤ 1,4 et Q ≤ 1,5 kN/m² | À vérifier |
+| Effort tranchant des poutrelles : min(V<sub>wu</sub> ; V<sub>cu</sub> ; V<sub>pu</sub>), prudent | À vérifier |
+| Poids indicatifs des montages génériques et des dalles alvéolées (G<sub>0</sub> dalles Rector = poids + clavetage) | À vérifier |
+| Prédalle : β = 1, σ<sub>n</sub> = 0 à l'interface ; phase provisoire à justifier par le fabricant | À vérifier |
+| Couverture : coefficients élastiques sans redistribution ; flèche limite et fixations selon NF DTU 40.35 / Avis Technique | À vérifier |
+| Bibliothèques : informations publiques, liste non exhaustive, liens à recontrôler | À vérifier |
+
 ## Actions
 
 | Point | Statut | Remarque |

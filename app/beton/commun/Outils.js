@@ -32,7 +32,7 @@ export function TableVerifs({ id, verifs }) {
       <table id={id}>
         <thead><tr><th>Vérification</th><th>Sollicitation</th><th>Résistance / limite</th><th>Taux</th><th></th></tr></thead>
         <tbody>{verifs.map(v => (
-          <LigneVerif key={v.cle} nom={<><Indices t={v.nom} /><div className="hint">{v.ref}</div></>} taux={v.taux}
+          <LigneVerif key={v.cle} nom={<><Indices t={v.nom} /><div className="hint"><Indices t={v.ref} /></div></>} taux={v.taux}
             sol={unite(v.sol, v.unite)} res={unite(v.res, v.unite)} />
         ))}</tbody>
       </table>

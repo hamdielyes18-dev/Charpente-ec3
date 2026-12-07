@@ -191,3 +191,12 @@ svg { max-width:100%; height:auto; }
 .appui-cliquable .appui-zone { stroke: transparent; stroke-width: 1.5; transition: fill .15s, stroke .15s; }
 .appui-cliquable:hover .appui-zone, .appui-cliquable:focus-visible .appui-zone { fill: rgba(31, 95, 168, .10); stroke: #1f5fa8; stroke-dasharray: 4 3; }
 .appui-cliquable:focus { outline: none; }
+
+/* Bibliothèques de fabricants (planchers préfabriqués, couverture et bardage) */
+.biblio { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.biblio-fiche { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
+.biblio-fiche h3 { margin: 0 0 4px; font-size: 1rem; }
+.biblio-fiche ul, .biblio-liste { margin: 8px 0; padding-left: 18px; }
+.biblio-fiche li, .biblio-liste li { margin: 3px 0; font-size: .92rem; }
+.biblio-docs { border-top: 1px dashed var(--border); padding-top: 8px; font-size: .9rem; }
+.biblio-docs a, .biblio-liste a { word-break: break-word; }

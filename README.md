@@ -102,6 +102,13 @@ e1, e2 ≥ 1,2d0 et p1 ≥ 2,2d0 ; poinçonnement B_p,Rd = 0,6π·d_m·t·f_u/γ
 d'origine sont inchangés. Limites : catégorie A seulement, trou normal d0 = d + 2 mm, section nette, cisaillement de bloc et
 effet de levier non traités.
 
+## Module Couverture et bardage (`lib/ec3/couverture.js`, `lib/ec3/fournisseursCouverture.js`)
+
+- Bac acier (EN 1993-1-3) sur 1 à 4 travées et plus : moments en travée et sur appui, réaction sur appui intermédiaire, interaction moment – réaction (éq. 6.28c), arrachement des fixations, flèche ; résistances M<sub>Rd</sub>, R<sub>w,Rd</sub>, I<sub>eff</sub> de la fiche du profil.
+- Panneau sandwich (EN 14509) : comparaison aux charges admissibles du tableau du fabricant (ELS ou ELU).
+- Couverture : 1,35G + 1,5S et 1,0G − 1,5W ; bardage : ±1,5W. Charge transmise à la panne ou à la lisse.
+- Bibliothèque : ArcelorMittal Construction France (Arval), Joris Ide, Bacacier et Isocab (Kingspan) ; distributeurs (BigMat, Brico Dépôt, Castorama, Leroy Merlin / Yousteel, Hellopro) ; textes de référence.
+
 ## Module Eaux pluviales
 
 Migré sans changement de tableau ni de méthode : sections, diamètres et verdicts identiques à ceux du script d'origine sur
@@ -261,6 +268,13 @@ en compte.
 **À vérifier (dalle) :** moments de deux sens simplifiés (Navier + forfaitaire ; dalles d'angle, tables de plaques élastiques §5.4 ou éléments
 finis peuvent différer) ; condition q ≤ max(2g ; 5 kN/m²) ; fissuration non calculée (dispense §7.3.3 pour h ≤ 200 mm) ;
 poinçonnement sans armatures et sans trémies (module Poinçonnement pour ces cas) ; pas d'arrêts de barres ni d'ancrages.
+
+### Module Planchers préfabriqués (`lib/prefa/planchers.js`, `lib/prefa/gammes.js`)
+
+- **Poutrelles et entrevous** : valeurs d'utilisation par nervure du DTA Rector n° 3.1/21-1049 (V2, CSTB, valide jusqu'au 05/12/2032) pour les montages 12+4 et 16+4 Rectolight 2 et 20+4 RectoplastVS : M<sub>Rd,u</sub>, min(V<sub>wu</sub> ; V<sub>cu</sub> ; V<sub>pu</sub>), moments ELS caractéristique et quasi permanent, non-décompression hors XC1, portée limite du tableau 2. Contrôle : à la portée limite du DTA, le moment ELU calculé atteint 0,996 à 1,010 de M<sub>Rd,u</sub> lorsqu'il gouverne (test). Autres fabricants (KP1, SEAC…) : saisie des valeurs de la fiche.
+- **Prédalles BA** : flexion (§6.1), A<sub>s,min</sub>, tranchant sans armatures (v<sub>min</sub> de l'AN), cisaillement à l'interface (§6.2.5, β = 1, σ<sub>n</sub> = 0), élancement (§7.4.2), files d'étais à partir de la portée sans étai du fabricant.
+- **Dalles alvéolées** : poids des dalles Rector VSF / SCF (brochure, poids + clavetage), longueur maximale fabriquée ; M<sub>Rd</sub>, V<sub>Rd</sub> de la fiche.
+- Bibliothèque des fabricants français (KP1, Rector, SEAC, Soprel, Strudal, Elidal) avec liens vers les documents. Le tableau de prédimensionnement KP1 n'est pas recopié.
 
 ### Module Poinçonnement (`lib/ba/poinconnement.js`)
 
