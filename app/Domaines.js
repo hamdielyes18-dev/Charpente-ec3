@@ -2,7 +2,9 @@
 
 // Accueil : les domaines (actions, charpente métallique, béton armé, géotechnique, bois, hydraulique) ; un clic sur un domaine affiche ses éléments à
 // calculer. Liens natifs /<rubrique>#module (l'ancre ouvre l'onglet au chargement).
-import { useState } from "react";
+// À l'ouverture d'un domaine, la page défile directement jusqu'à ses éléments (le titre du groupe en haut de l'écran) ;
+// le bouton « Tous les domaines » ramène aux cartes des domaines.
+import { useEffect, useRef, useState } from "react";
 import { DOMAINES } from "./domaines-data.js";
 
 // Icônes au trait (24×24), couleur héritée
@@ -90,10 +92,25 @@ function Carte({ m, href }) {
 
 export default function Domaines() {
   const [ouvert, setOuvert] = useState(null);
+  const refElements = useRef(null), refTitre = useRef(null), refDomaines = useRef(null);
   const d = DOMAINES.find(x => x.id === ouvert);
+  const doux = () => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+  const allerA = el => { if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: doux() }); };
+
+  // Défilement direct vers les éléments du domaine ouvert ; le focus passe au titre (lecteurs d'écran, clavier)
+  useEffect(() => {
+    if (!ouvert) return;
+    allerA(refElements.current);
+    refTitre.current?.focus({ preventScroll: true });
+  }, [ouvert]);
+  const retour = () => {
+    const bouton = document.getElementById(`domaine-${ouvert}`);
+    allerA(refDomaines.current);
+    bouton?.focus({ preventScroll: true });
+  };
   return (
     <>
-      <div className="domaines">
+      <div className="domaines" ref={refDomaines}>
         {DOMAINES.map(x => {
           const prets = x.modules.filter(m => m.pret).length;
           return (
@@ -111,10 +128,13 @@ export default function Domaines() {
           );
         })}
       </div>
-      <div id="elements" aria-live="polite">
+      <div id="elements" aria-live="polite" ref={refElements}>
         {d && (
           <div className="groupe">
-            <h3 className="titre-groupe">{d.titre} : éléments à calculer</h3>
+            <div className="tete-groupe">
+              <h3 className="titre-groupe" ref={refTitre} tabIndex={-1}>{d.titre} : éléments à calculer</h3>
+              <button type="button" className="retour-domaines" onClick={retour}><span aria-hidden="true">↑</span> Tous les domaines</button>
+            </div>
             <nav className="grille" aria-label={`Éléments de ${d.titre.toLowerCase()}`}>
               {d.modules.map(m => <Carte key={m.id} m={m} href={`${d.chemin}#${m.id}`} />)}
             </nav>

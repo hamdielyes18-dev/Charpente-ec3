@@ -90,7 +90,11 @@ html, body { margin:0; color-scheme:light; }
 .accueil div.module p { margin:0; font-size:.9rem; line-height:1.5; }
 .accueil div.module .icone { background:#eef1f5; color:var(--discret); }
 .accueil .groupe + .groupe { margin-top:48px; }
-.accueil .groupe h3.titre-groupe { margin:0 0 4px; font-size:1.2rem; }
+.accueil .groupe h3.titre-groupe { margin:0; font-size:1.2rem; outline:none; color:#fff; }
+.accueil .tete-groupe { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-bottom:14px; }
+.accueil .retour-domaines { font:inherit; font-size:.88rem; font-weight:600; color:#fff; background:rgba(92,200,255,.14); border:1px solid rgba(92,200,255,.55);
+  border-radius:999px; padding:6px 14px; cursor:pointer; }
+.accueil .retour-domaines:hover, .accueil .retour-domaines:focus-visible { background:rgba(92,200,255,.22); }
 .accueil .groupe p.texte-groupe { margin:0 0 18px; color:var(--discret); font-size:.93rem; }
 .accueil .domaines { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap:20px; margin-bottom:34px; }
 .accueil button.domaine { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left;
@@ -176,7 +180,7 @@ export default function Accueil() {
         <div className="section-tete">
           <div>
             <h2>Domaines de calcul</h2>
-            <p>Cliquez sur un domaine pour afficher ses éléments à calculer.</p>
+            <p>Cliquez sur un domaine pour accéder directement à ses éléments à calculer.</p>
           </div>
         </div>
         <Domaines />
