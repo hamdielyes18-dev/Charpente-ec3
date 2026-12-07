@@ -310,6 +310,16 @@ fissuration du parement non vérifiée.
   triangle) ; charges concentrées prises uniformes ; f_d sans majoration de compression localisée ; longueur d'appui
   selon le DTU 20.1 ; fissuration non vérifiée.
 
+### Module Semelle sur pieux (`lib/ba/semellePieux.js`)
+
+- Massif sur 2, 3 (triangle) ou 4 (carré) pieux sous poteau centré, méthode des bielles : nœud supérieur à a/4, 0,3a
+  ou a√2/4 de l'axe (Blévot), H = (N/n)(R − r_a)/d, tirants de côté T = H/(2cos β).
+- Vérifications : 45° ≤ θ ≤ 55° ; nœud sous poteau N/(ab·sin²θ) ≤ ν'f_cd ; nœud sur pieu N/(n·A_p·sin²θ) ≤ 0,85ν'f_cd ;
+  charge par pieu avec le poids du massif.
+- Tests : `tests/ba-semelle-pieux.test.js` (on retrouve N(2e − a)/(8d), N(e√3 − 0,9a)/(9√3·d), N(2e − a)/(16d)).
+- **À vérifier :** limites des nœuds sans effet du confinement, domaine de θ, poteau carré min(a ; b) pour 3 et 4 pieux ;
+  moments, ancrages, armatures de répartition (§9.8.1), poinçonnement et portance des pieux non traités.
+
 ### Module Voiles de contreventement (`lib/ba/voile.js`)
 
 - Voile rectangulaire l_w × t (l_w ≥ 4t, sinon module Poteau), section de base ; N_Ed,max et N_Ed,min ; efforts

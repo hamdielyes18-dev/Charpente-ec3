@@ -10,6 +10,7 @@ import ModuleEscalierBA from "./escalier/ModuleEscalierBA.js";
 import ModuleBalconBA from "./balcon/ModuleBalconBA.js";
 import ModuleCorbeauBA from "./corbeau/ModuleCorbeauBA.js";
 import ModuleLinteauBA from "./linteau/ModuleLinteauBA.js";
+import ModuleSemellePieuxBA from "./pieux/ModuleSemellePieuxBA.js";
 import ModulePoteauCirculaireBA from "./poteau/ModulePoteauCirculaireBA.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModuleSectionTeBA from "./te/ModuleSectionTeBA.js";
@@ -36,6 +37,7 @@ export const ONGLETS_BA = [
   { id: "ba-linteau", titre: "Linteau", Module: ModuleLinteauBA },
   { id: "ba-voile", titre: "Voile", Module: ModuleVoileBA },
   { id: "ba-semelle", titre: "Fondations", Module: ModuleSemelleBA },
+  { id: "ba-pieux", titre: "Semelle sur pieux", Module: ModuleSemellePieuxBA },
   { id: "ba-mur", titre: "Mur de soutènement", Module: ModuleMurBA },
   { id: "ba-ancrage", titre: "Ancrages", Module: ModuleAncrageBA },
   { id: "ba-enrobage", titre: "Enrobage", Module: ModuleEnrobageBA },
