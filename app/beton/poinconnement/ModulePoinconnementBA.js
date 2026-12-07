@@ -86,15 +86,15 @@ export default function ModulePoinconnementBA() {
   const [Asx, setAsx] = useState("1000"), [Asy, setAsy] = useState("1000"), [fck, setFck] = useState("25");
   const [VEd, setVEd] = useState("600"), [p, setP] = useState("0"), [sigmaCp, setSigmaCp] = useState("0");
   const [betaMode, setBetaMode] = useState("forfait"), [beta, setBeta] = useState("1.15"), [MEd, setMEd] = useState("0");
-  const [coefMax, setCoefMax] = useState("0.4"), [phiW, setPhiW] = useState("10"), [brins, setBrins] = useState("1");
+  const [coefMax, setCoefMax] = useState("0.4"), [kmax, setKmax] = useState("1.5"), [phiW, setPhiW] = useState("10"), [brins, setBrins] = useState("1");
   const [tr, setTr] = useState(false), [tx1, setTx1] = useState("700"), [tx2, setTx2] = useState("1300"), [ty1, setTy1] = useState("-300"), [ty2, setTy2] = useState("300");
   const refResultats = useRef(null), refDetail = useRef(null);
 
   const r = useMemo(() => calculerPoinconnement({
     forme, position, c1: +c1, c2: +c2, D: +D, h: +h, dx: +dx, dy: +dy, Asx: +Asx, Asy: +Asy, fck: +fck, fyk: 500,
-    VEd: +VEd, p: +p, sigmaCp: +sigmaCp, betaMode, beta: +beta, MEd: +MEd, coefMax: +coefMax, phiW: +phiW, brins: +brins,
+    VEd: +VEd, p: +p, sigmaCp: +sigmaCp, betaMode, beta: +beta, MEd: +MEd, coefMax: +coefMax, kmax: +kmax, phiW: +phiW, brins: +brins,
     tremie: tr ? { x1: +tx1, x2: +tx2, y1: +ty1, y2: +ty2 } : null,
-  }), [forme, position, c1, c2, D, h, dx, dy, Asx, Asy, fck, VEd, p, sigmaCp, betaMode, beta, MEd, coefMax, phiW, brins, tr, tx1, tx2, ty1, ty2]);
+  }), [forme, position, c1, c2, D, h, dx, dy, Asx, Asy, fck, VEd, p, sigmaCp, betaMode, beta, MEd, coefMax, kmax, phiW, brins, tr, tx1, tx2, ty1, ty2]);
 
   const circ = forme === "circulaire";
   const a = r.armatures;
@@ -140,6 +140,8 @@ export default function ModulePoinconnementBA() {
             aide="0 pour une dalle de béton armé sans effort normal." />
           <Choix id="bpo-max" label={<>Limite v<sub>Rd,max</sub> au nu</>} valeur={coefMax} onChange={setCoefMax}
             options={[["0.4", "0,4·ν·fcd (EN 1992-1-1/A1:2014)"], ["0.5", "0,5·ν·fcd (EN 1992-1-1:2004)"]]} />
+          <Choix id="bpo-kmax" label={<>Plafond k<sub>max</sub> avec armatures</>} valeur={kmax} onChange={setKmax}
+            options={[["1.5", "1,5 (valeur recommandée, A1:2014)"], ["2.5", "2,5 (AN française 2016, à confirmer)"]]} />
           <Choix id="bpo-phiw" label="Armatures de poinçonnement" valeur={phiW} onChange={setPhiW} options={[6, 8, 10, 12, 14].map(v => [String(v), `HA${v}`])} />
           <Choix id="bpo-brins" label="Type" valeur={brins} onChange={setBrins} options={[["1", "Épingles (1 branche)"], ["2", "Étriers (2 branches)"]]} />
         </div>
@@ -216,8 +218,9 @@ export default function ModulePoinconnementBA() {
       </div>
 
       <div className="note">
-        <strong>À vérifier :</strong> v<sub>Rd,max</sub> au nu pris à 0,4·ν·f<sub>cd</sub> par défaut (amendement A1:2014 ; 0,5 dans la version
-        2004, utilisée par le module Dalle) et k<sub>max</sub> = 1,5 : contrôlez les valeurs de l'annexe nationale applicable. β forfaitaire
+        <strong>À vérifier :</strong> v<sub>Rd,max</sub> au nu : l'AN française renvoie à la valeur recommandée, qui est 0,4·ν·f<sub>cd</sub> depuis
+        l'amendement A1:2014 (0,5 dans le texte de 2004) ; valeur commune avec le module Dalle. k<sub>max</sub> : 1,5 (valeur
+        recommandée) par défaut ; une compilation non officielle de l'AN 2016 indique 2,5, non confirmée sur le texte AFNOR. β forfaitaire
         (1,15 / 1,4 / 1,5) réservé aux structures contreventées dont les travées adjacentes ne diffèrent pas de plus de 25 %. Bord libre supposé au
         nu du poteau ; pour une rive, le contour réduit u<sub>1</sub>* (6.39 à 6.46) n'est pas utilisé. Trémie : demi-droites tangentes issues du
         centre du poteau (côté sécurité : l'EC2 permet de remplacer l<sub>2</sub> par √(l<sub>1</sub>l<sub>2</sub>) si l<sub>1</sub> &gt; l<sub>2</sub>),

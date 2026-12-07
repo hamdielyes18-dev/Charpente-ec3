@@ -44,8 +44,8 @@ export default function ModuleDescenteBA() {
         <h2>1. Niveaux (du haut vers le bas)</h2>
         <div className="grid">
           <div>
-            <label htmlFor="bd-k">Coefficient de continuité k</label>
-            <select id="bd-k" value={k} onChange={e => setK(e.target.value)}>
+            <label htmlFor="bdc-k">Coefficient de continuité k</label>
+            <select id="bdc-k" value={k} onChange={e => setK(e.target.value)}>
               <option value="1">1,00 — appuis de rive, travées isostatiques</option>
               <option value="1.1">1,10 — appuis intermédiaires (3 travées et plus)</option>
               <option value="1.15">1,15 — appui central d'une poutre à 2 travées</option>
@@ -53,8 +53,8 @@ export default function ModuleDescenteBA() {
             <div className="hint">Majoration des charges reprises par le plancher (pratique française).</div>
           </div>
           <div>
-            <label htmlFor="bd-deg">Dégression des charges d'exploitation</label>
-            <select id="bd-deg" value={deg} onChange={e => setDeg(e.target.value)}>
+            <label htmlFor="bdc-deg">Dégression des charges d'exploitation</label>
+            <select id="bdc-deg" value={deg} onChange={e => setDeg(e.target.value)}>
               <option value="en">EN 1991-1-1 : α_n = (2 + (n − 2)ψ0)/n, ψ0 = 0,7</option>
               <option value="an">Annexe nationale : α_n = 0,5 + 1,36/n (à vérifier)</option>
               <option value="manuelle">Coefficient saisi par niveau</option>
@@ -64,7 +64,7 @@ export default function ModuleDescenteBA() {
           </div>
         </div>
         <div style={{ overflowX: "auto", marginTop: 12 }}>
-          <table id="bd-saisie" style={{ fontSize: ".82rem" }}>
+          <table id="bdc-saisie" style={{ fontSize: ".82rem" }}>
             <thead>
               <tr><th rowSpan={2}>Niveau</th><th rowSpan={2}>Usage</th><th colSpan={6}>Plancher (aire tributaire l<sub>x</sub> × l<sub>y</sub>)</th>
                 <th colSpan={3}>Poutre // x (m)</th><th colSpan={3}>Poutre // y (m)</th><th colSpan={3}>Poteau sous le niveau (m)</th>
@@ -77,7 +77,7 @@ export default function ModuleDescenteBA() {
                 <td><select aria-label="Catégorie d'usage" value={n.cat} onChange={e => maj(i, "cat", e.target.value)} style={{ width: 150, padding: "3px 4px" }}>
                   {CATEGORIES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></td>
                 {COLS.map(([c, t]) => (
-                  <td key={c}><input type="number" aria-label={`${n.nom} ${typeof t === "string" ? t : c}`} id={`bd-${i}-${c}`} value={n[c]} min="0" step="0.05"
+                  <td key={c}><input type="number" aria-label={`${n.nom} ${typeof t === "string" ? t : c}`} id={`bdc-${i}-${c}`} value={n[c]} min="0" step="0.05"
                     onChange={e => maj(i, c, e.target.value)} style={cellule} /></td>
                 ))}
                 {deg === "manuelle" && <td><input type="number" aria-label={`${n.nom} α`} value={n.an} min="0.5" max="1" step="0.05"
@@ -88,7 +88,7 @@ export default function ModuleDescenteBA() {
           </table>
         </div>
         <div className="actions" style={{ marginTop: 10 }}>
-          <button type="button" id="bd-ajouter" className="copy" onClick={ajouter}>Ajouter un niveau en dessous</button>
+          <button type="button" id="bdc-ajouter" className="copy" onClick={ajouter}>Ajouter un niveau en dessous</button>
         </div>
         <div className="hint" style={{ marginTop: 8 }}>
           Béton 25 kN/m³. Poutres : seule la retombée sous la dalle (h − e) est comptée ; longueur nulle s'il n'y en a pas.
@@ -101,12 +101,12 @@ export default function ModuleDescenteBA() {
         <h2>2. Résultats</h2>
         {r.erreur
           ? <div className="verdict ko"><span>✖</span><div>{r.erreur}</div></div>
-          : <div className="verdict ok" id="bd-verdict"><span>↓</span><div>
+          : <div className="verdict ok" id="bdc-verdict"><span>↓</span><div>
             Pied du poteau ({r.lignes[r.lignes.length - 1].nom}) : N<sub>Ed</sub> = {fmt(r.NEd, 1)} kN (ELU) ; N<sub>ser</sub> = {fmt(r.Nser, 1)} kN (ELS)
             <small>G = {fmt(r.G, 1)} kN ; Q = {fmt(r.Q, 1)} kN après dégression — à reporter dans les modules Poteau et Fondations</small></div></div>}
         {!r.erreur && (
           <div style={{ overflowX: "auto" }}>
-            <table id="bd-res">
+            <table id="bdc-res">
               <thead><tr><th>Niveau</th><th>G niveau</th><th>Q niveau</th><th>ΣG</th><th>ΣQ brut</th><th>{deg === "manuelle" ? "α saisi" : "n ; α_n"}</th>
                 <th>ΣQ retenu</th><th>N<sub>Ed</sub> (ELU)</th><th>N<sub>ser</sub></th><th>σ poteau</th></tr></thead>
               <tbody>{r.lignes.map((l, i) => (
@@ -126,7 +126,7 @@ export default function ModuleDescenteBA() {
       </div>
 
       <div className="card"><h2>Détail des calculs</h2>
-        <div id="bd-detail" ref={refDetail}>{!r.erreur && (
+        <div id="bdc-detail" ref={refDetail}>{!r.erreur && (
           <div className="formula">
             {r.lignes.map((l, i) => (
               <div key={i} style={{ marginBottom: 6 }}>

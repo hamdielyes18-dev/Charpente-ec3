@@ -52,7 +52,7 @@ export default function ModuleDalleBA() {
   const [fck, setFck] = useState("25"), [c, setC] = useState("25"), [phi, setPhi] = useState("10");
   const [bords, setBords] = useState({ x0: "appui", x1: "continu", y0: "appui", y1: "appui" });
   const [unSens, setUnSens] = useState(false);
-  const [poin, setPoin] = useState(false);
+  const [poin, setPoin] = useState(false), [coefMax, setCoefMax] = useState("0.4");
   const [VEd, setVEd] = useState("300"), [c1, setC1] = useState("300"), [c2, setC2] = useState("300"), [beta, setBeta] = useState("1.15");
   const refResultats = useRef(null), refDetail = useRef(null);
   const basculer = cle => setBords(b => ({ ...b, [cle]: b[cle] === "continu" ? "appui" : "continu" }));
@@ -60,8 +60,8 @@ export default function ModuleDalleBA() {
   const r = useMemo(() => calculerDalle({
     lx: nombre(lx), ly: nombre(ly), h: nombre(h), g: nombre(g), q: nombre(q), poidsPropre: pp, fck: nombre(fck), fyk: 500,
     c: nombre(c), phi: nombre(phi), bords, unSens,
-    poinconnement: poin ? { VEd: nombre(VEd), c1: nombre(c1), c2: nombre(c2), beta: nombre(beta) } : null,
-  }), [lx, ly, h, g, q, pp, fck, c, phi, bords, unSens, poin, VEd, c1, c2, beta]);
+    poinconnement: poin ? { VEd: nombre(VEd), c1: nombre(c1), c2: nombre(c2), beta: nombre(beta), coefMax: nombre(coefMax) } : null,
+  }), [lx, ly, h, g, q, pp, fck, c, phi, bords, unSens, poin, VEd, c1, c2, beta, coefMax]);
 
   const diam = DIAMETRES.filter(v => v >= 6 && v <= 16).map(v => [String(v), `HA${v}`]);
   // après permutation des portées, la rive x0 du calcul est la rive y0 saisie (et ainsi de suite)
@@ -110,7 +110,8 @@ export default function ModuleDalleBA() {
       <div className="card">
         <h2>3. Poinçonnement (facultatif)</h2>
         <label className="case" style={{ fontSize: ".88rem" }}><input id="bd-poin" type="checkbox" checked={poin} onChange={e => setPoin(e.target.checked)} />
-          {" "}<span>Vérifier le poinçonnement sous un poteau ou une charge localisée intérieure</span></label>
+          {" "}<span>Vérifier le poinçonnement sous une charge localisée intérieure (aciers inférieurs tendus ; poteau
+          porteur, rive, angle, trémie, armatures : module Poinçonnement)</span></label>
         {poin && (
           <div className="grid" style={{ marginTop: 10 }}>
             <Champ id="bd-V" label={<>Réaction d'appui V<sub>Ed</sub> (kN, ELU)</>} valeur={VEd} onChange={setVEd} min="0" step="10" />
@@ -118,6 +119,14 @@ export default function ModuleDalleBA() {
             <Champ id="bd-c2" label={<>Dimension c<sub>2</sub> (mm)</>} valeur={c2} onChange={setC2} min="50" step="10" />
             <Champ id="bd-beta" label="Coefficient d'excentricité β" valeur={beta} onChange={setBeta} min="1" step="0.05"
               aide="Valeurs approchées (fig. 6.21N) : 1,15 poteau intérieur ; 1,4 de rive ; 1,5 d'angle." />
+            <div>
+              <label htmlFor="bd-max">Limite v<sub>Rd,max</sub> au nu</label>
+              <select id="bd-max" value={coefMax} onChange={e => setCoefMax(e.target.value)}>
+                <option value="0.4">0,4·ν·fcd (EN 1992-1-1/A1:2014)</option>
+                <option value="0.5">0,5·ν·fcd (EN 1992-1-1:2004)</option>
+              </select>
+              <div className="hint">Même réglage et même calcul que le module Poinçonnement.</div>
+            </div>
           </div>
         )}
       </div>
@@ -195,7 +204,7 @@ export default function ModuleDalleBA() {
               ρ<sub>l</sub> = √(ρ<sub>x</sub>·ρ<sub>y</sub>) = {fmt(r.poin.rhoP * 100, 3)} %<br />
               v<sub>Rd,c</sub> = max(0,12·k·(100ρ<sub>l</sub>f<sub>ck</sub>)<sup>1/3</sup> ; 0,035·k<sup>3/2</sup>·√f<sub>ck</sub>) = <strong>{fmt(r.poin.vRdc, 3)} MPa</strong> ;
               v<sub>Ed</sub> = β·V<sub>Ed</sub>/(u<sub>1</sub>·d) = <strong>{fmt(r.poin.vEd, 3)} MPa</strong><br />
-              Au nu : v<sub>Ed,0</sub> = {fmt(r.poin.vEd0, 3)} MPa ≤ v<sub>Rd,max</sub> = 0,5·ν·f<sub>cd</sub> = {fmt(r.poin.vRdMax, 3)} MPa (ν = {fmt(r.poin.nu, 3)})
+              Au nu : v<sub>Ed,0</sub> = {fmt(r.poin.vEd0, 3)} MPa ≤ v<sub>Rd,max</sub> = {String(r.poin.coefMax).replace(".", ",")}·ν·f<sub>cd</sub> = {fmt(r.poin.vRdMax, 3)} MPa (ν = {fmt(r.poin.nu, 3)})
             </>}
           </div>
         )}</div>
@@ -207,8 +216,8 @@ export default function ModuleDalleBA() {
         coefficients de l'annexe F du BAEL ou un calcul aux éléments finis peuvent donner des valeurs différentes, en particulier pour les
         dalles d'angle ; la condition q ≤ max(2g ; 5 kN/m²) de la méthode forfaitaire est à vérifier. Effort tranchant sans armatures
         avec le v<sub>min</sub> des dalles de l'AN française. Flèche vérifiée par l'élancement limite (§7.4.2) et non par un calcul explicite, avec ρ pris au moins égal à ρ<sub>0</sub> (choix prudent pour les dalles peu armées) ;
-        maîtrise de la fissuration non calculée (dispensée pour h ≤ 200 mm avec A<sub>s,min</sub>, §7.3.3(1)). Poinçonnement sans armatures
-        spécifiques, v<sub>min</sub> recommandé (0,035k<sup>3/2</sup>√f<sub>ck</sub>), β forfaitaire ; trémies proches et ouvertures non prises en compte.
+        maîtrise de la fissuration non calculée (dispensée pour h ≤ 200 mm avec A<sub>s,min</sub>, §7.3.3(1)). Poinçonnement calculé par
+        la fonction du module Poinçonnement (sans armatures spécifiques, v<sub>min</sub> = 0,035k<sup>3/2</sup>√f<sub>ck</sub>, β saisi, charge intérieure) ; trémies et rives : module Poinçonnement.
         Planchers à corps creux : épaisseur indicative seulement.
       </div>
     </section>

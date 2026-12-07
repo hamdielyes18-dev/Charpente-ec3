@@ -107,7 +107,9 @@ test("poinçonnement (§6.4) : contour u1 à 2d, calcul à la main", () => {
   const rho = Math.sqrt(r.travX.AsProv / (1000 * r.dx) * r.travY.AsProv / (1000 * r.dy));
   proche(p.vRdc, Math.max(0.12 * k * (100 * rho * 30) ** (1 / 3), 0.035 * k ** 1.5 * Math.sqrt(30)), 1e-12, "v_Rd,c");
   proche(p.vEd, 1.15 * 450e3 / (p.u1 * deff), 1e-12, "v_Ed = β·V/(u1·d)");
-  proche(p.vRdMax, 0.5 * 0.6 * (1 - 30 / 250) * 20, 1e-12, "v_Rd,max = 0,5·ν·fcd");
+  proche(p.vRdMax, 0.4 * 0.6 * (1 - 30 / 250) * 20, 1e-12, "v_Rd,max = 0,4·ν·fcd (défaut harmonisé)");
+  const r5 = calculerDalle({ ...d, poinconnement: { ...d.poinconnement, coefMax: 0.5 } });
+  proche(r5.poin.vRdMax, 0.5 * 0.6 * (1 - 30 / 250) * 20, 1e-12, "v_Rd,max = 0,5·ν·fcd (option)");
   assert.ok(r.verifs.some(v => v.cle === "poin"));
   // effort excessif
   const t = calculerDalle({ ...d, poinconnement: { ...d.poinconnement, VEd: 2000 } });
