@@ -200,6 +200,19 @@ en compte.
 finis peuvent différer) ; condition q ≤ max(2g ; 5 kN/m²) ; fissuration non calculée (dispense §7.3.3 pour h ≤ 200 mm) ;
 poinçonnement sans armatures et sans trémies ; pas d'arrêts de barres ni d'ancrages.
 
+### Module Poinçonnement (`lib/ba/poinconnement.js`)
+
+- Poteau rectangulaire (intérieur, de rive, d'angle ; bord libre au nu) ou circulaire intérieur ; contours tracés
+  à la distance a du nu, longueur intégrée numériquement ; trémie à moins de 6d : partie masquée par les demi-droites
+  tangentes issues du centre (§6.4.2(3)), déduite de u_0, u_1 et u_out.
+- β forfaitaire (1,15 / 1,4 / 1,5), saisi, ou calculé (6.39, tableau 6.1 ; 6.42 pour un poteau circulaire).
+- v_Rd,c (6.47) avec v_min = 0,035k^1,5√f_ck et k1·σ_cp ; au nu v_Rd,max = 0,4νf_cd (A1:2014, ou 0,5) ;
+  armatures (6.52), f_ywd,ef = 250 + 0,25d ; u_out,ef (6.54) ; k_max = 1,5 ; s_r = 0,75d, premier cours à 0,5d ;
+  s_t ≤ 1,5d sur u_1 ; A_sw,min (9.11). Charge répartie facultative déduite à l'intérieur des contours.
+- Tests : `tests/ba-poinconnement.test.js` ; EGF 104, 105 et 146 dans `tests/validation-egf.test.js`.
+- **À vérifier :** valeurs de v_Rd,max et k_max selon l'annexe nationale ; contour réduit u_1* des poteaux de rive
+  non utilisé ; EGF place les armatures sur des cercles centrés (u_out ≈ cercle), nous suivons le contour réel.
+
 ### Module Fondations (`lib/ba/semelle.js`)
 
 - Semelle isolée sous poteau a × b ou semelle filante sous mur (par mètre) ; charges G, Q non pondérées et moment

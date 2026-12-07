@@ -17,6 +17,7 @@ const modulesBA = [
   { id: "ba-poteau", pret: true, titre: "Poteau", norme: "EN 1992-1-1", texte: "Flexion composée déviée, second ordre (courbure nominale), armatures longitudinales et cadres. Appuis au choix." },
   { id: "ba-poteau-circ", pret: true, titre: "Poteau circulaire", norme: "EN 1992-1-1", texte: "Section circulaire (parabole-rectangle), second ordre par la courbure nominale, nombre de barres et cerces." },
   { id: "ba-dalle", pret: true, titre: "Planchers et dalles", norme: "EN 1992-1-1", texte: "Dalle pleine portant dans un ou deux sens : épaisseur, ferraillage principal et de répartition, chapeaux, flèche, poinçonnement." },
+  { id: "ba-poinconnement", pret: true, titre: "Poinçonnement", norme: "EN 1992-1-1 §6.4", texte: "Poteaux intérieurs, de rive, d'angle ou circulaires, trémie voisine, coefficient β, armatures de poinçonnement et contour extérieur." },
   { id: "ba-voile", pret: true, titre: "Voiles de contreventement", norme: "EN 1992-1-1", texte: "Flexion composée dans le plan, potelets, ferraillage vertical et horizontal, compression hors plan ; efforts latéraux (vent, séisme)." },
   { id: "ba-semelle", pret: true, titre: "Fondations", norme: "EN 1992 · EN 1997", texte: "Semelles isolées et filantes : dimensions selon la contrainte admissible du sol, hauteur, aciers (bielles), poinçonnement, ancrage." },
   { id: "ba-mur", pret: true, titre: "Mur de soutènement", norme: "EN 1992 · EN 1997", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },

@@ -167,3 +167,41 @@ test("EGF 128 – effort tranchant et reprise de bétonnage (b_w = 0,25 m, d = 0
   // v0 = c·f_ctd + μ·σ_n : EGF 0,62519 MPa avec f_ctk,0,05 = 0,7 × 2,6 (f_ctm arrondi) ; nous f_ctm = 0,3·f_ck^(2/3)
   proche(r.reprise.v0, 0.62519, 0.015);
 });
+
+test("EGF 104 – poinçonnement, poteau rectangulaire intérieur 0,80 × 0,40 m, d = 0,17 m, σ_cp = 2,5 MPa", async () => {
+  const { calculerPoinconnement } = await import("../lib/ba/poinconnement.js");
+  // EGF : V'Ed = 908,162 kN (β = 1,15 et réduction déjà comprises) ; on entre V_Ed = 908,162/1,15 sans réduction
+  const r = calculerPoinconnement({ c1: 800, c2: 400, h: 200, dx: 170, dy: 170, Asx: 384.615, Asy: 492.958, fck: 25,
+    VEd: 908.162 / 1.15, sigmaCp: 2.5 });
+  const proche = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${a} au lieu de ${b}`);
+  proche(r.u1, 4536.28, 1e-5); proche(r.A1 / 1e6, 1.49917, 1e-5);
+  proche(r.vc, 0.44567, 1e-3); proche(r.vmin, 0.49497, 1e-4); proche(r.vRdc, 0.74497, 1e-4);
+  proche(r.vEd, 1.17764, 1e-4); proche(r.vRdMax, 3.6, 1e-9);
+  proche(r.armatures.fywdef, 292.5, 1e-9); proche(r.armatures.AswSr * 10, 63.99014, 1e-4);   // cm²/m
+  // au nu : EGF v_Ed0 = 2,363 MPa avec V_Ed non réduit = 964,1 kN
+  const r0 = calculerPoinconnement({ c1: 800, c2: 400, h: 200, dx: 170, dy: 170, Asx: 384.615, Asy: 492.958, fck: 25, VEd: 964.1 / 1.15 });
+  proche(r0.vEd0, 2.363, 1e-3);
+});
+
+test("EGF 105 – poinçonnement, poteau circulaire D = 1,45 m, d = 0,40 m, C35/45, V_Ed = 1,15 × 2,68 MN", async () => {
+  const { calculerPoinconnement } = await import("../lib/ba/poinconnement.js");
+  const r = calculerPoinconnement({ forme: "circulaire", D: 1450, h: 450, dx: 400, dy: 400, Asx: 1570, Asy: 1570, fck: 35, VEd: 2680 });
+  const proche = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${a} au lieu de ${b}`);
+  proche(r.u0, 4555.31, 1e-5); proche(r.u1, 9581.86, 1e-4);
+  proche(r.vEd0, 1.69143, 1e-4); proche(r.vRdMax, 4.816, 1e-4); proche(r.vEd, 0.80412, 1e-4);
+  proche(r.k, 1.70711, 1e-5); proche(r.rhoL, 0.003925, 1e-3); proche(r.vRdc, 0.49062, 1e-3); proche(r.vmin, 0.46184, 1e-4);
+  proche(r.uOut, 15704.65, 2e-3); proche(r.armatures.fywdef, 350, 1e-9); proche(r.armatures.AswSr * 10, 79.60415, 2e-3);
+});
+
+test("EGF 146 – poinçonnement avec trémie 1,07 × 1,07 m à 0,74 m du poteau 0,20 × 0,30 m, d = 0,20 m, C30/37", async () => {
+  const { calculerPoinconnement, contour } = await import("../lib/ba/poinconnement.js");
+  const proche = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${a} au lieu de ${b}`);
+  const g = { forme: "rectangulaire", position: "interieur", c1: 200, c2: 300 };
+  const t = { x1: 840, x2: 1910, y1: -535, y2: 535 };
+  proche(contour(g, 400).u - contour(g, 400, t).u, 607.88, 2e-3);      // Δu1
+  proche(contour(g, 0).u - contour(g, 0, t).u, 127.38, 7e-3);          // Δu0
+  const base = { c1: 200, c2: 300, h: 240, dx: 200, dy: 200, Asx: 1809 / 1.5, Asy: 1809 / 1.4, fck: 30, sigmaCp: 1.1, tremie: t };
+  const r = calculerPoinconnement({ ...base, VEd: 369.70616 });          // V_Ed,2 (transmission directe déduite par EGF)
+  proche(r.u1, 2905.4, 5e-4); proche(r.vRdc, 0.74731, 1e-4); proche(r.vEd, 0.73168, 1e-3);
+  proche(calculerPoinconnement({ ...base, VEd: 382.5576 }).vEd0, 2.52081, 2e-3);
+});

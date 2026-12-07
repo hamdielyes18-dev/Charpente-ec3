@@ -132,9 +132,9 @@ export default function ModuleSectionTeBA() {
       <div className="card" ref={refResultats}><h2>Résultats</h2>
         <div id="bt-verdict"><Verdict erreur={r.erreur} ok={r.ok} tauxMax={r.tauxMax} /></div>
         {!r.erreur && (<>
-          <div className="grid">
-            <div><CoupeTe r={r} /></div>
-            <div style={{ overflowX: "auto" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
+            <div style={{ flex: "1 1 280px", maxWidth: 400 }}><CoupeTe r={r} /></div>
+            <div style={{ flex: "2 1 360px", overflowX: "auto" }}>
               <table id="bt-arm">
                 <thead><tr><th>Armatures</th><th>Valeur</th></tr></thead>
                 <tbody>

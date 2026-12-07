@@ -11,6 +11,7 @@ import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModuleSectionTeBA from "./te/ModuleSectionTeBA.js";
 import ModulePoteauBA from "./poteau/ModulePoteauBA.js";
 import ModuleDalleBA from "./dalle/ModuleDalleBA.js";
+import ModulePoinconnementBA from "./poinconnement/ModulePoinconnementBA.js";
 import ModuleSemelleBA from "./semelle/ModuleSemelleBA.js";
 import ModuleMurBA from "./mur/ModuleMurBA.js";
 import ModuleVoileBA from "./voile/ModuleVoileBA.js";
@@ -22,6 +23,7 @@ export const ONGLETS_BA = [
   { id: "ba-poteau", titre: "Poteau", Module: ModulePoteauBA },
   { id: "ba-poteau-circ", titre: "Poteau circulaire", Module: ModulePoteauCirculaireBA },
   { id: "ba-dalle", titre: "Dalle", Module: ModuleDalleBA },
+  { id: "ba-poinconnement", titre: "Poinçonnement", Module: ModulePoinconnementBA },
   { id: "ba-voile", titre: "Voile", Module: ModuleVoileBA },
   { id: "ba-semelle", titre: "Fondations", Module: ModuleSemelleBA },
   { id: "ba-mur", titre: "Mur de soutènement", Module: ModuleMurBA },

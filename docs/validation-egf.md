@@ -7,6 +7,22 @@ automatiques sont dans `tests/validation-egf.test.js`.
 
 Légende : ✅ concordance (écart < 1 %), ≈ écart expliqué par une hypothèse différente, ⚠ divergence à arbitrer.
 
+## 104, 105 et 146 – Poinçonnement
+
+| Grandeur | EGF | Application | Écart |
+|---|---|---|---|
+| 104 : u_1 ; aire intérieure | 4,53628 m ; 1,49917 m² | identiques | 0 |
+| 104 : v_Rd,c (σ_cp = 2,5 MPa) ; v_Ed ; v_Rd,max | 0,74497 ; 1,17764 ; 3,6 MPa | identiques | 0 |
+| 104 : f_ywd,ef ; A_sw/s_r | 292,5 MPa ; 63,99 cm²/m | identiques | 0 |
+| 105 : u_0 ; u_1 ; v_Ed,0 ; v_Ed ; v_Rd,c | 4,555 ; 9,582 m ; 1,691 ; 0,804 ; 0,4906 MPa | identiques | < 0,1 % |
+| 105 : u_out ; A_sw/s_r | 15,705 m ; 79,60 cm²/m | identiques | < 0,2 % |
+| 146 : Δu_1 ; Δu_0 (trémie) | 0,6079 ; 0,1274 m | 0,6072 ; 0,1267 m | −0,1 % ; −0,6 % |
+| 146 : u_1 ; v_Rd,c ; v_Ed | 2,9054 m ; 0,7473 ; 0,7317 MPa | 2,9061 m ; 0,7473 ; 0,7315 MPa | < 0,1 % |
+
+EGF calcule V_Ed à partir de l'aire reprise (coefficient de continuité, dégression α_A) ; l'application demande V_Ed
+directement. Pour un poteau rectangulaire armé, EGF assimile le contour extérieur à un cercle (r_out = u_out/2π) et limite
+s_r à 0,6d ; nous suivons le contour réel et s_r = 0,75d (§9.4.3(1)).
+
 ## 108 – Plaque de Navier
 
 | Grandeur | EGF | Nous | |
