@@ -268,6 +268,16 @@ moment dans un seul sens ; radiers non traités. Méthode des bielles : environ 
 δ = φ' sous la semelle ; pas de portance ELU EN 1997-1, de tassements ni de stabilité générale ; pas de bêche ;
 fissuration du parement non vérifiée.
 
+### Module Escalier droit (`lib/ba/escalier.js`)
+
+- n contremarches h_m = H/n, volée l_v = (n − 1)·g, α = arctan(h_m/g), règle de Blondel 600 ≤ 2h_m + g ≤ 650 mm.
+- Charges par m² de projection : paillasse 25e/cos α + marches 25h_m/2 + revêtement·(1 + h_m/g) ; paliers 25e_p + revêtement.
+- Poutre sur deux appuis sous charges par morceaux (moment maximal exact) ; aciers par mètre, répartition 20 %,
+  chapeaux 15 % ; V_Rd,c (v_min = 0,34√f_ck/γ_c) ; élancement limite K = 1 sur la portée horizontale.
+- Tests : `tests/ba-escalier.test.js` (charges par morceaux : R_A = 3wL/8, M = 9wL²/128). Pas de programme EGF comparable.
+- **À vérifier :** appuis simples ; épaisseur la plus faible retenue ; ρ ≥ ρ_0 pour l'élancement ; ψ2 = 0,3 ;
+  aciers aux angles palier–paillasse et ancrages non traités.
+
 ### Module Voiles de contreventement (`lib/ba/voile.js`)
 
 - Voile rectangulaire l_w × t (l_w ≥ 4t, sinon module Poteau), section de base ; N_Ed,max et N_Ed,min ; efforts
