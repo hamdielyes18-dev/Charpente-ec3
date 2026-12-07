@@ -20,6 +20,7 @@ const modulesBA = [
   { id: "ba-semelle", pret: true, titre: "Fondations", norme: "EN 1992 · EN 1997", texte: "Semelles isolées et filantes : dimensions selon la contrainte admissible du sol, hauteur, aciers (bielles), poinçonnement, ancrage." },
   { id: "ba-mur", pret: true, titre: "Mur de soutènement", norme: "EN 1992 · EN 1997", texte: "Poussée des terres, glissement, renversement, portance du sol et ferraillage." },
   { id: "ba-ancrage", pret: true, titre: "Ancrages et recouvrements", norme: "EN 1992-1-1", texte: "Longueurs d'ancrage et de recouvrement (coefficients α1 à α6), barres droites ou courbées, mandrin de cintrage." },
+  { id: "ba-enrobage", pret: true, titre: "Enrobage des armatures", norme: "EN 1992-1-1 §4.4", texte: "Enrobage nominal selon les classes d'exposition, la classe structurale (tableaux 4.3N et 4.4N), le diamètre et les tolérances." },
 ];
 
 export const DOMAINES = [

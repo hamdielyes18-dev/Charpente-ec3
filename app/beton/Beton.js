@@ -5,6 +5,7 @@
 import Rubrique from "../calculs/commun/Rubrique.js";
 import ModuleDescenteBA from "./descente/ModuleDescenteBA.js";
 import ModuleAncrageBA from "./ancrage/ModuleAncrageBA.js";
+import ModuleEnrobageBA from "./enrobage/ModuleEnrobageBA.js";
 import ModulePoteauCirculaireBA from "./poteau/ModulePoteauCirculaireBA.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModulePoteauBA from "./poteau/ModulePoteauBA.js";
@@ -23,6 +24,7 @@ export const ONGLETS_BA = [
   { id: "ba-semelle", titre: "Fondations", Module: ModuleSemelleBA },
   { id: "ba-mur", titre: "Mur de soutènement", Module: ModuleMurBA },
   { id: "ba-ancrage", titre: "Ancrages", Module: ModuleAncrageBA },
+  { id: "ba-enrobage", titre: "Enrobage", Module: ModuleEnrobageBA },
 ];
 
 export default function Beton({ accueil = "/", charpente = "/calculs" }) {

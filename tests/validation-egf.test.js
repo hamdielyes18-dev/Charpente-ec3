@@ -145,3 +145,13 @@ test("EGF 137 – section circulaire D = 0,60 m, 6 HA16, C30 : points du diagram
     proche(r.M / 1e9, M, 0.013, `M (${eh} ; ${eb})`);
   }
 });
+
+test("EGF 203 – enrobage XC4 + XS2, C40/50, 50 ans", async () => {
+  const { calculerEnrobage } = await import("../lib/ba/enrobage.js");
+  // XC4 : C40 ≥ C40/50 → S3, c_min,dur = 25 mm comme EGF
+  const r = calculerEnrobage({ expos: ["XC4", "XS2"], fck: 40, phi: 12 });
+  assert.equal(r.parExpo[0].S, 3); assert.equal(r.parExpo[0].cminDur, 25);
+  // XS2 : tableau 4.3N recommandé → seuil C45/55, S4, 40 mm ; EGF (AN, tableau 4.3NF) → S3, 35 mm
+  assert.equal(r.parExpo[1].S, 4); assert.equal(r.parExpo[1].cminDur, 40);
+  assert.equal(calculerEnrobage({ expos: ["XS2"], fck: 40, phi: 12, classeImposee: 3 }).det.cminDur, 35);
+});

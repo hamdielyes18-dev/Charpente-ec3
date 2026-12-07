@@ -109,6 +109,18 @@ comparaison est faite avec g' = 0 ; notre module les compte.
 Mandrin : EGF prend a_b = min(a + φ ; c1 + φ/2) ; l'EC2 (§8.3(3)) définit a_b comme la **moitié** de l'entraxe,
 que nous retenons (mandrin plus grand, côté sécurité).
 
+## 203 – Enrobage (XC4 + XS2, C40/50, 50 ans)
+
+| Grandeur | EGF | Application | Écart |
+|---|---|---|---|
+| XC4 : classe structurale | S3 | S3 | 0 |
+| XC4 : c_min,dur | 25 mm | 25 mm | 0 |
+| XS2 : classe structurale | S3 (AN, tableau 4.3NF) | S4 (tableau 4.3N recommandé) | 1 classe |
+| XS2 : c_min,dur | 35 mm | 40 mm (35 mm avec S3 imposée) | +5 mm |
+
+L'écart sur XS2 vient du seuil de résistance : C45/55 dans le tableau 4.3N recommandé, plus bas dans l'annexe nationale
+française. Le résultat de l'application est du côté de la sécurité ; la classe structurale peut être imposée dans l'interface.
+
 ## 205 – Semelle filante, N_Ed = 306,75 kN/m
 
 | Grandeur | EGF | Nous | |

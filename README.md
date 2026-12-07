@@ -262,6 +262,18 @@ effort normal, sismique, incendie.
 **À vérifier (ancrages) :** F_bt = A_s·σ_sd au début de la courbure (prudent) ; dispositions des recouvrements
 (§8.7.2, §8.7.4), treillis soudés (§8.6) et paquets de barres (§8.9) non traités.
 
+### Module Enrobage des armatures (`lib/ba/enrobage.js`)
+
+- c_nom = c_min + Δc_dev (4.1) ; c_min = max(c_min,b ; c_min,dur ; 10 mm) (4.2), les Δc_dur pris nuls.
+- c_min,b = φ, plus 5 mm si d_g > 32 mm (tableau 4.2) ; c_min,dur selon le tableau 4.4N (armatures de béton armé).
+- Classe structurale : S4 pour 50 ans, modulée selon le tableau 4.3N recommandé (+2 pour 100 ans ; −1 pour la classe de
+  résistance, la forme de dalle, la maîtrise de la qualité) ; plusieurs classes d'exposition : la plus exigeante gouverne.
+- Béton coulé au contact du sol : 40 mm (sol préparé) ou 75 mm (§4.4.1.3(4)). Classe de béton indicative de l'annexe E.
+- Tests : `tests/ba-enrobage.test.js` ; comparaison EGF 203 dans `tests/validation-egf.test.js`.
+- **À vérifier :** l'annexe nationale française (tableau 4.3NF) module la classe structurale avec d'autres seuils
+  (exemple EGF 203 : XS2 en C40/50 → S3 selon l'AN, S4 selon le tableau 4.3N) : la classe peut être imposée.
+  Classes XF et XA, abrasion, surfaces irrégulières et feu non traités.
+
 ## Conditions d'appui (Poutre, Poteau, Ponts roulants)
 
 Sur chaque schéma mécanique, un clic sur un symbole d'appui change son type (aussi au clavier : Tab puis Entrée) ;
