@@ -9,43 +9,61 @@
 import { useDonnees3D } from "./vue3d-donnees.js";
 import { SCENES, aEchelle } from "../lib/vue3d/scenes.js";
 
+// Matières : dégradés doux pour un rendu plus réaliste (acier galvanisé, béton clair, bois veiné, armatures rouillées)
 const MATIERES = {
-  acier: "#7fa8cc", acier2: "#5b86ad", beton: "#b4bac3", betonT: "rgba(180,186,195,.38)", armature: "#d9622a",
-  bois: "#c8955a", sol: "rgba(140,110,80,.32)", sol2: "rgba(110,90,60,.45)", sol3: "rgba(90,75,50,.55)", eau: "rgba(80,170,230,.55)",
-  neige: "#f4f8fc", plaque: "#9aa7b4", charge: "#ffb547", vitre: "rgba(150,210,255,.25)", maconnerie: "#c9a38a",
+  acier: "linear-gradient(180deg,#e3ebf2 0%,#b8c7d5 55%,#98abbd 100%)",
+  acier2: "linear-gradient(180deg,#a9bccd 0%,#7f97ad 100%)",
+  beton: "linear-gradient(160deg,#ecebe6 0%,#d3d0c8 60%,#c3bfb6 100%)",
+  betonT: "rgba(214,211,203,.42)",
+  armature: "linear-gradient(180deg,#d27a45 0%,#a8471f 100%)",
+  bois: "repeating-linear-gradient(90deg,#d9a96d 0 7px,#c99257 7px 11px,#dcae74 11px 19px,#bf8549 19px 21px)",
+  sol: "rgba(156,128,92,.38)", sol2: "rgba(132,106,74,.5)", sol3: "rgba(112,90,62,.6)",
+  eau: "linear-gradient(180deg,rgba(90,180,240,.55),rgba(40,120,200,.6))",
+  neige: "linear-gradient(180deg,#ffffff,#e8f1f8)",
+  plaque: "linear-gradient(180deg,#c3ceda,#97a6b5)",
+  charge: "#f59e0b",
+  vitre: "linear-gradient(135deg,rgba(225,245,255,.55),rgba(150,205,240,.3))",
+  maconnerie: "linear-gradient(180deg,#d9ae92,#b98366)",
 };
 
 // ---------- Rendu ----------
 
 const CSS = `
-.v3d { position:relative; height:240px; overflow:hidden; perspective:1100px; border-radius:16px;
-  background:radial-gradient(circle at 50% 60%, rgba(92,200,255,.14), rgba(10,24,38,0) 70%); }
+.v3d { position:relative; height:240px; overflow:hidden; perspective:1100px; border-radius:16px; isolation:isolate;
+  background:
+    radial-gradient(ellipse 60% 30% at 82% 8%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, #7fc4f5 0%, #a9dafb 38%, #d6efff 62%, #eaf2f6 74%, #d9e2e8 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 10px 28px rgba(5,20,40,.28); }
+.v3d::before { content:""; position:absolute; left:8%; right:8%; top:64%; height:22%; z-index:-1;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(20,45,70,.22), rgba(20,45,70,0) 72%); }
 .v3d .cam { position:absolute; left:50%; top:46%; width:0; height:0; transform-style:preserve-3d;
   animation:v3d-oscille 14s ease-in-out infinite; }
 @keyframes v3d-oscille { 0%,100% { transform:rotateX(-20deg) rotateY(-34deg); } 50% { transform:rotateX(-20deg) rotateY(30deg); } }
 .v3d .o { position:absolute; left:0; top:0; transform-style:preserve-3d; }
-.v3d .f { position:absolute; left:0; top:0; box-sizing:border-box; border:1px solid rgba(220,240,255,.5); backface-visibility:visible; }
-.v3d .f.co { filter:brightness(.8); } .v3d .f.ar { filter:brightness(.7); } .v3d .f.de { filter:brightness(1.18); } .v3d .f.de2 { filter:brightness(.55); }
+.v3d .f { position:absolute; left:0; top:0; box-sizing:border-box; border:1px solid rgba(30,55,80,.22); backface-visibility:visible; }
+.v3d .f.fin { border:0; }
+.v3d .f.co { filter:brightness(.84) saturate(.95); } .v3d .f.ar { filter:brightness(.74); } .v3d .f.de { filter:brightness(1.12); } .v3d .f.de2 { filter:brightness(.6); }
 .v3d .anime-pont { animation:v3d-pont 7s ease-in-out infinite; }
 @keyframes v3d-pont { 0%,100% { translate:0 0 calc(-1 * var(--course, 60px)); } 50% { translate:0 0 var(--course, 60px); } }
 .v3d .anime-feu .f { animation:v3d-feu 1.2s ease-in-out infinite alternate; }
 @keyframes v3d-feu { from { filter:brightness(.9); } to { filter:brightness(1.4); } }
-.v3d .cotes { position:absolute; left:12px; right:12px; bottom:8px; font:500 .74rem/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  color:#a9c1d8; text-shadow:0 1px 2px #0a1826; pointer-events:none; }
+.v3d .cotes { position:absolute; left:10px; bottom:8px; max-width:calc(100% - 20px); box-sizing:border-box; padding:4px 10px;
+  font:500 .74rem/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:#17324d; pointer-events:none;
+  background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.9); border-radius:8px; backdrop-filter:blur(4px); }
 .v3d .cotes sub { font-size:.8em; }
 .v3d .fx { position:absolute; inset:0; pointer-events:none; }
 .v3d .fx i { position:absolute; display:block; }
-.v3d .fx-charges i { top:12%; width:2px; height:26px; background:#ffb547; animation:v3d-tombe 2.2s ease-in-out infinite; }
-.v3d .fx-charges i::after { content:""; position:absolute; left:-5px; bottom:-6px; border:6px solid transparent; border-top:7px solid #ffb547; border-bottom:0; }
+.v3d .fx-charges i { top:12%; width:2px; height:26px; background:#f59e0b; animation:v3d-tombe 2.2s ease-in-out infinite; }
+.v3d .fx-charges i::after { content:""; position:absolute; left:-5px; bottom:-6px; border:6px solid transparent; border-top:7px solid #f59e0b; border-bottom:0; }
 @keyframes v3d-tombe { 0%,100% { transform:translateY(0); opacity:.45; } 50% { transform:translateY(9px); opacity:1; } }
-.v3d .fx-compression i { left:50%; top:4%; width:3px; height:30px; margin-left:-1px; background:#ffb547; animation:v3d-tombe 1.8s ease-in-out infinite; }
-.v3d .fx-compression i::after { content:""; position:absolute; left:-5px; bottom:-6px; border:6px solid transparent; border-top:7px solid #ffb547; border-bottom:0; }
-.v3d .fx-vent i { left:3%; width:52px; height:2px; background:#5cc8ff; animation:v3d-vent 2.6s linear infinite; }
+.v3d .fx-compression i { left:50%; top:4%; width:3px; height:30px; margin-left:-1px; background:#f59e0b; animation:v3d-tombe 1.8s ease-in-out infinite; }
+.v3d .fx-compression i::after { content:""; position:absolute; left:-5px; bottom:-6px; border:6px solid transparent; border-top:7px solid #f59e0b; border-bottom:0; }
+.v3d .fx-vent i { left:3%; width:52px; height:2px; background:rgba(255,255,255,.95); box-shadow:0 0 0 1px rgba(40,110,170,.35); animation:v3d-vent 2.6s linear infinite; }
 @keyframes v3d-vent { 0% { transform:translateX(-30px); opacity:0; } 30% { opacity:1; } 100% { transform:translateX(90px); opacity:0; } }
-.v3d .fx-neige i, .v3d .fx-pluie i { top:-6%; width:5px; height:5px; border-radius:50%; background:#f4f8fc; animation:v3d-flocon 4s linear infinite; }
-.v3d .fx-pluie i { width:2px; height:12px; border-radius:1px; background:#7cc6ff; animation-duration:1.3s; }
+.v3d .fx-neige i, .v3d .fx-pluie i { top:-6%; width:5px; height:5px; border-radius:50%; background:#fff; box-shadow:0 0 2px rgba(40,90,140,.5); animation:v3d-flocon 4s linear infinite; }
+.v3d .fx-pluie i { width:2px; height:12px; border-radius:1px; background:#2f7fc1; animation-duration:1.3s; }
 @keyframes v3d-flocon { from { transform:translateY(0); opacity:0; } 15% { opacity:.9; } to { transform:translateY(250px); opacity:0; } }
-.v3d .fx-pousse i { right:12%; width:40px; height:2px; background:#ffb547; animation:v3d-pousse 2.4s ease-in-out infinite; }
+.v3d .fx-pousse i { right:12%; width:40px; height:2px; background:#f59e0b; animation:v3d-pousse 2.4s ease-in-out infinite; }
 @keyframes v3d-pousse { 0%,100% { transform:translateX(0); opacity:.5; } 50% { transform:translateX(-14px); opacity:1; } }
 @media (prefers-reduced-motion: reduce) {
   .v3d .cam { animation:none; transform:rotateX(-20deg) rotateY(-28deg); }
@@ -54,7 +72,8 @@ const CSS = `
 
 // L'opacité est portée par les faces : sur le conteneur, elle aplatirait la 3D (preserve-3d)
 function Face({ w, h, t, cls, fond, op }) {
-  return <i className={`f ${cls}`} style={{ width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2, transform: t, background: fond, opacity: op }} />;
+  const fin = w < 7 || h < 7 ? " fin" : "";   // pièces très fines (barres, cadres) : sans contour, la matière reste visible
+  return <i className={`f ${cls}${fin}`} style={{ width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2, transform: t, background: fond, opacity: op }} />;
 }
 
 function Element({ e }) {
