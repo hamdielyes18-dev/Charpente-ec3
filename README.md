@@ -298,6 +298,18 @@ fissuration du parement non vérifiée.
 - **À vérifier :** k1 = 1,0 et k2 = 0,85 (valeurs recommandées) ; ancrage du tirant au-delà de l'appareil d'appui et
   dans le poteau ; H_Ed (0,2·F_Ed courant) ; poteau, hauteur à l'about et largeur de bielle non vérifiés.
 
+### Module Linteau (`lib/ba/linteau.js`)
+
+- Portée l_eff = l_n + 2·min(h/2 ; t/2) (§5.3.2.2) ; h ≥ l_eff/3 refusé (poutre-cloison).
+- Effet de voûte (règle de l'art) : si le mur dépasse le triangle équilatéral h_t = l_eff·√3/2, charge triangulaire
+  g_m·h_t au sommet et plancher pris seulement s'il est dans le triangle ; sinon mur entier et plancher.
+  M = wL²/8 + pL²/12, V = wL/2 + pL/4.
+- Flexion, A_s,min, cadres (cot θ ≤ 2,5, s ≤ 0,75d), compression de la maçonnerie V_Ed/(b·t) ≤ f_d, élancement (K = 1).
+- Tests : `tests/ba-linteau.test.js` (charges et efforts à la main, cas avec et sans voûte, poutre-cloison).
+- **À vérifier :** domaine de validité de l'effet de voûte (maçonnerie continue, trumeaux, pas de baie dans le
+  triangle) ; charges concentrées prises uniformes ; f_d sans majoration de compression localisée ; longueur d'appui
+  selon le DTU 20.1 ; fissuration non vérifiée.
+
 ### Module Voiles de contreventement (`lib/ba/voile.js`)
 
 - Voile rectangulaire l_w × t (l_w ≥ 4t, sinon module Poteau), section de base ; N_Ed,max et N_Ed,min ; efforts
