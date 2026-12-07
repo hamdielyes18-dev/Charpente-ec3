@@ -76,6 +76,16 @@ de texte de l'AN française qui modifie ces coefficients : **à confirmer** avec
 vérifie par ailleurs un ensemble de voiles en I ou en U avec ailes efficaces (tableau 12.1), hors du champ de notre
 module (voile rectangulaire isolé).
 
+## 170 – Descente de charges (8 niveaux, k = 1,15, dégression saisie)
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| ΣG, ΣQ, N_Ed, σ à chaque niveau | — | identiques (écart < 10⁻⁶) | ✅ |
+| Charges g' saisies (0,45 à 1,28 kN/m²) | non reprises dans G | comptées | ⚠ EGF |
+
+Dans l'exemple publié, G dalle = 1,15·25·7,56 = 217,35 kN : les charges g' saisies n'entrent pas dans G. La
+comparaison est faite avec g' = 0 ; notre module les compte.
+
 ## 205 – Semelle filante, N_Ed = 306,75 kN/m
 
 | Grandeur | EGF | Nous | |

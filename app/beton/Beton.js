@@ -3,6 +3,7 @@
 // Rubrique Béton armé : onglets gérés par React (mise en page commune dans calculs/commun/Rubrique.js).
 // Les calculs sont des fonctions pures dans lib/ba/ (testées dans tests/). Modules livrés un par un.
 import Rubrique from "../calculs/commun/Rubrique.js";
+import ModuleDescenteBA from "./descente/ModuleDescenteBA.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModulePoteauBA from "./poteau/ModulePoteauBA.js";
 import ModuleDalleBA from "./dalle/ModuleDalleBA.js";
@@ -11,6 +12,7 @@ import ModuleMurBA from "./mur/ModuleMurBA.js";
 import ModuleVoileBA from "./voile/ModuleVoileBA.js";
 
 export const ONGLETS_BA = [
+  { id: "ba-descente", titre: "Descente de charges", Module: ModuleDescenteBA },
   { id: "ba-poutre", titre: "Poutre", Module: ModulePoutreBA },
   { id: "ba-poteau", titre: "Poteau", Module: ModulePoteauBA },
   { id: "ba-dalle", titre: "Dalle", Module: ModuleDalleBA },

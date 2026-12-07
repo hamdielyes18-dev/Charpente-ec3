@@ -11,6 +11,7 @@ const modules = [
 
 // Éléments de béton armé. pret: false → module pas encore construit : affiché sans lien, « en préparation ».
 const modulesBA = [
+  { id: "ba-descente", pret: true, titre: "Descente de charges", norme: "EN 1991-1-1", texte: "Charges d'un poteau niveau par niveau : poids propres, revêtements, exploitation, dégression verticale, efforts ELU et ELS cumulés." },
   { id: "ba-poutre", pret: true, titre: "Poutre", norme: "EN 1992-1-1", texte: "Aciers longitudinaux (flexion ELU), cadres et étriers, contraintes, fissures et flèche à l'ELS. Appuis au choix." },
   { id: "ba-poteau", pret: true, titre: "Poteau", norme: "EN 1992-1-1", texte: "Flexion composée déviée, second ordre (courbure nominale), armatures longitudinales et cadres. Appuis au choix." },
   { id: "ba-dalle", pret: true, titre: "Planchers et dalles", norme: "EN 1992-1-1", texte: "Dalle pleine portant dans un ou deux sens : épaisseur, ferraillage principal et de répartition, chapeaux, flèche, poinçonnement." },

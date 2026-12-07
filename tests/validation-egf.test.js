@@ -80,3 +80,30 @@ test("EGF 191 – voile, coefficient Φ (12.11) : coefficients EN 1992-1-1 (1,14
   proche(egf, 0.64362, 1e-4, "formule EGF reproduite");
   proche(phiHorsPlan(20, 200, 1633.7), 1.14 * 0.8 - 0.02 * 1633.7 / 200, 1e-12, "Φ EN 1992-1-1 (12.11)");
 });
+
+test("EGF 170 – descente de charges d'un poteau sur 8 niveaux, dégression manuelle, k = 1,15", async () => {
+  const { calculerDescente } = await import("../lib/ba/descente.js");
+  // Dans l'exemple publié, les charges g' saisies ne sont pas reprises dans G (G dalle = 1,15·25·7,56 = 217,35 kN) :
+  // on les annule ici pour comparer le reste du calcul.
+  const bur = an => ({ cat: "B", lx: 6, ly: 7, e: 0.18, gp: 0, q: 2.5, qp: 0.8, poutres: [{ b: 0.35, h: 0.5, L: 6.6 }],
+    poteau: { b: 0.4, h: 0.4, H: 3 }, an });
+  const niveaux = [
+    { ...bur(1), nom: "5", cat: "toiture", q: 0.8, qp: 0 },
+    { ...bur(1), nom: "4" }, { ...bur(1), nom: "3" }, { ...bur(0.9), nom: "2" }, { ...bur(0.7), nom: "1" },
+    { ...bur(0.7), nom: "RdC", poteau: { b: 0.4, h: 0.4, H: 4 } },
+    { nom: "-1", cat: "D", lx: 6, ly: 7, e: 0.2, gp: 0, q: 5, qp: 1.2, poutres: [{ b: 0.4, h: 0.5, L: 6.5 }], poteau: { b: 0.5, h: 0.5, H: 2.8 }, an: 1 },
+    { nom: "-2", cat: "F", lx: 6, ly: 7, e: 0.18, gp: 0, q: 2.3, qp: 0, poutres: [{ b: 0.35, h: 0.5, L: 6.5 }], poteau: { b: 0.5, h: 0.5, H: 2.8 }, an: 1 },
+  ];
+  const r = calculerDescente({ k: 1.15, degression: "manuelle", niveaux });
+  const ref = [ // G cumulé, Q dégressé cumulé, N_Ed, σ (EGF)
+    [249.882, 38.64, 395.3007, 2.47063], [499.764, 198.03, 971.7264, 6.07329], [749.646, 357.42, 1548.1521, 9.67595],
+    [999.528, 504.735, 2106.4653, 13.16541], [1249.41, 627.9, 2628.5535, 16.42846], [1503.292, 751.065, 3156.0417, 19.72526],
+    [1783.467, 1050.525, 3983.46795, 15.93387], [2038.122, 1161.615, 4493.8872, 17.97555],
+  ];
+  r.lignes.forEach((l, i) => {
+    proche(l.Gc, ref[i][0], 1e-6, `G cumulé niveau ${l.nom}`);
+    proche(l.Qc, ref[i][1], 1e-6, `Q cumulé niveau ${l.nom}`);
+    proche(l.NEd, ref[i][2], 1e-6, `N_Ed niveau ${l.nom}`);
+    proche(l.sigma, ref[i][3], 1e-5, `σ niveau ${l.nom}`);
+  });
+});

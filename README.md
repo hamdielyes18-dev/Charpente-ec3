@@ -111,6 +111,19 @@ Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s =
 (poutre, poteau, dalle, voile, fondations, mur de soutènement) ; un module futur s'ajoute avec `pret: false` dans
 `app/domaines-data.js` (affiché « en préparation », sans lien) puis `pret: true` et une entrée dans `ONGLETS_BA`.
 
+### Module Descente de charges (`lib/ba/descente.js`)
+
+- Poteau d'un bâtiment, niveau par niveau du haut vers le bas : dalle (aire tributaire l_x × l_y × e), retombées de
+  poutres b·(h − e)·L, poteau b·h·(H − e) ; g' (revêtements, cloisons fixes), q (exploitation), q' (cloisons mobiles).
+- Coefficient de continuité k (1 ; 1,10 ; 1,15) sur les charges du plancher, pas sur le poteau.
+- Dégression verticale (EN 1991-1-1 §6.3.1.2(11)) sur les catégories A à D : α_n = (2 + (n − 2)·0,7)/n, ou
+  0,5 + 1,36/n (annexe nationale, à vérifier), ou coefficient saisi par niveau, ou aucune.
+- N_Ed = 1,35ΣG + 1,5ΣQ, N_ser = ΣG + ΣQ et σ = N_Ed/(b·h) au pied du poteau de chaque niveau.
+- Tests (`tests/ba-descente.test.js`) et exemple EGF 170 reproduit sur les 8 niveaux (`tests/validation-egf.test.js`).
+
+**À vérifier (descente) :** expression de la dégression de l'AN française ; aires tributaires ; ni neige, ni vent, ni
+séisme ; réduction α_A des planchers non appliquée.
+
 ### Module Poutre (`lib/ba/poutre.js`)
 
 - Efforts : mêmes lignes d'influence que la poutre métallique, appuis au choix aux deux extrémités (clic sur le schéma),
