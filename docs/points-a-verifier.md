@@ -63,3 +63,29 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Tubes ronds : k_zz des sections rectangulaires (tableau B.1) | À vérifier | le tableau B.1 vise les sections creuses rectangulaires |
 | Caractéristiques calculées à partir des dimensions | Contrôlé | écart < 0,3 % avec les catalogues EN 10219-2 sur les exemples testés |
 | Portique en tubes | Non traité | module Portique limité aux profilés en I |
+
+## Bois (EN 1995-1-1)
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Caractéristiques EN 338:2016 (C18, C24, C30) | À confirmer | f_t,0,k et f_v,k différents dans l'EN 338:2009 ; C18 f_v,k = 3,4 MPa à vérifier |
+| Classes de durée : exploitation moyen terme, neige (≤ 1000 m), entretien et vent court terme | À confirmer | annexe nationale française NF EN 1995-1-1/NA |
+| Déversement en flexion déviée : σ_m,y/(k_crit·f_m,y,d) + k_m·σ_m,z/f_m,z,d | À vérifier | cumul simple, non écrit tel quel dans l'EC5 |
+| k_c,90 = 1 sur appui | Prudent | 1,5 (massif) ou 1,75 (lamellé-collé) admis sous conditions |
+| Limites de flèche L/300 et L/250 par défaut | À adapter | tableau 7.2 et AN selon l'élément |
+| Entailles, assemblages, feu (EN 1995-1-2) | Non traité | |
+
+## Soudures (EN 1993-1-8)
+
+| Point | Statut | Remarque |
+|---|---|---|
+| f_u S355 = 510 MPa (EN 1993-1-1 tableau 3.1) | Incohérence | Doubles cornières et Pied de poteau retiennent 490 MPa |
+| Gorge maximale 0,7·t_min | Pratique | pas une règle de l'EN 1993-1-8 |
+| Moment repris élastiquement par les cordons | Usuel | |
+
+## Retrait des références BAEL / NF P06-001
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Descente de charges : majoration de continuité k = 1,10 à 1,15 | À justifier | usage hérité, non prévu par l'EC2 ; k = 1 avec calcul en poutre continue sinon |
+| Validation EGF 170 : charges permanentes seules comparées | Modifié | l'exemple publié utilise la dégression NF P06-001, retirée |

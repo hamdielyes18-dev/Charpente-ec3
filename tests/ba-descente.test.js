@@ -44,6 +44,6 @@ test("dégression EN : cumul α_n·ΣQ_A-D + charges non dégressives", () => {
 test("données invalides", () => {
   assert.ok(calculerDescente({ niveaux: [] }).erreur);
   assert.ok(calculerDescente({ niveaux: [etage({ lx: 0 })] }).erreur);
-  assert.ok(calculerDescente({ degression: "manuelle", niveaux: [etage({ an: 1.2 })] }).erreur);
+  assert.ok(calculerDescente({ degression: "manuelle", niveaux: [etage()] }).erreur);   // dégression NF P06-001 retirée
   assert.ok(calculerDescente({ k: 2, niveaux: [etage()] }).erreur);
 });

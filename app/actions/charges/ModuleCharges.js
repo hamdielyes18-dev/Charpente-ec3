@@ -4,7 +4,7 @@
 import { useMemo, useRef, useState } from "react";
 import { calculerCharges, ZONES_NEIGE, VB0, TERRAIN } from "../../../lib/ec3/charges.js";
 import { fmt } from "../../../lib/format.js";
-import { BoutonCopier, Champ } from "../commun/Resultats.js";
+import { BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
 
 const nombre = s => +s;   // même conversion que le script d'origine (champ vide → 0)
 

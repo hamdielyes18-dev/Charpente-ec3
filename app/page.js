@@ -134,11 +134,11 @@ export default function Accueil() {
       <section className="hero">
         <div className="hero-in">
           <ul className="surtitre">
-            <li>Charpente métallique</li><li>Béton armé</li><li>Eurocodes et annexes nationales françaises</li>
+            <li>Charpente métallique et bois</li><li>Béton armé et fondations</li><li>Eurocodes et annexes nationales françaises</li>
           </ul>
           <h1>Calcul génie civil</h1>
           <p className="chapo">
-            Charpente métallique et béton armé selon les Eurocodes : choisissez un domaine, puis l'élément à calculer.
+            Actions, charpente métallique, béton armé, fondations et charpente bois selon les Eurocodes : choisissez un domaine, puis l'élément à calculer.
             Résultats instantanés, taux de travail de chaque vérification, détail des calculs et note copiable.
           </p>
           <div className="appels">
@@ -146,9 +146,9 @@ export default function Accueil() {
             <a className="btn primaire" href="#domaines">Choisir un domaine <span aria-hidden="true">→</span></a>
           </div>
           <dl className="chiffres">
-            <div><dt>2</dt><dd>domaines</dd></div>
+            <div><dt>{DOMAINES.length}</dt><dd>domaines</dd></div>
             <div><dt>{DOMAINES.reduce((n, d) => n + d.modules.filter(m => m.pret).length, 0)}</dt><dd>éléments de calcul</dd></div>
-            <div><dt>EC 1 · 2 · 3</dt><dd>Eurocodes, AN françaises</dd></div>
+            <div><dt>EC 0 · 1 · 2 · 3 · 5 · 7</dt><dd>Eurocodes, AN françaises</dd></div>
           </dl>
         </div>
       </section>

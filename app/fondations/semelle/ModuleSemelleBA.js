@@ -137,7 +137,7 @@ export default function ModuleSemelleBA() {
             (A/6 = {fmt(r.A / 6, 3)} m) ; contrainte ELU au sol (information) q<sub>u</sub> = {fmt(r.qu, 1)} kPa<br />
             Sens A, {r.dirA.methode === "bielles"
               ? <>méthode des bielles : N′ = N<sub>u</sub>·(1 + 3e<sub>u</sub>/A) = {fmt(r.dirA.Nc, 1)} {u} ; A<sub>s</sub> = N′·(A − a)/(8·d·f<sub>yd</sub>) = <strong>{fmt(r.dirA.As, 0)} mm²{r.filante ? "/m" : ""}</strong></>
-              : <>méthode des moments (e<sub>u</sub> &gt; A/6) : M<sub>1</sub> = (4A + 0,3a − 9e)·((A/2 − 0,35a)/(A/2 − e))²·N<sub>u</sub>/27 = {fmt(r.dirA.M1, 1)} {um} ;
+              : <>tirant de l'EN 1992-1-1 §9.8.2.2 (e<sub>u</sub> &gt; A/6) : M<sub>1</sub> = R·z<sub>e</sub> à 0,15a à l'intérieur du poteau (diagramme triangulaire) = {fmt(r.dirA.M1, 1)} {um} ;
                 A<sub>s</sub> = M<sub>1</sub>/(0,9·d·f<sub>yd</sub>) = <strong>{fmt(r.dirA.As, 0)} mm²</strong></>}
             {" "}; minimum max(0,26f<sub>ctm</sub>/f<sub>yk</sub> ; 0,0013)·B·d = {fmt(r.AsMinA, 0)} mm² → {fmt(r.AsA, 0)} mm²<br />
             {r.filante
@@ -163,7 +163,7 @@ export default function ModuleSemelleBA() {
         <strong>Hypothèses et points à vérifier :</strong> la contrainte admissible σ<sub>adm</sub> doit venir de l'étude géotechnique (mission G2) ;
         dimensionnement à l'ELS sur la contrainte uniforme de Meyerhof, sans vérification de portance ELU selon EN 1997-1 (facteurs
         partiels R) ni des tassements ; pas de glissement (effort horizontal non pris en compte). Semelle rigide : aciers par la méthode
-        des bielles (usage français), méthode des moments pour e &gt; A/6 ; moment dans un seul sens. Charge du mur de la semelle
+        des bielles et tirants (EN 1992-1-1 §5.6.4), tirant de l'EN 1992-1-1 §9.8.2.2 pour e &gt; A/6 ; moment dans un seul sens. Charge du mur de la semelle
         filante uniforme. Radiers non traités.
       </div>
     </section>

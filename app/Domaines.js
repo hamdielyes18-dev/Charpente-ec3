@@ -1,13 +1,17 @@
 "use client";
 
-// Accueil : les deux domaines (charpente métallique, béton armé) ; un clic sur un domaine affiche ses éléments à
-// calculer. Liens natifs /calculs#module ou /beton#module (l'ancre ouvre l'onglet au chargement).
+// Accueil : les domaines (actions, charpente métallique, béton armé, géotechnique, bois, hydraulique) ; un clic sur un domaine affiche ses éléments à
+// calculer. Liens natifs /<rubrique>#module (l'ancre ouvre l'onglet au chargement).
 import { useState } from "react";
 import { DOMAINES } from "./domaines-data.js";
 
 // Icônes au trait (24×24), couleur héritée
 const trait = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" };
 const ICONES = {
+  actions: <svg viewBox="0 0 24 24" {...trait}><path d="M3 20h18M6 20V10h12v10" /><path d="M8 3v5M12 3v5M16 3v5M6.5 6.5L8 8l1.5-1.5M10.5 6.5L12 8l1.5-1.5M14.5 6.5L16 8l1.5-1.5" /></svg>,
+  geotechnique: <svg viewBox="0 0 24 24" {...trait}><path d="M10 3h4v9h-4z" /><path d="M5 12h14v3H5z" /><path d="M2 18h20M4 21l2-3M9 21l2-3M14 21l2-3M19 21l2-3" /></svg>,
+  bois: <svg viewBox="0 0 24 24" {...trait}><path d="M3 20h18M4 20l8-14 8 14" /><path d="M8 13h8M12 6v14" /></svg>,
+  hydraulique: <svg viewBox="0 0 24 24" {...trait}><path d="M3 6h14v3H3zM15 9v12" /><path d="M7 13c0 1.5-1 2.3-1 3.3a1 1 0 0 0 2 0c0-1-1-1.8-1-3.3z" /></svg>,
   charpente: <svg viewBox="0 0 24 24" {...trait}><path d="M3 20h18M5 20V9l7-5 7 5v11" /><path d="M5 9h14M8 9l4 5 4-5M12 14v6" /></svg>,
   beton: <svg viewBox="0 0 24 24" {...trait}><path d="M3 20h18" /><rect x="5" y="8" width="14" height="12" /><path d="M5 12h14M9 8V4h6v4" /><circle cx="8" cy="16" r=".8" /><circle cx="12" cy="16" r=".8" /><circle cx="16" cy="16" r=".8" /></svg>,
   poutre: <svg viewBox="0 0 24 24" {...trait}><path d="M2 8h20M2 11h20M4 11l-2 4h4zM20 11l-2 4h4z" /><path d="M7 4v3M12 4v3M17 4v3" /></svg>,

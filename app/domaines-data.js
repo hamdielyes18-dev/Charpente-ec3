@@ -48,10 +48,37 @@ const modulesBA = [
   { id: "ba-enrobage", pret: true, titre: "Enrobage des armatures", norme: "EN 1992-1-1 §4.4", texte: "Enrobage nominal selon les classes d'exposition, la classe structurale (tableaux 4.3N et 4.4N), le diamètre et les tolérances." },
 ];
 
+// Modules ajoutés après le découpage en rubriques
+const autres = [
+  { id: "soudure", titre: "Soudures d'angle", norme: "EN 1993-1-8 §4.5", texte: "Plat soudé en T par deux cordons sous effort normal, tranchant et moment : méthode directionnelle et méthode simplifiée, gorge et longueur efficace." },
+  { id: "bois-poutre", titre: "Poutre, solive, panne", norme: "EN 1995-1-1", texte: "Bois massif ou lamellé-collé sur deux appuis : flexion (déviée pour une panne), déversement, cisaillement, appui, flèches instantanée et finale avec fluage." },
+  { id: "bois-poteau", titre: "Poteau, arbalétrier", norme: "EN 1995-1-1", texte: "Compression avec flambement selon les deux axes, flexion composée, déversement ; combinaisons avec le kmod de chaque action." },
+];
+const tous = Object.fromEntries([...modules, ...modulesBA, ...autres].map(m => [m.id, { pret: true, ...m }]));
+const choix = ids => ids.map(id => tous[id]);
+
+// Chaque domaine (répertoire) a sa page : l'ordre des modules suit celui des onglets de la rubrique.
 export const DOMAINES = [
-  { id: "charpente", titre: "Charpente métallique", norme: "Eurocodes 3 et 1", chemin: "/calculs", modules: modules.map(m => ({ ...m, pret: true })),
-    texte: "Poutres, poteaux, assemblages boulonnés, charges de neige et de vent, eaux pluviales, ponts roulants, portiques, treillis, planchers, vent par zones, attaches et pieds de poteaux." },
-  { id: "beton", titre: "Béton armé", norme: "Eurocode 2", chemin: "/beton", modules: modulesBA,
-    texte: "Poutres, poteaux, planchers et dalles, voiles, fondations et murs de soutènement." },
+  { id: "actions", titre: "Actions sur les structures", norme: "Eurocodes 0 et 1", chemin: "/actions",
+    modules: choix(["charges", "vent", "ba-descente"]),
+    texte: "Neige et vent, coefficients de pression par zones, descente de charges des poteaux avec dégression." },
+  { id: "charpente", titre: "Charpente métallique", norme: "Eurocode 3", chemin: "/calculs",
+    modules: choix(["poutre", "poteau", "assemblage", "cornieres", "soudure", "pied", "pont", "portique", "treillis", "plancher", "atm"]),
+    texte: "Poutres, poteaux, assemblages boulonnés et soudés, attaches et pieds de poteaux, ponts roulants, portiques, treillis, planchers, profilés ATM." },
+  { id: "beton", titre: "Béton armé", norme: "Eurocode 2", chemin: "/beton",
+    modules: choix(["ba-poutre", "ba-continue", "ba-te", "ba-poteau", "ba-poteau-circ", "ba-dalle", "ba-poinconnement", "ba-escalier", "ba-balcon",
+      "ba-corbeau", "ba-linteau", "ba-voile", "ba-voile-ouvertures", "ba-contreventement", "ba-reservoir", "ba-feu", "ba-fluage", "ba-ancrage", "ba-enrobage"]),
+    texte: "Poutres, poteaux, planchers et dalles, poinçonnement, voiles, réservoirs, feu, ancrages et enrobages." },
+  { id: "geotechnique", titre: "Géotechnique et fondations", norme: "Eurocodes 7 et 2", chemin: "/fondations",
+    modules: choix(["ba-semelle", "ba-excentree", "ba-circulaire", "ba-pieux", "ba-pieu", "ba-radier", "ba-portance", "ba-mur"]),
+    texte: "Semelles isolées, filantes, excentrées et circulaires, pieux et semelles sur pieux, radier, portance, murs de soutènement." },
+  { id: "bois", titre: "Charpente bois", norme: "Eurocode 5", chemin: "/bois",
+    modules: choix(["bois-poutre", "bois-poteau"]),
+    texte: "Bois massif et lamellé-collé : poutres, solives et pannes, poteaux et arbalétriers." },
+  { id: "hydraulique", titre: "Hydraulique du bâtiment", norme: "NF DTU 60.11", chemin: "/hydraulique",
+    modules: choix(["pluvial"]),
+    texte: "Gouttières, chéneaux et descentes d'eaux pluviales." },
 ];
 
+// Rubrique (chemin) de chaque module : sert à rediriger les anciens liens (/calculs#charges → /actions#charges).
+export const CHEMIN_MODULE = Object.fromEntries(DOMAINES.flatMap(d => d.modules.map(m => [m.id, d.chemin])));

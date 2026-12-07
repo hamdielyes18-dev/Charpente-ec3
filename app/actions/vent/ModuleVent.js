@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { calculerVentZones } from "../../../lib/ec3/ventZones.js";
 import { calculerCharges, VB0, TERRAIN } from "../../../lib/ec3/charges.js";
 import { fmt } from "../../../lib/format.js";
-import { BoutonCopier, Champ } from "../commun/Resultats.js";
+import { BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
 import { Choix } from "../../beton/commun/Outils.js";
 
 const c2 = v => (v > 0 ? "+" : "") + fmt(v, 2);

@@ -6,7 +6,7 @@ import { calculerPieu } from "../../../lib/ba/pieu.js";
 import { CLASSES_BETON } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
-import { Choix, TableVerifs } from "../commun/Outils.js";
+import { Choix, TableVerifs } from "../../beton/commun/Outils.js";
 
 const COUCHES0 = [{ nom: "Remblai, limon", e: "3", qs: "20" }, { nom: "Argile raide", e: "6", qs: "60" }, { nom: "Marne (ancrage)", e: "3", qs: "90" }];
 

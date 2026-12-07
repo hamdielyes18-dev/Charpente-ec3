@@ -8,7 +8,7 @@ import { BoutonCopier } from "../../calculs/commun/Resultats.js";
 
 const etage = (nom, o = {}) => ({
   nom, cat: "B", lx: "6", ly: "7", e: "0.20", gp: "1.5", q: "2.5", qp: "1.0",
-  bx: "0.30", hx: "0.50", Lx: "5.6", by: "0.30", hy: "0.50", Ly: "6.6", pb: "0.40", ph: "0.40", pH: "3.0", an: "1", ...o,
+  bx: "0.30", hx: "0.50", Lx: "5.6", by: "0.30", hy: "0.50", Ly: "6.6", pb: "0.40", ph: "0.40", pH: "3.0", ...o,
 });
 const DEPART = [
   etage("Terrasse", { cat: "toiture", gp: "2.5", q: "1.0", qp: "0" }),
@@ -22,7 +22,7 @@ const COLS = [
 ];
 
 const vers = n => ({
-  nom: n.nom, cat: n.cat, lx: +n.lx, ly: +n.ly, e: +n.e, gp: +n.gp, q: +n.q, qp: +n.qp, an: +n.an,
+  nom: n.nom, cat: n.cat, lx: +n.lx, ly: +n.ly, e: +n.e, gp: +n.gp, q: +n.q, qp: +n.qp,
   poutres: [{ b: +n.bx, h: +n.hx, L: +n.Lx }, { b: +n.by, h: +n.hy, L: +n.Ly }],
   poteau: { b: +n.pb, h: +n.ph, H: +n.pH },
 });
@@ -50,14 +50,13 @@ export default function ModuleDescenteBA() {
               <option value="1.1">1,10 — appuis intermédiaires (3 travées et plus)</option>
               <option value="1.15">1,15 — appui central d'une poutre à 2 travées</option>
             </select>
-            <div className="hint">Majoration des charges reprises par le plancher (pratique française).</div>
+            <div className="hint">Majoration forfaitaire de continuité (1,10 à 1,15 au premier appui intermédiaire) : hypothèse à justifier, l'EN 1992-1-1 ne la prévoit pas (sinon k = 1 et calcul en poutre continue).</div>
           </div>
           <div>
             <label htmlFor="bdc-deg">Dégression des charges d'exploitation</label>
             <select id="bdc-deg" value={deg} onChange={e => setDeg(e.target.value)}>
-              <option value="en">EN 1991-1-1 : α_n = (2 + (n − 2)ψ0)/n, ψ0 = 0,7</option>
-              <option value="an">Annexe nationale : α_n = 0,5 + 1,36/n (à vérifier)</option>
-              <option value="manuelle">Coefficient saisi par niveau</option>
+              <option value="en">EN 1991-1-1 : αn = (2 + (n − 2)ψ0)/n, ψ0 = 0,7</option>
+              <option value="an">Annexe nationale : αn = 0,5 + 1,36/n (à vérifier)</option>
               <option value="aucune">Aucune dégression</option>
             </select>
             <div className="hint">S'applique aux catégories A à D ; toiture, E, F et cloisons q' non dégressives.</div>
@@ -68,7 +67,7 @@ export default function ModuleDescenteBA() {
             <thead>
               <tr><th rowSpan={2}>Niveau</th><th rowSpan={2}>Usage</th><th colSpan={6}>Plancher (aire tributaire l<sub>x</sub> × l<sub>y</sub>)</th>
                 <th colSpan={3}>Poutre // x (m)</th><th colSpan={3}>Poutre // y (m)</th><th colSpan={3}>Poteau sous le niveau (m)</th>
-                {deg === "manuelle" && <th rowSpan={2}>α</th>}<th rowSpan={2}></th></tr>
+<th rowSpan={2}></th></tr>
               <tr>{COLS.map(([c, t]) => <th key={c} style={{ fontWeight: 500 }}>{t}</th>)}</tr>
             </thead>
             <tbody>{niveaux.map((n, i) => (
@@ -80,8 +79,6 @@ export default function ModuleDescenteBA() {
                   <td key={c}><input type="number" aria-label={`${n.nom} ${typeof t === "string" ? t : c}`} id={`bdc-${i}-${c}`} value={n[c]} min="0" step="0.05"
                     onChange={e => maj(i, c, e.target.value)} style={cellule} /></td>
                 ))}
-                {deg === "manuelle" && <td><input type="number" aria-label={`${n.nom} α`} value={n.an} min="0.5" max="1" step="0.05"
-                  onChange={e => maj(i, "an", e.target.value)} style={cellule} /></td>}
                 <td><button type="button" className="copy" onClick={() => supprimer(i)} title="Supprimer ce niveau" aria-label={`Supprimer ${n.nom}`}>✕</button></td>
               </tr>
             ))}</tbody>
@@ -107,13 +104,13 @@ export default function ModuleDescenteBA() {
         {!r.erreur && (
           <div style={{ overflowX: "auto" }}>
             <table id="bdc-res">
-              <thead><tr><th>Niveau</th><th>G niveau</th><th>Q niveau</th><th>ΣG</th><th>ΣQ brut</th><th>{deg === "manuelle" ? "α saisi" : "n ; α_n"}</th>
+              <thead><tr><th>Niveau</th><th>G niveau</th><th>Q niveau</th><th>ΣG</th><th>ΣQ brut</th><th>n ; α<sub>n</sub></th>
                 <th>ΣQ retenu</th><th>N<sub>Ed</sub> (ELU)</th><th>N<sub>ser</sub></th><th>σ poteau</th></tr></thead>
               <tbody>{r.lignes.map((l, i) => (
                 <tr key={i}>
                   <td>{l.nom}</td><td className="num">{fmt(l.G, 1)}</td><td className="num">{fmt(l.Q, 1)}</td>
                   <td className="num">{fmt(l.Gc, 1)}</td><td className="num">{fmt(l.QcBrut, 1)}</td>
-                  <td className="num">{deg === "manuelle" ? (l.degressif ? fmt(l.an, 2) : "—") : `${l.nDeg} ; ${fmt(l.alpha, 3)}`}</td>
+                  <td className="num">{`${l.nDeg} ; ${fmt(l.alpha, 3)}`}</td>
                   <td className="num">{fmt(l.Qc, 1)}</td><td className="num"><strong>{fmt(l.NEd, 1)}</strong></td>
                   <td className="num">{fmt(l.Nser, 1)}</td><td className="num">{fmt(l.sigma, 2)} MPa</td>
                 </tr>

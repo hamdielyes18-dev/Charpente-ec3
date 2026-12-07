@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { calculerGouttiere, calculerDescente, FORMES, CAS_DESCENTE } from "../../../lib/ec3/pluvial.js";
 import { fmt } from "../../../lib/format.js";
-import { Champ } from "../commun/Resultats.js";
+import { Champ } from "../../calculs/commun/Resultats.js";
 
 const nombre = s => +s;                                         // même conversion que le script d'origine (champ vide → 0)
 const facultatif = s => (s.trim() === "" ? null : +s);         // champ facultatif : vide → pas de vérification

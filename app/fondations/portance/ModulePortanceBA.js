@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { calculerPortance } from "../../../lib/ba/portance.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
-import { Choix, TableVerifs } from "../commun/Outils.js";
+import { Choix, TableVerifs } from "../../beton/commun/Outils.js";
 
 export default function ModulePortanceBA() {
   const [B, setB] = useState("2.0"), [L, setL] = useState("2.0"), [D, setD] = useState("1.0"), [eB, setEB] = useState("0.10");

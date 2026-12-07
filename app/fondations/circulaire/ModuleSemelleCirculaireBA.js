@@ -6,7 +6,7 @@ import { calculerSemelleCirculaire } from "../../../lib/ba/semelleCirculaire.js"
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
-import { Choix, TableVerifs } from "../commun/Outils.js";
+import { Choix, TableVerifs } from "../../beton/commun/Outils.js";
 
 function Plan({ r }) {
   const W = 260, S = 220 / r.D, cx = W / 2, R = r.D / 2 * S;

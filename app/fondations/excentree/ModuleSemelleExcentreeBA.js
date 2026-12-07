@@ -6,7 +6,7 @@ import { calculerSemelleExcentree } from "../../../lib/ba/semelleExcentree.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
-import { Choix, TableVerifs } from "../commun/Outils.js";
+import { Choix, TableVerifs } from "../../beton/commun/Outils.js";
 
 function Schema({ r }) {
   const W = 460, H = 170, S = 400 / (r.L + r.A1 / 2 + 0.6), x1 = 30, yb = 110;

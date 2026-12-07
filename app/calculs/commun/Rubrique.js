@@ -3,6 +3,7 @@
 // Mise en page commune d'une rubrique de calcul (charpente métallique, béton armé) : en-tête, onglets gérés par
 // l'ancre de l'adresse (#module), sous-titre normatif, un composant React par module.
 import { useEffect, useRef, useState } from "react";
+import { CHEMIN_MODULE } from "../../domaines-data.js";
 
 export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", autre }) {
   const [onglet, setOnglet] = useState(onglets[0].id);
@@ -12,6 +13,9 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
   useEffect(() => {
     const lireAncre = () => {
       const id = location.hash.slice(1);
+      // Module rangé dans une autre rubrique (ancien lien, par ex. /calculs#charges) : redirection vers sa page
+      if (!valide(id) && CHEMIN_MODULE[id] && location.pathname !== CHEMIN_MODULE[id] && location.protocol.startsWith("http")
+        && !document.getElementById("app")) { location.replace(`${CHEMIN_MODULE[id]}#${id}`); return; }
       if (valide(id)) { setOnglet(id); window.scrollTo({ top: 0 }); }   // l'onglet s'ouvre en haut de page
     };
     lireAncre();

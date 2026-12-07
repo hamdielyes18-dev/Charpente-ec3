@@ -16,12 +16,16 @@ test("méthode des bielles : A_s = N·(B − b)/(8·d·f_yd), majoration (1 + 3e
   proche(e.As, 1.3 * r.As, 1e-12, "(1 + 3·0,2/2) = 1,3");
 });
 
-test("méthode des moments pour e > B/6 : M1 = (4B + 0,3b − 9e)·((B/2 − 0,35b)/(B/2 − e))²·N/27", () => {
+test("e > B/6 : tirant EN 1992-1-1 §9.8.2.2, moment du diagramme triangulaire à 0,35b de l'axe", () => {
   const r = aciersDirection(555, 0.5, 2.2, 0.3, 494, B500.fyd);
   assert.equal(r.methode, "moments");
-  const M1 = (8.8 + 0.09 - 4.5) * (0.995 / 0.6) ** 2 * 555 / 27;
-  proche(r.M1, M1, 1e-12, "M1 ≈ 248,2 kN·m");
-  proche(r.As, M1 * 1e6 / (0.9 * 494 * B500.fyd), 1e-12, "As = M1/(0,9d·fyd)");
+  // intégration numérique de la réaction du sol (longueur comprimée c = 3(B/2 − e) = 1,8 m) jusqu'à la section s = 0,995 m
+  const c = 1.8, pm = 2 * 555 / c, s = 0.995, n = 20000;
+  let M1 = 0; for (let i = 0; i < n; i++) { const x = (i + 0.5) * s / n; M1 += pm * (1 - x / c) * (s - x) * s / n; }
+  proche(r.M1, M1, 1e-7, "M1 = R·z_e");
+  // ancienne formule approchée (4B + 0,3b − 9e)… : écart < 1 %
+  proche(r.M1, (8.8 + 0.09 - 4.5) * (0.995 / 0.6) ** 2 * 555 / 27, 1e-2, "proche de la formule approchée");
+  proche(r.As, r.M1 * 1e6 / (0.9 * 494 * B500.fyd), 1e-12, "As = M1/(0,9d·fyd)");
   // continuité approximative à e = B/6 : les deux méthodes donnent le même ordre de grandeur
   const b = aciersDirection(555, 2.2 / 6, 2.2, 0.3, 494, B500.fyd), m = aciersDirection(555, 2.2 / 6 + 1e-6, 2.2, 0.3, 494, B500.fyd);
   assert.ok(m.As / b.As > 0.8 && m.As / b.As < 1.25);

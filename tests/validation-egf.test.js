@@ -81,7 +81,7 @@ test("EGF 191 – voile, coefficient Φ (12.11) : coefficients EN 1992-1-1 (1,14
   proche(phiHorsPlan(20, 200, 1633.7), 1.14 * 0.8 - 0.02 * 1633.7 / 200, 1e-12, "Φ EN 1992-1-1 (12.11)");
 });
 
-test("EGF 170 – descente de charges d'un poteau sur 8 niveaux, dégression manuelle, k = 1,15", async () => {
+test("EGF 170 – descente de charges d'un poteau sur 8 niveaux, k = 1,15 (charges permanentes)", async () => {
   const { calculerDescente } = await import("../lib/ba/descente.js");
   // Dans l'exemple publié, les charges g' saisies ne sont pas reprises dans G (G dalle = 1,15·25·7,56 = 217,35 kN) :
   // on les annule ici pour comparer le reste du calcul.
@@ -94,7 +94,9 @@ test("EGF 170 – descente de charges d'un poteau sur 8 niveaux, dégression man
     { nom: "-1", cat: "D", lx: 6, ly: 7, e: 0.2, gp: 0, q: 5, qp: 1.2, poutres: [{ b: 0.4, h: 0.5, L: 6.5 }], poteau: { b: 0.5, h: 0.5, H: 2.8 }, an: 1 },
     { nom: "-2", cat: "F", lx: 6, ly: 7, e: 0.18, gp: 0, q: 2.3, qp: 0, poutres: [{ b: 0.35, h: 0.5, L: 6.5 }], poteau: { b: 0.5, h: 0.5, H: 2.8 }, an: 1 },
   ];
-  const r = calculerDescente({ k: 1.15, degression: "manuelle", niveaux });
+  // L'exemple publié applique la dégression NF P06-001 (coefficients saisis), retirée du logiciel au profit de
+  // l'EN 1991-1-1 : on compare les charges permanentes cumulées, et on vérifie N_Ed = 1,35G + 1,5Q sans dégression.
+  const r = calculerDescente({ k: 1.15, degression: "aucune", niveaux });
   const ref = [ // G cumulé, Q dégressé cumulé, N_Ed, σ (EGF)
     [249.882, 38.64, 395.3007, 2.47063], [499.764, 198.03, 971.7264, 6.07329], [749.646, 357.42, 1548.1521, 9.67595],
     [999.528, 504.735, 2106.4653, 13.16541], [1249.41, 627.9, 2628.5535, 16.42846], [1503.292, 751.065, 3156.0417, 19.72526],
@@ -102,9 +104,8 @@ test("EGF 170 – descente de charges d'un poteau sur 8 niveaux, dégression man
   ];
   r.lignes.forEach((l, i) => {
     proche(l.Gc, ref[i][0], 1e-6, `G cumulé niveau ${l.nom}`);
-    proche(l.Qc, ref[i][1], 1e-6, `Q cumulé niveau ${l.nom}`);
-    proche(l.NEd, ref[i][2], 1e-6, `N_Ed niveau ${l.nom}`);
-    proche(l.sigma, ref[i][3], 1e-5, `σ niveau ${l.nom}`);
+    proche(l.NEd, 1.35 * l.Gc + 1.5 * l.QcBrut, 1e-12, `N_Ed niveau ${l.nom}`);
+    assert.ok(l.Qc >= ref[i][1] - 1e-9, `Q sans dégression ≥ Q dégressé publié, niveau ${l.nom}`);
   });
 });
 

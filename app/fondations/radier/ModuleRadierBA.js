@@ -6,7 +6,7 @@ import { calculerRadier } from "../../../lib/ba/radier.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
-import { Choix, TableVerifs } from "../commun/Outils.js";
+import { Choix, TableVerifs } from "../../beton/commun/Outils.js";
 
 const LIGNES = [["appuiBande", "Au droit des poteaux, bande sur poteaux", "inférieurs (côté sol)"], ["appuiCentre", "Au droit des poteaux, bande centrale", "inférieurs (côté sol)"],
   ["traveeBande", "En travée, bande sur poteaux", "supérieurs"], ["traveeCentre", "En travée, bande centrale", "supérieurs"]];

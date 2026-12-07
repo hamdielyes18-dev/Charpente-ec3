@@ -26,9 +26,9 @@ les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 |---|---|---|---|
 | Poutre | **Migré** | `lib/ec3/poutre.js` | `app/calculs/poutre/` |
 | Poteau | **Migré** | `lib/ec3/poteau.js` | `app/calculs/poteau/` |
-| Charges neige / vent | **Migré** | `lib/ec3/charges.js` | `app/calculs/charges/` |
+| Charges neige / vent | **Migré** | `lib/ec3/charges.js` | `app/actions/charges/` |
 | Assemblage boulonné | **Migré** | `lib/ec3/assemblage.js` | `app/calculs/assemblage/` |
-| Eaux pluviales | **Migré** | `lib/ec3/pluvial.js` | `app/calculs/pluvial/` |
+| Eaux pluviales | **Migré** | `lib/ec3/pluvial.js` | `app/hydraulique/pluvial/` |
 | Ponts roulants | **Nouveau** | `lib/ec3/pontRoulant.js`, `lib/ec3/poutreContinue.js` | `app/calculs/pont/` |
 
 - `lib/ec3/profils.js` : bibliothèque de profilés (IPE, HEA, HEB, HEM, UPN).
@@ -212,7 +212,7 @@ en compte.
   poutre-bande qa²/8 et 5qa⁴/384D, méthode forfaitaire, (7.16a/b), dalle d'un sens à la main, échange des portées,
   poinçonnement à la main.
 
-**À vérifier (dalle) :** moments de deux sens simplifiés (Navier + forfaitaire ; dalles d'angle, annexe BAEL ou éléments
+**À vérifier (dalle) :** moments de deux sens simplifiés (Navier + forfaitaire ; dalles d'angle, tables de plaques élastiques §5.4 ou éléments
 finis peuvent différer) ; condition q ≤ max(2g ; 5 kN/m²) ; fissuration non calculée (dispense §7.3.3 pour h ≤ 200 mm) ;
 poinçonnement sans armatures et sans trémies (module Poinçonnement pour ces cas) ; pas d'arrêts de barres ni d'ancrages.
 
@@ -247,7 +247,7 @@ poinçonnement sans armatures et sans trémies (module Poinçonnement pour ces c
   moins ne suffit pas), Meyerhof, poinçonnement à la main, semelle filante.
 
 **À vérifier (fondations) :** σ_adm issue d'une étude géotechnique ; pas de portance ELU EN 1997-1 (facteurs R), ni
-tassements, ni glissement ; méthode des bielles et des moments = usage français (BAEL, guides), hors texte EC2 ;
+tassements, ni glissement ; méthode des bielles et tirants (EC2 §5.6.4) et tirant de l'EC2 §9.8.2.2 pour e > B/6 ;
 moment dans un seul sens ; radiers non traités. Méthode des bielles : environ 5 % plus d'aciers que l'EC2 §9.8.2.2
 (bielles et tirant avec palier horizontal), écart prudent constaté sur l'exemple EGF 112.
 
@@ -529,3 +529,30 @@ Les 41 tubes acier du stock ATM (ronds, carrés, rectangulaires) sont proposés 
 
 Tests : `tests/ec3-tubes.test.js` (classes, χ contre la formule fermée, M_cr = C1·π/L·√(E·I_z·G·I_t), A_v, M_N,y).
 Le module Portique reste limité aux profilés en I.
+
+## Rubriques (répertoires) et domaine Bois
+
+Chaque domaine a sa page et son dossier :
+
+| Rubrique | Page | Dossier | Modules |
+|---|---|---|---|
+| Actions sur les structures (EC0, EC1) | `/actions` | `app/actions/` | neige et vent, vent par zones, descente de charges |
+| Charpente métallique (EC3) | `/calculs` | `app/calculs/` | poutre, poteau, assemblages boulonnés, doubles cornières, **soudures**, pied de poteau, ponts roulants, portique, treillis, plancher, profilés ATM |
+| Béton armé (EC2) | `/beton` | `app/beton/` | poutres, poteaux, dalles, poinçonnement, escalier, balcon, corbeau, linteau, voiles, contreventement, réservoir, feu, fluage, ancrages, enrobage |
+| Géotechnique et fondations (EC7, EC2) | `/fondations` | `app/fondations/` | semelles (isolée, filante, excentrée, circulaire), semelle sur pieux, pieu foré, radier, portance, mur de soutènement |
+| Charpente bois (EC5) | `/bois` | `app/bois/`, `lib/bois/` | poutre, solive, panne (flexion déviée) ; poteau, arbalétrier |
+| Hydraulique du bâtiment | `/hydraulique` | `app/hydraulique/` | eaux pluviales (NF DTU 60.11) |
+
+Les anciens liens (`/calculs#charges`, `/beton#ba-semelle`…) redirigent vers la nouvelle rubrique (`CHEMIN_MODULE` dans `app/domaines-data.js`).
+
+**Eurocodes seulement.** Les dernières références BAEL et NF P06-001 ont été retirées :
+- semelle à e > B/6 : effort du tirant de l'EC2 §9.8.2.2 (moment exact du diagramme triangulaire à 0,15b dans le poteau, au lieu de la formule approchée en 0,3b) ;
+- descente de charges : dégression NF P06-001 (coefficients saisis) supprimée, seules l'EN 1991-1-1 §6.3.1.2(11) et l'AN restent ;
+- dalle : renvoi aux tables de plaques élastiques (EC2 §5.4) au lieu de l'annexe F du BAEL.
+
+**Soudures (EN 1993-1-8 §4.5)** : plat en T soudé par deux cordons d'angle (N, V, M), méthode directionnelle (éq. 4.1) et simplifiée.
+Tests : `tests/ec3-soudure.test.js`.
+
+**Bois (EN 1995-1-1)** : classes C18, C24, C30 (EN 338:2016) et GL24h, GL28h, GL32h (EN 14080) ; k_mod, k_def, γ_M (1,3 / 1,25),
+k_h, k_cr = 0,67, k_m = 0,7, k_c (β_c), k_crit (σ_m,crit = 0,78b²E_0,05/(h·l_ef)) ; combinaisons 1,35G et 1,35G + 1,5Q avec le k_mod de
+chaque combinaison ; flèches avec cisaillement et fluage (u_fin = u_G(1 + k_def) + u_Q(1 + ψ2·k_def)). Tests : `tests/bois.test.js`.

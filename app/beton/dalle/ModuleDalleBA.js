@@ -10,7 +10,7 @@ import { PlanDalle, CoupeDalle } from "./GraphiquesDalle.js";
 
 const nombre = s => +s;
 const dec = v => (v.unite === "MPa" || v.cle === "mu" ? 3 : 1);
-const NOMS_RIVES = { x0: "Rive gauche (appui de l_x)", x1: "Rive droite (appui de l_x)", y0: "Rive basse (appui de l_y)", y1: "Rive haute (appui de l_y)" };
+const NOMS_RIVES = { x0: "Rive gauche (appui de lx)", x1: "Rive droite (appui de lx)", y0: "Rive basse (appui de ly)", y1: "Rive haute (appui de ly)" };
 
 function Choix({ id, label, valeur, onChange, options, aide }) {
   return (
@@ -76,7 +76,7 @@ export default function ModuleDalleBA() {
         <div className="grid">
           <Champ id="bd-lx" label={<>Portée l<sub>x</sub> (m, entre nus d'appui)</>} valeur={lx} onChange={setLx} min="0.5" step="0.1" />
           <Champ id="bd-ly" label={<>Portée l<sub>y</sub> (m)</>} valeur={ly} onChange={setLy} min="0.5" step="0.1"
-            aide="Le calcul prend la plus petite portée comme l_x." />
+            aide="Le calcul prend la plus petite portée comme lx." />
           <Champ id="bd-h" label="Épaisseur h (mm)" valeur={h} onChange={setH} min="80" step="10" />
           <Choix id="bd-beton" label="Classe de béton" valeur={fck} onChange={setFck} options={CLASSES_BETON.map(v => [String(v.fck), v.nom])} />
           <Choix id="bd-acier" label="Acier" valeur="500" onChange={() => {}} options={[["500", "B500, fyk = 500 MPa"]]} />
@@ -213,7 +213,7 @@ export default function ModuleDalleBA() {
       <div className="note">
         <strong>Hypothèses et points à vérifier :</strong> dalle pleine rectangulaire sous charge uniforme ; moments de deux sens par la
         plaque de Navier (ν = 0 à l'ELU), corrigés par la méthode forfaitaire pour la continuité — c'est une approche simplifiée, les
-        coefficients de l'annexe F du BAEL ou un calcul aux éléments finis peuvent donner des valeurs différentes, en particulier pour les
+        tables de moments de plaques en élasticité (EN 1992-1-1 §5.4) ou un calcul aux éléments finis peuvent donner des valeurs différentes, en particulier pour les
         dalles d'angle ; la condition q ≤ max(2g ; 5 kN/m²) de la méthode forfaitaire est à vérifier. Effort tranchant sans armatures
         avec le v<sub>min</sub> des dalles de l'AN française. Flèche vérifiée par l'élancement limite (§7.4.2) et non par un calcul explicite, avec ρ pris au moins égal à ρ<sub>0</sub> (choix prudent pour les dalles peu armées) ;
         maîtrise de la fissuration non calculée (dispensée pour h ≤ 200 mm avec A<sub>s,min</sub>, §7.3.3(1)). Poinçonnement calculé par
