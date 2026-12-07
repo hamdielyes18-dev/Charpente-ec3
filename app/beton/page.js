@@ -4,7 +4,7 @@ import path from "node:path";
 import Beton from "./Beton.js";
 
 export const metadata = {
-  title: "Calculs de béton armé — EC2",
+  title: "Béton armé — Votre guide génie civil",
 };
 
 const css = fs.readFileSync(path.join(process.cwd(), "app", "calculs", "calculs.css"), "utf8");

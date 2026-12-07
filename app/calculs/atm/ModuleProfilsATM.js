@@ -1,6 +1,6 @@
 "use client";
 
-// Catalogue des profilés standard ATM. Données et calcul des caractéristiques dans lib/ec3/profilsATM.js.
+// Catalogue des profilés standard. Données et calcul des caractéristiques dans lib/ec3/profilsATM.js.
 import { useMemo, useState } from "react";
 import { PROFILS_ATM, FAMILLES_ATM, classeCompression } from "../../../lib/ec3/profilsATM.js";
 import { fmt } from "../../../lib/format.js";
@@ -15,16 +15,16 @@ export default function ModuleProfilsATM() {
   const corniere = fam === "corniere";
 
   return (
-    <section id="atm" className="panel active">
+    <section id="profils" className="panel active">
       <div className="card">
-        <h2>Profilés standard ATM</h2>
+        <h2>Profilés standard</h2>
         <div className="grid">
-          <Choix id="atm-fam" label="Famille" valeur={fam} onChange={setFam} options={Object.entries(FAMILLES_ATM)} />
-          <Choix id="atm-mat" label="Matière" valeur={mat} onChange={setMat} options={[["tous", "Toutes"], ["Acier", "Acier"], ["Inox", "Inox"]]} />
-          <Choix id="atm-fy" label="Nuance (pour la classe de section)" valeur={fy} onChange={setFy} options={NUANCES} />
+          <Choix id="pf-fam" label="Famille" valeur={fam} onChange={setFam} options={Object.entries(FAMILLES_ATM)} />
+          <Choix id="pf-mat" label="Matière" valeur={mat} onChange={setMat} options={[["tous", "Toutes"], ["Acier", "Acier"], ["Inox", "Inox"]]} />
+          <Choix id="pf-fy" label="Nuance (pour la classe de section)" valeur={fy} onChange={setFy} options={NUANCES} />
         </div>
         <div style={{ overflowX: "auto" }}>
-          <table id="atm-table">
+          <table id="pf-table">
             <thead><tr>
               <th>Désignation</th><th>Matière</th><th>Barre (m)</th><th>Masse (kg/m)</th><th>Masse d'une barre (kg)</th><th>A (cm²)</th>
               <th>I<sub>y</sub> (cm⁴)</th><th>{corniere ? <>I<sub>v</sub> (cm⁴)</> : <>I<sub>z</sub> (cm⁴)</>}</th>
@@ -49,8 +49,8 @@ export default function ModuleProfilsATM() {
         </div>
       </div>
       <div className="note">
-        <strong>Origine et à vérifier :</strong> liste, longueurs de barre et matières issues du fichier « Standard ATM Profilés
-        Version 7 ». Les caractéristiques sont calculées ici à partir des dimensions :
+        <strong>Origine et à vérifier :</strong> liste, longueurs de barre et matières issues du fichier
+        de profilés standard (version 7). Les caractéristiques sont calculées ici à partir des dimensions :
         <ul>
           <li>tubes carrés et rectangulaires : angles arrondis des tubes formés à froid (EN 10219-2) ;</li>
           <li>cornières : congés de l'EN 10056-1.</li>

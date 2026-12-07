@@ -72,7 +72,7 @@ export default function ModulePoutre() {
             <label htmlFor="p-profil">Profilé</label>
             <select id="p-profil" value={profil} onChange={e => setProfil(e.target.value)}>
               <optgroup label="Profilés laminés">{PROFILS.slice(0, NB_LAMINES).map((p, i) => <option key={p.n} value={i}>{p.n}</option>)}</optgroup>
-              <optgroup label="Tubes standard ATM (acier)">{PROFILS.slice(NB_LAMINES).map((p, i) => <option key={p.n} value={NB_LAMINES + i}>{p.n}</option>)}</optgroup>
+              <optgroup label="Tubes standard (acier)">{PROFILS.slice(NB_LAMINES).map((p, i) => <option key={p.n} value={NB_LAMINES + i}>{p.n}</option>)}</optgroup>
             </select>
           </div>
           <div>

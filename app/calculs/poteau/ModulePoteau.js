@@ -166,7 +166,7 @@ export default function ModulePoteau() {
             <label htmlFor="t-profil">Profilé</label>
             <select id="t-profil" value={profil} onChange={e => setProfil(e.target.value)}>
               <optgroup label="Profilés laminés">{PROFILS.slice(0, NB_LAMINES).map((q, i) => <option key={q.n} value={i}>{q.n}</option>)}</optgroup>
-              <optgroup label="Tubes standard ATM (acier)">{PROFILS.slice(NB_LAMINES).map((q, i) => <option key={q.n} value={NB_LAMINES + i}>{q.n}</option>)}</optgroup>
+              <optgroup label="Tubes standard (acier)">{PROFILS.slice(NB_LAMINES).map((q, i) => <option key={q.n} value={NB_LAMINES + i}>{q.n}</option>)}</optgroup>
             </select>
           </div>
           {tube && (
@@ -231,7 +231,7 @@ export default function ModulePoteau() {
         <div className="hint" style={{ marginTop: 10 }}>
           {tube
             ? <>Courbes de flambement EC3 Tab. 6.2 pour sections creuses : courbe a si le tube est fini à chaud (EN 10210), courbe c s'il est formé à froid (EN 10219).
-                Fabrication des tubes ATM à confirmer avec le fournisseur (formés à froid retenu par défaut, côté sécurité).</>
+                Fabrication des tubes à confirmer avec le fournisseur (formés à froid retenu par défaut, côté sécurité).</>
             : <>Courbes de flambement EC3 Tab. 6.2 pour profilés I laminés : h/b &gt; 1,2 et t<sub>f</sub> ≤ 40 mm → axe y-y courbe a, axe z-z courbe b.</>}
         </div>
       </div>

@@ -3,7 +3,8 @@
 // Mise en page commune d'une rubrique de calcul (charpente métallique, béton armé) : en-tête, onglets gérés par
 // l'ancre de l'adresse (#module), sous-titre normatif, un composant React par module.
 import { useEffect, useRef, useState } from "react";
-import { CHEMIN_MODULE } from "../../domaines-data.js";
+import { CHEMIN_MODULE, ALIAS_MODULES } from "../../domaines-data.js";
+import Marque from "../../Marque.js";
 
 export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", autre }) {
   const [onglet, setOnglet] = useState(onglets[0].id);
@@ -12,7 +13,9 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
 
   useEffect(() => {
     const lireAncre = () => {
-      const id = location.hash.slice(1);
+      const brut = location.hash.slice(1);
+      if (ALIAS_MODULES[brut]) { history.replaceState(history.state, "", `#${ALIAS_MODULES[brut]}`); }
+      const id = ALIAS_MODULES[brut] ?? brut;
       // Module rangé dans une autre rubrique (ancien lien, par ex. /calculs#charges) : redirection vers sa page
       if (!valide(id) && CHEMIN_MODULE[id] && location.pathname !== CHEMIN_MODULE[id] && location.protocol.startsWith("http")
         && !document.getElementById("app")) { location.replace(`${CHEMIN_MODULE[id]}#${id}`); return; }
@@ -40,7 +43,7 @@ export default function Rubrique({ onglets, titre, sousTitre, accueil = "/", aut
       <header className="entete">
         <div className="entete-in">
           <div className="entete-haut">
-            <a className="marque" href={accueil}><img src="/assets/logo-atm-bandeau.webp" alt="ATM Conception industrielle" width="92" height="38" /></a>
+            <Marque href={accueil} taille={38} />
             <h1>{titre}</h1>
             {autre && <a className="lien-accueil" href={autre.href}>{autre.libelle}</a>}
             <a className="lien-accueil" href={accueil}>← Accueil</a>

@@ -54,11 +54,11 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Pied de poteau : β_j = 2/3, pas d'effet de levier | Usuel | calage courant, platine sur béton |
 | Pied de poteau : ancrage des tiges (EN 1992-4) | Non traité | à vérifier séparément |
 
-## Tubes ATM (Poutre, Poteau)
+## Tubes standard (Poutre, Poteau)
 
 | Point | Statut | Remarque |
 |---|---|---|
-| Fabrication des tubes ATM (EN 10219 formés à froid ou EN 10210 finis à chaud) | À confirmer | courbe c retenue par défaut, côté sécurité |
+| Fabrication des tubes standard (EN 10219 formés à froid ou EN 10210 finis à chaud) | À confirmer | courbe c retenue par défaut, côté sécurité |
 | Tubes ronds : M_N = M_pl·(1 − n) | Prudent | relation plus favorable non utilisée |
 | Tubes ronds : k_zz des sections rectangulaires (tableau B.1) | À vérifier | le tableau B.1 vise les sections creuses rectangulaires |
 | Caractéristiques calculées à partir des dimensions | Contrôlé | écart < 0,3 % avec les catalogues EN 10219-2 sur les exemples testés |

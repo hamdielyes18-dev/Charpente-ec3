@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Calcul génie civil",
+  title: "Votre guide génie civil",
 };
 
 export const viewport = {

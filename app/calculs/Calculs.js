@@ -26,7 +26,7 @@ export const ONGLETS = [
   { id: "portique", titre: "Portique", Module: ModulePortique },
   { id: "treillis", titre: "Treillis", Module: ModuleTreillis },
   { id: "plancher", titre: "Plancher", Module: ModulePlancher },
-  { id: "atm", titre: "Profilés standard ATM", Module: ModuleProfilsATM },
+  { id: "profils", titre: "Profilés standard", Module: ModuleProfilsATM },
 ];
 export default function Calculs({ accueil = "/" }) {
   return (

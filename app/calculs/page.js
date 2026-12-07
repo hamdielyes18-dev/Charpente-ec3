@@ -4,7 +4,7 @@ import path from "node:path";
 import Calculs from "./Calculs.js";
 
 export const metadata = {
-  title: "Calculs charpente métallique — EC3",
+  title: "Charpente métallique — Votre guide génie civil",
 };
 
 const css = fs.readFileSync(path.join(process.cwd(), "app", "calculs", "calculs.css"), "utf8");

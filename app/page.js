@@ -1,10 +1,11 @@
-// Accueil « Calcul génie civil » : bandeau photo, présentation et choix du domaine (composant client Domaines).
+// Accueil « Votre guide génie civil » : bandeau photo, présentation et choix du domaine (composant client Domaines).
 
 import Domaines from "./Domaines.js";
 import { DOMAINES } from "./domaines-data.js";
+import Marque from "./Marque.js";
 
 export const metadata = {
-  title: "Calcul génie civil — Accueil",
+  title: "Votre guide génie civil — Accueil",
 };
 
 const css = `
@@ -22,7 +23,8 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
 .accueil .barre { position:absolute; inset:0 0 auto; z-index:2; }
 .accueil .barre-in { max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
   gap:16px; padding:18px clamp(16px,4vw,32px); }
-.accueil .marque img { display:block; height:44px; width:auto; border-radius:8px; }
+.accueil .marque-nom { font-size:1.08rem; font-weight:500; letter-spacing:-.01em; white-space:nowrap; }
+.accueil .marque-nom strong { font-weight:750; }
 .accueil .lien-barre { color:#fff; text-decoration:none; font-weight:600; font-size:.92rem; padding:9px 16px;
   border:1px solid rgba(255,255,255,.45); border-radius:999px; background:rgba(255,255,255,.08);
   backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:background .15s, border-color .15s; }
@@ -110,7 +112,7 @@ html, body { margin:0; background:#f4f6f9; color-scheme:light; }
 .accueil .avert::before { content:""; width:8px; height:8px; border-radius:50%; background:#d99a00; flex:none; }
 
 @media (max-width:640px) {
-  .accueil .marque img { height:36px; }
+  .accueil .marque-nom { font-size:.95rem; }
   .accueil .lien-barre { padding:8px 12px; font-size:.85rem; }
   .accueil .hero::before { background:linear-gradient(0deg, rgba(11,31,58,.96) 0%, rgba(11,31,58,.86) 55%, rgba(11,31,58,.55) 100%); }
   .accueil .btn { flex:1 1 100%; }
@@ -126,7 +128,7 @@ export default function Accueil() {
 
       <header className="barre">
         <div className="barre-in">
-          <span className="marque"><img src="/assets/logo-atm-bandeau.webp" alt="ATM Conception industrielle" width="106" height="44" /></span>
+          <Marque taille={44} clair />
           <a className="lien-barre" href="#domaines">Choisir un calcul</a>
         </div>
       </header>
@@ -136,7 +138,7 @@ export default function Accueil() {
           <ul className="surtitre">
             <li>Charpente métallique et bois</li><li>Béton armé et fondations</li><li>Eurocodes et annexes nationales françaises</li>
           </ul>
-          <h1>Calcul génie civil</h1>
+          <h1>Votre guide génie civil</h1>
           <p className="chapo">
             Actions, charpente métallique, béton armé, fondations et charpente bois selon les Eurocodes : choisissez un domaine, puis l'élément à calculer.
             Résultats instantanés, taux de travail de chaque vérification, détail des calculs et note copiable.
@@ -166,7 +168,7 @@ export default function Accueil() {
       <footer className="pied">
         <div className="pied-in">
           <span className="avert">Outil d'essai : à valider avant tout usage professionnel.</span>
-          <span>ATM Conception industrielle</span>
+          <span>Votre guide génie civil</span>
         </div>
       </footer>
     </div>

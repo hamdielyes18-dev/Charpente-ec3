@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Fondations from "./Fondations.js";
 
-export const metadata = { title: "Géotechnique et fondations — Calcul génie civil" };
+export const metadata = { title: "Géotechnique et fondations — Votre guide génie civil" };
 
 const css = fs.readFileSync(path.join(process.cwd(), "app", "calculs", "calculs.css"), "utf8");
 

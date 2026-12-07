@@ -62,14 +62,14 @@ export default function ModuleTreillis() {
           <Champ id="tr-lhp" label="Longueur de flambement hors plan de la membrure supérieure (m)" valeur={Lhp} onChange={setLhp} min="0.5" step="0.1"
             aide="Entraxe des pannes contreventées ou des points du contreventement de toiture." />
         </div>
-        <h2>2. Sections (tubes carrés b × t, mm, standards ATM ou libres)</h2>
+        <h2>2. Sections (tubes carrés b × t, mm, standards ou libres)</h2>
         <div className="grid">
           {FAMILLES.map(([g, nom]) => (
             <div key={g}><label>{nom}</label>
-              <select aria-label={`${nom} : tube standard ATM`} value={TUBES_ATM.some(p => p.dims.B === +sec[g][0] && p.dims.t === +sec[g][1]) ? `${+sec[g][0]}-${+sec[g][1]}` : ""}
+              <select aria-label={`${nom} : tube standard`} value={TUBES_ATM.some(p => p.dims.B === +sec[g][0] && p.dims.t === +sec[g][1]) ? `${+sec[g][0]}-${+sec[g][1]}` : ""}
                 onChange={e => e.target.value && setSec(s => ({ ...s, [g]: e.target.value.split("-") }))}>
                 <option value="">Section libre (b × t ci-dessous)</option>
-                {TUBES_ATM.map(p => <option key={p.n} value={`${p.dims.B}-${p.dims.t}`}>Standard ATM : {p.n.replace("Tube ", "")}</option>)}
+                {TUBES_ATM.map(p => <option key={p.n} value={`${p.dims.B}-${p.dims.t}`}>Standard : {p.n.replace("Tube ", "")}</option>)}
               </select>
               <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
                 <input aria-label={`${nom} : côté b`} type="number" min="20" step="10" value={sec[g][0]} onChange={e => majSec(g, 0, e.target.value)} />

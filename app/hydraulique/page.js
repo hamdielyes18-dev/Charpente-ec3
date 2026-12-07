@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Hydraulique from "./Hydraulique.js";
 
-export const metadata = { title: "Hydraulique du bâtiment — Calcul génie civil" };
+export const metadata = { title: "Hydraulique du bâtiment — Votre guide génie civil" };
 
 const css = fs.readFileSync(path.join(process.cwd(), "app", "calculs", "calculs.css"), "utf8");
 

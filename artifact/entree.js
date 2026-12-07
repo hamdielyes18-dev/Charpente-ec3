@@ -20,7 +20,8 @@ const RUBRIQUES = [
   { chemin: "/bois", onglets: ONGLETS_BOIS, Composant: Bois },
   { chemin: "/hydraulique", onglets: ONGLETS_HYDRAULIQUE, Composant: Hydraulique },
 ];
-const rubriqueDe = h => RUBRIQUES.find(r => r.onglets.some(o => o.id === h)) ?? null;
+import { ALIAS_MODULES } from "../app/domaines-data.js";
+const rubriqueDe = h => RUBRIQUES.find(r => r.onglets.some(o => o.id === (ALIAS_MODULES[h] ?? h))) ?? null;
 
 function App() {
   const [rub, setRub] = useState(() => rubriqueDe(location.hash.slice(1)));

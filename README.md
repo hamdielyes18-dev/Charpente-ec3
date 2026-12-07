@@ -501,22 +501,22 @@ Ces trois modules complètent les modules de charpente. Ils sont écrits à part
 | Doubles cornières | EN 1993-1-8 tableau 3.4, §3.10.2, groupe de boulons excentré | effort du boulon par la méthode élastique, pression diamétrale, cisaillement de bloc recalculés | solive non grugée, résultats non comparés à CorniX |
 | Pied de poteau articulé | EN 1993-1-8 §6.2.5 (tronçons en T), §6.2.6.11, §6.2.2 | aire efficace contre la formule fermée (sans recouvrement), F_t,Rd, F_vb,Rd | ancrage des tiges dans le béton (EN 1992-4) et bêche non traités |
 
-## Profilés standard ATM
+## Profilés standard
 
 Le catalogue `lib/ec3/profilsATM.js` reprend la liste du fichier « Standard ATM Profilés Version 7 » : 94 articles (tubes ronds, carrés et rectangulaires, plats, cornières, ébauches, carrés et ronds pleins), avec leur longueur de barre et leur matière.
 
 - **Caractéristiques calculées** à partir des dimensions : tubes avec les angles arrondis de l'EN 10219-2, cornières avec les congés de l'EN 10056-1. Le test les compare aux catalogues (□ 100 × 4, ▭ 120 × 60 × 4, Ø 88,9 × 4, L 80 × 8).
 - **Utilisation** :
-  - onglet « Profilés standard ATM » (consultation) ;
+  - onglet « Profilés standard » (consultation) ;
   - choix des tubes du module Treillis ;
   - liste des cornières du module Doubles cornières.
 - **À vérifier** :
   - la nuance des tubes et de l'inox ;
   - l'inox (EN 1993-1-4), qui n'est pas utilisé dans les vérifications.
 
-## Tubes ATM dans les modules Poutre et Poteau
+## Tubes standard dans les modules Poutre et Poteau
 
-Les 41 tubes acier du stock ATM (ronds, carrés, rectangulaires) sont proposés à la suite des profilés laminés
+Les 41 tubes acier du stock standard (ronds, carrés, rectangulaires) sont proposés à la suite des profilés laminés
 (`lib/ec3/tubes.js`). Règles propres aux sections creuses (EN 1993-1-1) :
 
 - classes du tableau 5.2 : parois c = b − 3t et h − 3t (âme fléchie 72ε / 83ε / 124ε pour la poutre), D/t ≤ 50ε², 70ε², 90ε² pour les tubes ronds ;
