@@ -78,6 +78,7 @@ export default function ModuleMurBA() {
   const p0 = predimensionner(4);
   const [H, setH] = useState("4"), [et, setEt] = useState(String(p0.et)), [eb, setEb] = useState(String(p0.eb));
   const [hs, setHs] = useState(String(p0.hs)), [Lp, setLp] = useState(String(p0.Lp)), [Lt, setLt] = useState(String(p0.Lt));
+  const [Dp, setDp] = useState("0");
   const [gamma, setGamma] = useState("18"), [phi, setPhi] = useState("30"), [q, setQ] = useState("10"), [sigma, setSigma] = useState("200");
   const [fck, setFck] = useState("25"), [c, setC] = useState("40"), [phiB, setPhiB] = useState("12");
   const refResultats = useRef(null), refDetail = useRef(null);
@@ -88,9 +89,9 @@ export default function ModuleMurBA() {
   };
 
   const r = useMemo(() => calculerMur({
-    H: nombre(H), et: nombre(et), eb: nombre(eb), hs: nombre(hs), Lp: nombre(Lp), Lt: nombre(Lt), gamma: nombre(gamma), phi: nombre(phi),
+    H: nombre(H), et: nombre(et), eb: nombre(eb), hs: nombre(hs), Lp: nombre(Lp), Lt: nombre(Lt), Dp: nombre(Dp), gamma: nombre(gamma), phi: nombre(phi),
     q: nombre(q), sigmaAdm: nombre(sigma), fck: nombre(fck), fyk: 500, c: nombre(c), phiB: nombre(phiB),
-  }), [H, et, eb, hs, Lp, Lt, gamma, phi, q, sigma, fck, c, phiB]);
+  }), [H, et, eb, hs, Lp, Lt, Dp, gamma, phi, q, sigma, fck, c, phiB]);
 
   const diam = DIAMETRES.filter(v => v >= 8 && v <= 25).map(v => [String(v), `HA${v}`]);
 
@@ -105,6 +106,7 @@ export default function ModuleMurBA() {
           <Champ id="bm-hs" label="Épaisseur de la semelle (m)" valeur={hs} onChange={setHs} min="0.2" step="0.05" />
           <Champ id="bm-Lp" label="Longueur du patin, côté aval (m)" valeur={Lp} onChange={setLp} min="0" step="0.05" />
           <Champ id="bm-Lt" label="Longueur du talon, côté terres (m)" valeur={Lt} onChange={setLt} min="0.2" step="0.05" />
+          <Champ id="bm-Dp" label="Hauteur de terre sur le patin, côté aval (m)" valeur={Dp} onChange={setDp} min="0" step="0.05" />
         </div>
         <div className="actions" style={{ marginTop: 10 }}>
           <button type="button" id="bm-predim" className="copy" onClick={predim}>Prédimensionner à partir de H</button>

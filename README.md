@@ -102,6 +102,9 @@ cisaillement, assemblages et fixations du rail, écart de flèche entre poutres,
 
 ## Rubrique Béton armé (`/beton`)
 
+Validation croisée avec les exemples des programmes EGF BTP : `docs/validation-egf.md` et
+`tests/validation-egf.test.js` (écarts expliqués, corrections apportées).
+
 Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s = 1,15, α_cc = 1. Calculs dans `lib/ba/`
 (matériaux, section rectangulaire, poutre), interface dans `app/beton/`. Mise en page commune aux deux rubriques :
 `app/calculs/commun/Rubrique.js`. Modules livrés un par un ; les six éléments de la photo sont livrés
@@ -126,7 +129,7 @@ Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s =
 
 - Section rectangulaire b × h, N_Ed et moments du premier ordre en tête et en pied autour de y et z ; appuis du poteau
   isolé (mêmes symboles cliquables que la charpente) → l0 = K·L.
-- Élancement λ, λ_lim = 20·A·B·C/√n (A = 0,7, B = 1,1, C = 1,7 − r_m ou 0,7 si nœuds déplaçables) ; imperfection
+- Élancement λ, λ_lim = 20·A·B·C/√n (A = 1/(1 + 0,2φ_ef), B = √(1 + 2ω), C = 1,7 − r_m ou 0,7 si nœuds déplaçables) ; imperfection
   l0/400 ; excentricité minimale max(h/30 ; 20 mm) ; second ordre par la courbure nominale (K_r, K_φ, c = 10) ;
   moment équivalent M0e.
 - Résistance : domaine d'interaction N–M par compatibilité des déformations (diagramme rectangulaire, pivot ε_c3 en
@@ -148,7 +151,7 @@ Eurocode 2 (NF EN 1992-1-1) et annexe nationale française : γ_c = 1,50, γ_s =
   min(3,5h ; 450) ; d_y = d_x − φ (second lit).
 - Effort tranchant sans armatures (6.2) avec v_min = 0,34/γ_c·√f_ck (AN française, dalles) ; flèche par l'élancement
   limite (7.16) avec K = 1 ; 1,3 ; 1,5 et le facteur 500/f_yk·A_s,prov/A_s,req ≤ 1,5. **Choix prudent :** ρ est pris au
-  moins égal à ρ0 = √f_ck·10⁻³, car (7.16a) donne des élancements irréalistes (> 100) pour les dalles peu armées.
+  moins égal à ρ0 = √f_ck·10⁻³, car (7.16a) donne des élancements irréalistes (> 100) pour les dalles peu armées. Portée > 7 m : facteur 7/l_x appliqué (§7.4.2(2)), même sans cloisons fragiles.
 - Poinçonnement (§6.4) sous un poteau intérieur : contour u1 à 2d, v_Rd,c avec ρ_l = √(ρ_x·ρ_y), v_min recommandé
   0,035k^1,5·√f_ck, β forfaitaire (1,15 / 1,4 / 1,5) ; bielle au nu (u0) : v_Rd,max = 0,5·ν·f_cd.
 - Plancher à corps creux : épaisseur indicative l/22,5 seulement (poutrelles sous avis technique, non calculées).
@@ -171,18 +174,21 @@ poinçonnement sans armatures et sans trémies ; pas d'arrêts de barres ni d'an
   moments au-delà (M1 = (4A + 0,3a − 9e)·((A/2 − 0,35a)/(A/2 − e))²·N/27) ; minimum max(0,26f_ctm/f_yk ; 0,0013)·b·d ;
   espacement ≤ 250 mm (choix constructif) ; filante : répartition A_s·A/4.
 - Poinçonnement EC2 §6.4.4(2) : contours à a ≤ 2d du nu, effort réduit de la réaction du sol intérieure,
-  v_Rd = v_Rd,c·2d/a, contour le plus défavorable retenu. Ancrage : l_b,rqd = φ/4·f_yd/f_bd, crochets si l_b > A/4.
+  v_Rd = v_Rd,c·2d/a, contour le plus défavorable retenu. Filante : effort tranchant par mètre à d du nu du mur
+  (réaction nette sous N_Ed, trapèze selon e), v_min = 0,035k^1,5·√f_ck (choix prudent). Ancrage : l_b,rqd = φ/4·f_yd/f_bd, crochets si l_b > A/4.
 - Tests (`tests/ba-semelle.test.js`) : bielles et majoration, M1 à la main, f_bd et l_b, dimension minimale (5 cm de
   moins ne suffit pas), Meyerhof, poinçonnement à la main, semelle filante.
 
 **À vérifier (fondations) :** σ_adm issue d'une étude géotechnique ; pas de portance ELU EN 1997-1 (facteurs R), ni
 tassements, ni glissement ; méthode des bielles et des moments = usage français (BAEL, guides), hors texte EC2 ;
-moment dans un seul sens ; radiers non traités.
+moment dans un seul sens ; radiers non traités. Méthode des bielles : environ 5 % plus d'aciers que l'EC2 §9.8.2.2
+(bielles et tirant avec palier horizontal), écart prudent constaté sur l'exemple EGF 112.
 
 ### Module Mur de soutènement (`lib/ba/mur.js`)
 
 - Mur en T renversé : voile à fruit arrière (épaisseurs en tête et en pied), semelle avec patin et talon ;
-  bouton de prédimensionnement (B ≈ 0,7H, patin ≈ B/4, voile et semelle ≈ H/12).
+  bouton de prédimensionnement (B ≈ 0,7H, patin ≈ B/4, voile et semelle ≈ H/12) ; hauteur de terre aval sur le
+  patin (poids favorable, butée négligée).
 - Poussée de Rankine K_a = tan²(45° − φ'/2) sur l'écran fictif vertical passant par l'extrémité du talon (terres et
   surcharge q) ; poids du béton et des terres sur le talon et sur le fruit.
 - Stabilité EN 1997-1 + AN : renversement EQU (1,1 / 0,9 / 1,5 ; surcharge favorable négligée) ; glissement en
@@ -210,7 +216,7 @@ fissuration du parement non vérifiée.
 - Tests (`tests/ba-voile.test.js`) : efforts à la base, Φ à la main, minimums §9.6, V_Rd,max, A_sh, n_Rd, M_Rd identique
   au module Poteau, potelets les plus légers (une rangée de moins ne suffit pas), symétrie.
 
-**À vérifier (voile) :** répartition des efforts horizontaux entre voiles non faite ; hors plan prudent (aciers ignorés) ;
+**À vérifier (voile) :** répartition des efforts horizontaux entre voiles non faite ; hors plan prudent (aciers ignorés) ; coefficients 1,14 et 0,02 de (12.11) (EGF 191 utilise 1,07 et 0,026 : à confirmer avec l'AN) ;
 séisme : pas de dimensionnement en capacité, confinement, amplification de V ni longueur critique ; voiles avec
 ouvertures, en L ou U, linteaux non traités.
 

@@ -39,7 +39,8 @@ function DetailAxe({ nom, q, plan }) {
     <>
       <strong>Axe {nom}</strong> : l<sub>0</sub> = {fmt(plan.K, plan.K === 0.699 ? 3 : 2)}·L = {fmt(plan.l0, 2)} m ; i = {fmt(q.i, 1)} mm ;
       λ = l<sub>0</sub>/i = <strong>{fmt(q.lam, 1)}</strong> ; n = {fmt(q.n, 3)} ; r<sub>m</sub> = {fmt(q.rm, 2)} ; C = {fmt(q.C, 2)}
-      {plan.deplacable && " (nœuds déplaçables)"} ; λ<sub>lim</sub> = 20·A·B·C/√n = <strong>{fmt(q.lamLim, 1)}</strong>
+      {plan.deplacable && " (nœuds déplaçables)"} ; A = 1/(1 + 0,2φ<sub>ef</sub>) = {fmt(q.A, 3)} ; B = √(1 + 2ω) = {fmt(q.B, 3)} ;
+      λ<sub>lim</sub> = 20·A·B·C/√n = <strong>{fmt(q.lamLim, 1)}</strong>
       {q.secondOrdreActif ? " → second ordre pris en compte" : " → second ordre négligeable"}<br />
       Imperfection e<sub>i</sub> = l<sub>0</sub>/400 = {fmt(q.ei, 1)} mm : M<sub>02</sub> = {kNm(q.M02i)} kN·m, M<sub>01</sub> = {kNm(q.M01i)} kN·m ;
       M<sub>0e</sub> = {kNm(q.M0e)} kN·m ; e<sub>0</sub> = max(h/30 ; 20) = {fmt(q.e0, 1)} mm<br />
@@ -196,7 +197,8 @@ export default function ModulePoteauBA() {
 
       <div className="note">
         <strong>À vérifier :</strong> longueurs efficaces (poteau isolé, appuis parfaits) ; φ<sub>ef</sub> ; enrobage nominal ;
-        A = 0,7 et B = 1,1 retenus dans λ<sub>lim</sub> (valeurs par défaut du §5.8.3.1) ; c = 10 dans e<sub>2</sub> (8 serait à prendre pour un
+        A et B de λ<sub>lim</sub> calculés à partir de φ<sub>ef</sub> et de ω (§5.8.3.1) plutôt que les valeurs par défaut 0,7 et 1,1 ;
+        K<sub>r</sub> plafonné à 1 (éq. 5.36) ; c = 10 dans e<sub>2</sub> (8 serait à prendre pour un
         moment du premier ordre constant).
         <br /><strong>Non traités :</strong> sections circulaires ou en T, poteaux de portique (méthode globale), voilement par
         effort tranchant, effort tranchant (à vérifier comme une poutre si les efforts horizontaux sont importants), recouvrements,

@@ -1,0 +1,88 @@
+# Validation des modules béton armé contre les programmes EGF BTP
+
+Les programmes Excel d'EGF BTP (H. Thonier) servent ici de **référence de comparaison**. Nos calculs sont écrits à
+partir des normes (NF EN 1992-1-1 + AN, NF EN 1997-1) ; aucun tableau EGF n'est recopié. Seules les valeurs
+numériques des exemples publiés ont été relues (résultats en cache, macros non exécutées). Les comparaisons
+automatiques sont dans `tests/validation-egf.test.js`.
+
+Légende : ✅ concordance (écart < 1 %), ≈ écart expliqué par une hypothèse différente, ⚠ divergence à arbitrer.
+
+## 108 – Plaque de Navier
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| Charge uniforme 6,75 kPa, 12 × 12 m, M centre | 35,8 kN·m/m | 35,8 | ✅ |
+| Charge concentrée, M centre (série à 15 termes, réglage EGF) | −3,05 | −3,05 (reproduction indépendante) | ✅ |
+| Idem, série convergée | — | −13,5 | ⚠ EGF |
+
+La série d'EGF tronquée à 15 termes ne converge pas sous une charge concentrée ; notre module (charge uniforme)
+utilise 199 termes.
+
+## 111 – Poteau (courbure nominale)
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| λ ; n ; ω | 51,96 ; 0,0734 ; 0,199 | identiques | ✅ |
+| λ_lim (A = 1/(1 + 0,2φ_ef), B = √(1 + 2ω)) | 52,48 | 52,48 | ✅ (corrigé) |
+| K_r | 1,409 | ≤ 1 | ⚠ EGF |
+
+**Correction apportée :** λ_lim utilise désormais A et B calculés (§5.8.3.1) au lieu des valeurs par défaut 0,7 et
+1,1, trop pénalisantes. **Divergence EGF :** K_r n'y est pas plafonné à 1 (éq. 5.36 l'impose) ; nous gardons K_r ≤ 1.
+
+## 112 – Semelle isolée 1,6 × 1,6 × 0,4 m, N_Ed = 960 kN
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| k ; v_min | 1,7474 ; 0,4042 | identiques | ✅ |
+| Taux de poinçonnement | 0,6461 | 0,6467 | ✅ |
+| Aciers (mm²) | 873 / 904 (EC2 §9.8.2.2) | 986 / 1019 (bielles) | ≈ +5 à +13 % |
+| l_b (mm) | 334 / 391 (α, σ_s réelle) | 484 (l_b,rqd sous f_yd) | ≈ prudent |
+
+## 121 – Mur de soutènement H = 4 m
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| P_a ; P_q ; H_d (kN/m) | 47,95 ; 6,66 ; 74,73 | 48,00 ; 6,67 ; 74,80 | ✅ (K_a = 1/3 contre 0,333) |
+| M_Ed voile ; A_s voile | 85,41 kN·m ; 803 mm² | 85,49 ; 804 | ✅ |
+| Terres aval sur le patin | 16,2 kN/m | 16,2 | ✅ (ajouté) |
+| Résistance au glissement | 67,9 + butée 7,2 | 64,0 | ≈ prudent |
+| M talon ; M patin | 35,3 ; 48,5 | 29,9 ; 55,1 | ≈ |
+
+**Correction apportée :** saisie de la hauteur de terre au-dessus du patin (poids favorable en stabilité et dans le
+moment du patin). **Écarts assumés :** EGF compte la surcharge q sur le talon et la butée comme favorables au
+glissement ; l'EN 1997-1 prend une action variable favorable nulle et nous négligeons la butée (sol aval pouvant être
+excavé). Les moments de semelle diffèrent par la répartition des contraintes (Meyerhof uniforme non pondéré chez
+EGF, trapèze ELU chez nous).
+
+## 168 – Dispense de calcul de flèche (dalle 7,15 m)
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| k2 = 7/l (portée > 7 m) | 0,979 | 0,979 | ✅ (ajouté) |
+| k3 | 1,202 (σ_s estimée) | 500/f_yk·A_s,prov/A_s,req | ≈ prudent |
+| k0 (ρ = 0,48 % < ρ0) | 29,19 | 24,98 (ρ pris ≥ ρ0) | ≈ prudent |
+
+**Correction apportée :** facteur 7/l_x pour les portées de plus de 7 m. **Écart assumé :** pour ρ < ρ0, EGF
+extrapole le tableau 7.4NF ; nous retenons la valeur « béton faiblement sollicité » (ρ = ρ0), plus prudente.
+
+## 191 – Voile (compression hors plan)
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| Φ, voile 1 (h_w = 0,20 m, e_tot = 20 mm, l0 = 1,63 m) | 0,644 (1,07 ; 0,026) | 0,749 (1,14 ; 0,02) | ⚠ |
+
+EGF utilise Φ = 1,07(1 − 2e/h_w) − 0,026·l0/h_w ; l'EN 1992-1-1 (12.11) donne 1,14 et 0,02. Nous n'avons pas trouvé
+de texte de l'AN française qui modifie ces coefficients : **à confirmer** avec l'AN en vigueur. Le programme EGF
+vérifie par ailleurs un ensemble de voiles en I ou en U avec ailes efficaces (tableau 12.1), hors du champ de notre
+module (voile rectangulaire isolé).
+
+## 205 – Semelle filante, N_Ed = 306,75 kN/m
+
+| Grandeur | EGF | Nous | |
+|---|---|---|---|
+| A_s (mm²/m) | 281 (moments) | 284 (bielles) | ✅ |
+| l_b,rqd (mm) | 400 | 404 | ✅ |
+| v_min (d = 250 mm) | 0,4563 MPa | 0,4563 | ✅ |
+| Effort tranchant | v_Ed = 0,196 MPa à 15d/16 | 0,178 MPa à d (d = 265 mm) | ≈ |
+
+**Correction apportée :** vérification de l'effort tranchant des semelles filantes (absente auparavant).

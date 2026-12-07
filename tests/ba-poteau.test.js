@@ -58,7 +58,8 @@ test("élancement limite et second ordre par courbure nominale, calcul à la mai
   const s = secondOrdre({ NEd, M01: 0, M02: 30e6, l0, H, B, d, As, deplacable: false, phiEf: 1, bet: C25, ac: B500 });
   const n = NEd / (90000 * C25.fcd), lam = l0 / (300 / Math.sqrt(12));
   proche(s.lam, lam, 1e-12, "λ = 69,3");
-  proche(s.lamLim, 20 * 0.7 * 1.1 * 1.7 / Math.sqrt(n), 1e-12, "λ_lim (r_m = 0, C = 1,7)");
+  const om = As * B500.fyd / (90000 * C25.fcd);
+  proche(s.lamLim, 20 * (1 / 1.2) * Math.sqrt(1 + 2 * om) * 1.7 / Math.sqrt(n), 1e-12, "λ_lim (A = 1/(1 + 0,2φ_ef), B = √(1 + 2ω), C = 1,7)");
   assert.ok(s.secondOrdreActif);
   const omega = As * B500.fyd / (90000 * C25.fcd), Kr = (1 + omega - n) / (1 + omega - 0.4);
   const Kphi = 1 + (0.35 + 25 / 200 - lam / 150) * 1;

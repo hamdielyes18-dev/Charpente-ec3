@@ -145,6 +145,11 @@ export default function ModuleSemelleBA() {
               : <>Sens B, bielles : A<sub>s</sub> = N<sub>u</sub>·(B − b)/(8·d<sub>B</sub>·f<sub>yd</sub>) = {fmt(r.dirB.As, 0)} mm² ; minimum {fmt(r.AsMinB, 0)} mm² → {fmt(r.AsB, 0)} mm²</>}
             <br />Espacement des barres ≤ {S_MAX} mm (choix constructif) ; ancrage f<sub>bd</sub> = 2,25·f<sub>ctd</sub> = {fmt(r.anc.fbd, 2)} MPa ;
             l<sub>b,rqd</sub> = φ/4·f<sub>yd</sub>/f<sub>bd</sub> = {fmt(r.anc.lb, 0)} mm ; A/4 = {fmt(r.A * 250, 0)} mm
+            {r.tranchant && <><br /><br />
+              Effort tranchant (section à d du nu du mur) : console de {fmt(r.tranchant.Lv * 1000, 0)} mm ;
+              V<sub>Ed</sub> = {fmt(r.tranchant.VEd, 1)} kN/m ; k = {fmt(r.tranchant.k, 3)} ; ρ<sub>l</sub> = {fmt(r.tranchant.rhoL * 100, 3)} % ;
+              v<sub>min</sub> = 0,035k<sup>1,5</sup>·√f<sub>ck</sub> = {fmt(r.tranchant.vmin, 3)} MPa ;
+              V<sub>Rd,c</sub> = <strong>{fmt(r.tranchant.VRdc, 1)} kN/m</strong></>}
             {r.poin?.pire && <><br /><br />
               Poinçonnement : σ<sub>net</sub> = N<sub>u</sub>/(A·B) = {fmt(r.poin.sigma, 1)} kPa ; contour critique à a = {fmt(r.poin.pire.x, 0)} mm du nu ;
               u = {fmt(r.poin.pire.u, 0)} mm ; V<sub>red</sub> = N<sub>u</sub> − σ·aire = {fmt(r.poin.pire.Vred, 1)} kN ;

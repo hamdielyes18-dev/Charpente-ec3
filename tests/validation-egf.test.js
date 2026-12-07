@@ -1,0 +1,82 @@
+// Validation croisée des modules béton armé avec les exemples des programmes EGF BTP (H. Thonier), valeurs relevées
+// dans les classeurs publiés (résultats en cache, macros non exécutées). Seules les valeurs numériques sont comparées :
+// nos calculs sont écrits à partir des normes, pas à partir des feuilles EGF. Écarts expliqués dans docs/validation-egf.md.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { beton, acier } from "../lib/ba/materiaux.js";
+import { secondOrdre } from "../lib/ba/poteau.js";
+import { calculerSemelle } from "../lib/ba/semelle.js";
+import { calculerMur } from "../lib/ba/mur.js";
+import { calculerDalle, navier } from "../lib/ba/dalle.js";
+import { phiHorsPlan } from "../lib/ba/voile.js";
+
+// écart relatif ≤ tol
+const proche = (v, ref, tol, msg) => assert.ok(Math.abs(v - ref) <= tol * Math.abs(ref), `${msg} : ${v} au lieu de ${ref} (EGF)`);
+
+test("EGF 111 – poteau, élancement limite (A et B calculés, §5.8.3.1)", () => {
+  const s = secondOrdre({ NEd: 704.85e3, M01: 0, M02: 0, l0: 9000, H: 600, B: 400, d: 550, As: 4398.23, deplacable: false,
+    phiEf: 0.82071, bet: beton(60), ac: acier(500) });
+  proche(s.lam, 51.96, 1e-3, "λ");
+  proche(s.n, 0.07342, 1e-3, "n");
+  proche(s.A, 0.859, 1e-3, "A = 1/(1 + 0,2φ_ef)");
+  proche(s.B, 1.18254, 1e-4, "B = √(1 + 2ω)");
+  proche(s.lamLim, 52.48, 1e-3, "λ_lim");
+  assert.equal(s.secondOrdreActif, false, "λ < λ_lim : second ordre négligeable, comme EGF");
+});
+
+test("EGF 112 – semelle isolée 1,6 × 1,6 × 0,4 sous N_Ed = 960 kN : poinçonnement", () => {
+  const r = calculerSemelle({ type: "isolee", a: 0.3, b: 0.3, G: 960 / 1.35, Q: 0, sigmaAdm: 500, D: 0.4, fck: 25, fyk: 500,
+    c: 30, phi: 12, imposer: { A: 1.6, B: 1.6, h: 0.4 } });
+  proche(r.poin.k, 1.7474, 1e-4, "k");
+  proche(r.poin.vmin, 0.4042, 1e-3, "v_min");
+  proche(r.poin.pire.taux, 0.6461, 2e-3, "taux de poinçonnement");
+  // méthode des bielles ≈ 5 % au-dessus de l'EC2 §9.8.2.2 avec palier horizontal (≈ 935 mm²) : écart prudent
+  assert.ok(r.dirA.As > 935 && r.dirA.As < 935 * 1.08);
+});
+
+test("EGF 205 – semelle filante sous mur de 0,20 m, N_Ed = 306,75 kN/m", () => {
+  const r = calculerSemelle({ type: "filante", b: 0.2, G: 175, Q: 47, sigmaAdm: 300, D: 0.3, fck: 25, fyk: 500, c: 30, phi: 10,
+    imposer: { A: 1.05317, h: 0.3 } });
+  proche(r.Nu, 306.75, 1e-9, "N_Ed");
+  proche(r.dirA.As, 281, 0.02, "A_s (bielles contre moments chez EGF)");
+  proche(r.anc.lb, 400, 0.02, "l_b,rqd");
+  // effort tranchant : même v_min = 0,035k^1,5·√f_ck ; d = 265 mm chez nous (h − c − φ/2), 250 mm chez EGF
+  const k250 = 1 + Math.sqrt(200 / 250);
+  proche(0.035 * k250 ** 1.5 * 5, 0.4563, 1e-3, "v_min (d = 250)");
+  proche(r.tranchant.VEd / r.dA, 0.1958, 0.15, "v_Ed (section à d, contre 15d/16 chez EGF)");
+  assert.ok(r.tranchant.VEd < r.tranchant.VRdc);
+});
+
+test("EGF 121 – mur de soutènement H = 4 m : poussées, voile, terres aval", () => {
+  const r = calculerMur({ H: 4, et: 0.3, eb: 0.3, hs: 0.3, Lp: 1.2, Lt: 0.9, Dp: 0.75, gamma: 18, phi: 30, q: 5, sigmaAdm: 300,
+    fck: 25, fyk: 500, c: 39, phiB: 12 });
+  proche(r.Pa, 47.952, 2e-3, "P_a (K_a = 1/3 contre 0,333)");
+  proche(r.Pq, 6.66, 2e-3, "P_q");
+  proche(r.Hd, 74.7252, 2e-3, "H_d");
+  proche(r.MVoile, 85.40856, 2e-3, "M_Ed du voile");
+  proche(r.voile.As, 803.364, 2e-3, "A_s du voile (mm²/m)");
+  proche(r.poids.find(p => /patin/.test(p.nom)).W, 16.2, 1e-9, "terres sur le patin");
+  // glissement : EGF compte la butée (7,2 kN) et la surcharge q sur le talon comme favorables ; nous non
+  assert.ok(r.Rd < 67.91214 && r.verifs.find(v => v.cle === "glissement").taux > 1);
+});
+
+test("EGF 168 – dispense de flèche, portée 7,15 m : facteur 7/l (§7.4.2(2))", () => {
+  const r = calculerDalle({ lx: 7.15, ly: 18, h: 240, bords: { x0: "appui", x1: "continu", y0: "appui", y1: "appui" }, g: 9, q: 4,
+    poidsPropre: false, fck: 30, fyk: 500, c: 25, phi: 10 });
+  assert.ok(!r.erreur);
+  proche(r.facteurPortee, 0.97902, 1e-4, "k2 = 7/7,15");
+  proche(r.K, 1.3, 1e-12, "K (travée de rive)");
+});
+
+test("EGF 108 – Navier, plaque carrée appuyée, charge uniforme (ν = 0)", () => {
+  const r = navier(12, 12, 0);
+  // 6,75 kPa sur 12 × 12 m : M = 0,0368·p·a² ≈ 35,8 kN·m/m
+  proche(r.mx * 6.75 * 144, 35.8, 5e-3, "M au centre");
+});
+
+test("EGF 191 – voile, coefficient Φ (12.11) : coefficients EN 1992-1-1 (1,14 ; 0,02) et non (1,07 ; 0,026)", () => {
+  // voile 1 de l'exemple : h_w = 0,20 m, e_tot = 0,02 m, l0 = 1,6337 m → EGF Φ = 0,64362 avec 1,07 et 0,026
+  const egf = 1.07 * (1 - 0.2) - 0.026 * 1633.7 / 200;
+  proche(egf, 0.64362, 1e-4, "formule EGF reproduite");
+  proche(phiHorsPlan(20, 200, 1633.7), 1.14 * 0.8 - 0.02 * 1633.7 / 200, 1e-12, "Φ EN 1992-1-1 (12.11)");
+});

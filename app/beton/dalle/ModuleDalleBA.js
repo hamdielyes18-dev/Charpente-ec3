@@ -187,6 +187,7 @@ export default function ModuleDalleBA() {
             Effort tranchant : V<sub>Ed</sub> = {fmt(r.VEd, 2)} kN/m ; k = {fmt(r.k, 3)} ; ρ<sub>l</sub> = {fmt(r.rhoL * 100, 3)} % ;
             v<sub>min</sub> = 0,34/γ<sub>c</sub>·√f<sub>ck</sub> = {fmt(r.vmin, 3)} MPa (AN française, dalles) ; V<sub>Rd,c</sub> = <strong>{fmt(r.VRdc, 1)} kN/m</strong><br />
             Flèche : ρ = {fmt(r.rhoReel * 100, 3)} %, pris ≥ ρ<sub>0</sub> = √f<sub>ck</sub>·10⁻³ → {fmt(r.rho * 100, 3)} % ; K = {fmt(r.K, 1)} ; facteur 500/f<sub>yk</sub>·A<sub>s,prov</sub>/A<sub>s,req</sub> = {fmt(r.facteurAcier, 3)} (≤ 1,5) ;
+            {r.facteurPortee < 1 && <> l<sub>x</sub> &gt; 7 m : facteur 7/l<sub>x</sub> = {fmt(r.facteurPortee, 3)} (§7.4.2(2), cloisons fragiles) ;</>}
             (l/d)<sub>lim</sub> = <strong>{fmt(r.Ld, 1)}</strong> ; l<sub>x</sub>/d<sub>x</sub> = {fmt(r.LdReel, 1)}
             {r.poin && <><br /><br />
               Poinçonnement : d<sub>eff</sub> = (d<sub>x</sub> + d<sub>y</sub>)/2 = {fmt(r.poin.deff, 1)} mm ; u<sub>0</sub> = {fmt(r.poin.u0, 0)} mm ;
