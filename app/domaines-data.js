@@ -12,6 +12,7 @@ const modules = [
   { id: "pont", titre: "Ponts roulants", norme: "EN 1991-3 · EN 1993-6", texte: "Actions d'un pont posé ou suspendu et vérification de la poutre de roulement continue." },
   { id: "portique", titre: "Portique à deux versants", norme: "EN 1993-1-1 §5.2, §5.3", texte: "Analyse élastique du portique, neige et vent, imperfections, αcr de Horne et amplification, vérification des poteaux et traverses, flèches." },
   { id: "treillis", titre: "Poutre treillis", norme: "EN 1993-1-1 §6.2, §6.3", texte: "Treillis Pratt, Howe ou Warren en tubes carrés : efforts dans les barres, traction, flambement, classe des parois, flèche." },
+  { id: "atm", titre: "Profilés standard ATM", norme: "EN 10219 · EN 10056", texte: "Catalogue du stock ATM (tubes, plats, cornières, ronds, carrés) : masses, sections, inerties, modules et classes de section." },
   { id: "plancher", titre: "Plancher métallique", norme: "EN 1993-1-1", texte: "Solives et poutre principale : choix du profilé le plus léger en flexion, tranchant, déversement entre solives et flèches." },
 ];
 

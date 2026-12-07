@@ -15,6 +15,7 @@ import ModulePlancher from "./plancher/ModulePlancher.js";
 import ModuleVent from "./vent/ModuleVent.js";
 import ModuleCornieres from "./cornieres/ModuleCornieres.js";
 import ModulePiedPoteau from "./pied/ModulePiedPoteau.js";
+import ModuleProfilsATM from "./atm/ModuleProfilsATM.js";
 
 export const ONGLETS = [
   { id: "poutre", titre: "Poutre", Module: ModulePoutre },
@@ -29,6 +30,7 @@ export const ONGLETS = [
   { id: "portique", titre: "Portique", Module: ModulePortique },
   { id: "treillis", titre: "Treillis", Module: ModuleTreillis },
   { id: "plancher", titre: "Plancher", Module: ModulePlancher },
+  { id: "atm", titre: "Profilés standard ATM", Module: ModuleProfilsATM },
 ];
 export default function Calculs({ accueil = "/", beton = "/beton" }) {
   return (

@@ -6,6 +6,9 @@ import { calculerTreillis, TYPES } from "../../../lib/ec3/treillis.js";
 import { fmt } from "../../../lib/format.js";
 import { Verdict, BoutonCopier, Champ, NUANCES } from "../commun/Resultats.js";
 import { Choix } from "../../beton/commun/Outils.js";
+import { PROFILS_ATM } from "../../../lib/ec3/profilsATM.js";
+
+const TUBES_ATM = PROFILS_ATM.filter(p => p.famille === "carre" && p.matiere === "Acier");
 
 const FAMILLES = [["sup", "Membrure supérieure"], ["inf", "Membrure inférieure"], ["mont", "Montants"], ["diag", "Diagonales"]];
 
@@ -34,7 +37,7 @@ export default function ModuleTreillis() {
   const [type, setType] = useState("pratt"), [L, setL] = useState("16"), [h, setH] = useState("1.6"), [n, setN] = useState("8");
   const [entraxe, setEntraxe] = useState("6"), [G, setG] = useState("0.4"), [Q, setQ] = useState("0.6"), [fy, setFy] = useState("355");
   const [fab, setFab] = useState("chaud"), [Lhp, setLhp] = useState("2.0");
-  const [sec, setSec] = useState({ sup: ["100", "5"], inf: ["80", "4"], mont: ["50", "3"], diag: ["60", "4"] });
+  const [sec, setSec] = useState({ sup: ["80", "4"], inf: ["70", "4"], mont: ["50", "3"], diag: ["60", "3"] });
   const refResultats = useRef(null), refDetail = useRef(null);
   const r = useMemo(() => calculerTreillis({ type, L: +L, h: +h, n: +n, entraxe: +entraxe, G: +G, Q: +Q, fy: +fy, fabrication: fab, LcrHorsPlan: +Lhp,
     sections: Object.fromEntries(Object.entries(sec).map(([g, [b, t]]) => [g, [+b, +t]])) }), [type, L, h, n, entraxe, G, Q, fy, fab, Lhp, sec]);
@@ -59,11 +62,16 @@ export default function ModuleTreillis() {
           <Champ id="tr-lhp" label="Longueur de flambement hors plan de la membrure supérieure (m)" valeur={Lhp} onChange={setLhp} min="0.5" step="0.1"
             aide="Entraxe des pannes contreventées ou des points du contreventement de toiture." />
         </div>
-        <h2>2. Sections (tubes carrés b × t, mm)</h2>
+        <h2>2. Sections (tubes carrés b × t, mm, standards ATM ou libres)</h2>
         <div className="grid">
           {FAMILLES.map(([g, nom]) => (
             <div key={g}><label>{nom}</label>
-              <div style={{ display: "flex", gap: 6 }}>
+              <select aria-label={`${nom} : tube standard ATM`} value={TUBES_ATM.some(p => p.dims.B === +sec[g][0] && p.dims.t === +sec[g][1]) ? `${+sec[g][0]}-${+sec[g][1]}` : ""}
+                onChange={e => e.target.value && setSec(s => ({ ...s, [g]: e.target.value.split("-") }))}>
+                <option value="">Section libre (b × t ci-dessous)</option>
+                {TUBES_ATM.map(p => <option key={p.n} value={`${p.dims.B}-${p.dims.t}`}>Standard ATM : {p.n.replace("Tube ", "")}</option>)}
+              </select>
+              <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
                 <input aria-label={`${nom} : côté b`} type="number" min="20" step="10" value={sec[g][0]} onChange={e => majSec(g, 0, e.target.value)} />
                 <input aria-label={`${nom} : épaisseur t`} type="number" min="2" step="0.5" value={sec[g][1]} onChange={e => majSec(g, 1, e.target.value)} />
               </div>
@@ -101,7 +109,7 @@ export default function ModuleTreillis() {
             (1,35G + 1,5Q)·p·e = {fmt((1.35 * r.G + 1.5 * r.Q) * r.L / r.n * r.entraxe, 2)} kN (nœuds courants)<br />
             Analyse : nœuds articulés, méthode des déplacements (efforts normaux seuls) ; traction N<sub>t,Rd</sub> = A·f<sub>y</sub>/γ<sub>M0</sub> ;
             compression N<sub>b,Rd</sub> = χ·A·f<sub>y</sub>/γ<sub>M1</sub>, L<sub>cr</sub> = longueur d'épure (hors plan : {fmt(r.Lhp, 2)} m pour la membrure supérieure)<br />
-            Tubes : A = 4t(b − t), I = [b⁴ − (b − 2t)⁴]/12 (angles vifs) ; classe de paroi c/t = (b − 3t)/t (tableau 5.2)
+            Tubes : angles arrondis normalisés (r<sub>o</sub> = 2t à 3t formés à froid, 1,5t finis à chaud) ; classe de paroi c/t = (b − 3t)/t (tableau 5.2)
           </div>
         )}</div>
       </div>

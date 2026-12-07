@@ -83,3 +83,17 @@ test("pied de poteau : aire efficace (tronçons en T), soulèvement, tranchant",
   proche(s.VRd, 0.2 * 200 + 2 * s.FvbRd);
   assert.ok(calculerPiedPoteau({ ...s, profil: "IPE 400", classeT: "4.6", dT: 24, nTiges: 2, s: 20 }).erreur);
 });
+
+test("profilés ATM : caractéristiques calculées contre les catalogues EN 10219 et EN 10056", async () => {
+  const { PROFILS_ATM } = await import("../lib/ec3/profilsATM.js");
+  const f = n => PROFILS_ATM.find(p => p.n === n);
+  const t = f("Tube □ 100 × 100 × 4");
+  proche(t.A / 100, 14.95, 2e-3); proche(t.Iy / 1e4, 226, 3e-3); proche(t.Wply / 1e3, 53.3, 3e-3); proche(t.m, 11.7, 5e-3);
+  const r = f("Tube ▭ 120 × 60 × 4");
+  proche(r.A / 100, 13.35, 2e-3); proche(r.Iy / 1e4, 241, 3e-3);
+  const c = f("Tube Ø88,9 × 4");
+  proche(c.A, Math.PI * (88.9 ** 2 - 80.9 ** 2) / 4); proche(c.Iy / 1e4, 96.3, 2e-3);
+  const l = f("L 80 × 80 × 8");
+  proche(l.A / 100, 12.3, 5e-3); proche(l.Iy / 1e4, 72.2, 5e-3); proche(l.e, 22.6, 5e-3); proche(l.Iv / 1e4, 29.9, 5e-3);
+  assert.equal(PROFILS_ATM.length, 94);
+});

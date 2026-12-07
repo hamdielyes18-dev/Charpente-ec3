@@ -500,3 +500,16 @@ Ces trois modules complètent les modules de charpente. Ils sont écrits à part
 | Vent par zones | EN 1991-1-4 §7.2 : tableaux 7.1, 7.2, 7.3a/b, 7.4a/b ; c_pi selon §7.2.9 | valeurs des tableaux, interpolations en h/d et en pente, zones e/5, 4e/5, d − e | valeurs recommandées (AN à confirmer), c_pe,1 non donnés, facteur 0,85 non appliqué |
 | Doubles cornières | EN 1993-1-8 tableau 3.4, §3.10.2, groupe de boulons excentré | effort du boulon par la méthode élastique, pression diamétrale, cisaillement de bloc recalculés | solive non grugée, résultats non comparés à CorniX |
 | Pied de poteau articulé | EN 1993-1-8 §6.2.5 (tronçons en T), §6.2.6.11, §6.2.2 | aire efficace contre la formule fermée (sans recouvrement), F_t,Rd, F_vb,Rd | ancrage des tiges dans le béton (EN 1992-4) et bêche non traités |
+
+## Profilés standard ATM
+
+Le catalogue `lib/ec3/profilsATM.js` reprend la liste du fichier « Standard ATM Profilés Version 7 » : 94 articles (tubes ronds, carrés et rectangulaires, plats, cornières, ébauches, carrés et ronds pleins), avec leur longueur de barre et leur matière.
+
+- **Caractéristiques calculées** à partir des dimensions : tubes avec les angles arrondis de l'EN 10219-2, cornières avec les congés de l'EN 10056-1. Le test les compare aux catalogues (□ 100 × 4, ▭ 120 × 60 × 4, Ø 88,9 × 4, L 80 × 8).
+- **Utilisation** :
+  - onglet « Profilés standard ATM » (consultation) ;
+  - choix des tubes du module Treillis ;
+  - liste des cornières du module Doubles cornières.
+- **À vérifier** :
+  - la nuance des tubes et de l'inox ;
+  - l'inox (EN 1993-1-4), qui n'est pas utilisé dans les vérifications.
