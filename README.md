@@ -322,6 +322,46 @@ fissuration du parement non vérifiée.
 - **À vérifier :** limites des nœuds sans effet du confinement, domaine de θ, poteau carré min(a ; b) pour 3 et 4 pieux ;
   moments, ancrages, armatures de répartition (§9.8.1), poinçonnement et portance des pieux non traités.
 
+### Module Semelle excentrée (`lib/ba/semelleExcentree.js`)
+
+- Semelle de rive en limite de propriété reliée par une longrine de redressement au poteau intérieur :
+  e = (A1 − a1)/2, R1 = N1·L/(L − e), ΔN = N1·e/(L − e) ; A1 cherché par itération (B1 imposé) pour q ≤ σ_adm.
+- Longrine : M = N1·e (aciers supérieurs), V = ΔN (cadres) ; non-soulèvement ΔN_ELU ≤ N2,G ; semelle rigide et aciers
+  transversaux par les bielles R1(B1 − b1)/(8d).
+- Tests : `tests/ba-priorite2b.test.js` (équilibre vertical et des moments, contrainte au sol).
+- **À vérifier :** longrine infiniment rigide, sol uniforme ; semelle intérieure à calculer avec N2 − ΔN ; ancrages.
+
+### Module Semelle circulaire (`lib/ba/semelleCirculaire.js`)
+
+- D par la contrainte admissible ; bielles en quadrillage : T = N(D − b)/(3π·d) par direction (établi par
+  intégration sur le demi-disque, nœud en r·b/D) ; poinçonnement sur contours circulaires a ≤ 2d (6.51).
+- Tests : intégration numérique de la poussée (écart < 10⁻⁴).
+- **À vérifier :** formule du tirant non confrontée à un programme de référence ; minimum 0,13 % indicatif.
+
+### Module Radier général (`lib/ba/radier.js`)
+
+- Panneau intérieur d'une trame régulière, radier rigide : q = ΣN/(l_x·l_y) + 25h ≤ σ_adm ; p_u net ELU ;
+  M_0 = p_u·l_t·l²/8, 0,65 / 0,35 entre appuis et travée, 75 % / 60 % sur la bande sur poteaux (annexe I) ;
+  aciers inférieurs au droit des poteaux, supérieurs en travée ; poinçonnement par `calculerPoinconnement` avec p_u.
+- **À vérifier :** coefficients choisis dans les fourchettes de l'annexe I ; panneaux de rive et sol élastique non
+  traités ; les dallages sur terre-plein (NF DTU 13.3) ne sont pas traités.
+
+### Module Portance EC7 (`lib/ba/portance.js`)
+
+- Annexe D de l'EN 1997-1 : surface effective, N_q, N_c, N_γ = 2(N_q − 1)tan φ', facteurs de forme et
+  d'inclinaison ; non drainé (π + 2)c_u·s_c·i_c + q. R_d = R_k/(1,4·γ_R;d;v) ; glissement V·tan φ'/(1,1·0,9).
+- Tests : N_q = 18,40, N_c = 30,14, N_γ = 20,09 pour φ' = 30° ; cas non drainé et filante à la main.
+- **À vérifier :** γ_R;d;v (2,0 par défaut) et γ_R;d;h selon la NF P 94-261 ; méthodes pressiométrique et
+  pénétrométrique non traitées ; facteurs de profondeur et de base inclinée non comptés ; tassements non calculés.
+
+### Module Contreventement (`lib/ba/contreventement.js`)
+
+- Rigidités ∝ I = t·l³/12 dans le plan, centre de torsion, J, excentricité accidentelle ±e_a·L (EC8 §4.3.2) ;
+  F_i = F·I_i/ΣI + M_t·I_i·r_i/J ; effort maximal par voile et moment indicatif F·h.
+- Tests : équilibre des forces et du moment de torsion pour chaque cas.
+- **À vérifier :** plancher rigide, voiles pleins de même hauteur, déformation d'effort tranchant négligée,
+  voiles à ouvertures et en L/U non traités.
+
 ### Module Voiles de contreventement (`lib/ba/voile.js`)
 
 - Voile rectangulaire l_w × t (l_w ≥ 4t, sinon module Poteau), section de base ; N_Ed,max et N_Ed,min ; efforts

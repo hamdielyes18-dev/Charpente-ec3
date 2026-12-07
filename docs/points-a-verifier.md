@@ -23,6 +23,9 @@ Chaque point signalé dans l'interface a été repris. Statut :
 | Semelle sur pieux | 45° ≤ θ ≤ 55°, nœuds ν'f_cd et 0,85ν'f_cd sans confinement | gardé | Prudent | Domaine des essais de Blévot ; le confinement (§6.5.4(5)) n'est pas compté. |
 | Linteau | Effet de voûte (triangle à 60°) | option, active par défaut | Règle de l'art | Hors Eurocode : à n'utiliser qu'avec une maçonnerie continue et des trumeaux suffisants. |
 | Enrobage | XS2 : classe S4 (EGF : S3) | tableau 4.3N | À confirmer | EGF applique le tableau 4.3NF de l'AN ; nous appliquons la modulation recommandée (plus sévère ici). |
+| Semelle circulaire | Tirant N(D − b)/(3π·d) | établi par intégration | À confirmer | Vérifié numériquement ; pas de référence publiée consultée. |
+| Portance EC7 | γ_R;d;v = 2,0 (méthode c-φ), γ_R;d;h = 0,9 | valeurs saisissables | À confirmer | NF P 94-261 non consultée ici ; γ_R;v = 1,4 et γ_R;h = 1,1 sont ceux de l'approche 2. |
+| Radier | 0,65 / 0,35 ; 75 % / 60 % | dans les fourchettes de l'annexe I | Prudent / à confirmer | Méthode des portiques simplifiée, panneau intérieur seulement. |
 
 Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pas le texte AFNOR : les trois points
 « À confirmer » restent affichés dans l'interface avec l'option correspondante.

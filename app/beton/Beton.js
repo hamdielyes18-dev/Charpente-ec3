@@ -11,6 +11,11 @@ import ModuleBalconBA from "./balcon/ModuleBalconBA.js";
 import ModuleCorbeauBA from "./corbeau/ModuleCorbeauBA.js";
 import ModuleLinteauBA from "./linteau/ModuleLinteauBA.js";
 import ModuleSemellePieuxBA from "./pieux/ModuleSemellePieuxBA.js";
+import ModuleSemelleExcentreeBA from "./excentree/ModuleSemelleExcentreeBA.js";
+import ModuleSemelleCirculaireBA from "./circulaire/ModuleSemelleCirculaireBA.js";
+import ModuleRadierBA from "./radier/ModuleRadierBA.js";
+import ModulePortanceBA from "./portance/ModulePortanceBA.js";
+import ModuleContreventementBA from "./contreventement/ModuleContreventementBA.js";
 import ModulePoteauCirculaireBA from "./poteau/ModulePoteauCirculaireBA.js";
 import ModulePoutreBA from "./poutre/ModulePoutreBA.js";
 import ModuleSectionTeBA from "./te/ModuleSectionTeBA.js";
@@ -36,8 +41,13 @@ export const ONGLETS_BA = [
   { id: "ba-corbeau", titre: "Corbeau", Module: ModuleCorbeauBA },
   { id: "ba-linteau", titre: "Linteau", Module: ModuleLinteauBA },
   { id: "ba-voile", titre: "Voile", Module: ModuleVoileBA },
+  { id: "ba-contreventement", titre: "Contreventement", Module: ModuleContreventementBA },
   { id: "ba-semelle", titre: "Fondations", Module: ModuleSemelleBA },
   { id: "ba-pieux", titre: "Semelle sur pieux", Module: ModuleSemellePieuxBA },
+  { id: "ba-excentree", titre: "Semelle excentrée", Module: ModuleSemelleExcentreeBA },
+  { id: "ba-circulaire", titre: "Semelle circulaire", Module: ModuleSemelleCirculaireBA },
+  { id: "ba-radier", titre: "Radier", Module: ModuleRadierBA },
+  { id: "ba-portance", titre: "Portance EC7", Module: ModulePortanceBA },
   { id: "ba-mur", titre: "Mur de soutènement", Module: ModuleMurBA },
   { id: "ba-ancrage", titre: "Ancrages", Module: ModuleAncrageBA },
   { id: "ba-enrobage", titre: "Enrobage", Module: ModuleEnrobageBA },
