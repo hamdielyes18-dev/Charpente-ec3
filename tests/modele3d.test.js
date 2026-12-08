@@ -75,3 +75,30 @@ test("bâtiment généré : analyse, vérifications EC3 et optimisation plus lé
   assert.ok(o.masse < o.masse0);
   assert.ok(o.tauxMax <= 1.0001, `taux ${o.tauxMax}`);
 });
+
+test("saisie libre : modèle vide sur grille, types d'éléments, poteau posé d'un clic", async () => {
+  const { modeleVide, barreType, appliquerType, tronconPoteau, ELEMENTS, analyser } = await import("../lib/modele3d/modele.js");
+  const m = modeleVide([6], [5], [4, 3]);
+  assert.equal(m.noeuds.length, 0); assert.equal(m.barres.length, 0);
+  assert.deepEqual(m.grille.z, [0, 4, 7]);
+  // poteau d'un clic au niveau 7 → de 4 à 7 ; au niveau 0 → de 0 à 4
+  assert.deepEqual(tronconPoteau(m.grille.z, { x: 6, y: 0, z: 7 }).map(p => p.z), [4, 7]);
+  assert.deepEqual(tronconPoteau(m.grille.z, { x: 0, y: 0, z: 0 }).map(p => p.z), [0, 4]);
+  assert.equal(tronconPoteau([0], { x: 0, y: 0, z: 0 }), null);
+  const s = barreType("solive", 0, 1);
+  assert.deepEqual(s.rel, { i: true, j: true }); assert.equal(s.maintenue, true); assert.equal(s.groupe, "Solives");
+  assert.equal(barreType("lisse", 0, 1).beta, 90);
+  for (const e of Object.values(ELEMENTS)) assert.ok(e.section && e.groupe);
+  const b = appliquerType(barreType("poutre", 0, 1), "panne");
+  assert.equal(b.type, "panne"); assert.equal(b.fleche, 200); assert.equal(b.section, "IPE 300");
+  // portique libre : 2 poteaux encastrés + poutre, solive articulée entre deux portiques → calcul possible
+  const n = (x, y, z, appui = "libre") => m.noeuds.push({ x, y, z, appui }) - 1;
+  const a = n(0, 0, 0, "encastre"), c = n(0, 0, 4), d = n(6, 0, 0, "encastre"), e = n(6, 0, 4);
+  const a2 = n(0, 5, 0, "encastre"), c2 = n(0, 5, 4), d2 = n(6, 5, 0, "encastre"), e2 = n(6, 5, 4);
+  m.barres.push(barreType("poteau", a, c), barreType("poteau", d, e), barreType("poutre", c, e),
+    barreType("poteau", a2, c2), barreType("poteau", d2, e2), barreType("poutre", c2, e2), barreType("solive", c, c2), barreType("solive", e, e2));
+  m.charges.G.reparties.push({ b: 2, q: [0, 0, -10], repere: "global" });
+  const r = analyser(m);
+  assert.ok(!r.erreur, r.erreur);
+  const fl = r.verifs[2].details.find(x => x.cle === "fleche"); assert.match(fl.nom, /L\/250/);
+});

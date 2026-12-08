@@ -9,12 +9,13 @@
 // Clavier : Échap, Suppr, Ctrl+Z / Ctrl+Y, Entrée dans la ligne de commande (coordonnées « x ; y ; z » ou relatives « @dx ; dy ; dz »).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmt } from "../../lib/format.js";
-import { analyser, optimiser, modeleBatiment, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui } from "../../lib/modele3d/modele.js";
+import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, ELEMENTS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
 import { SECTIONS } from "../../lib/ec3/tubes.js";
 import { Moteur3D, couleurTaux } from "./moteur3d.js";
 import { useVue3D } from "../vue3d-donnees.js";
 
 const CLE = "m3d-modele-v1";
+const EXEMPLE = () => modeleBatiment({ tx: [6, 6], ty: [5], tz: [4] });
 const FAMILLES = [...new Set(SECTIONS.map(familleSection))];
 const f2 = x => fmt(x, 2);
 const cloner = m => JSON.parse(JSON.stringify(m));
@@ -52,7 +53,7 @@ function Bouton({ icone, texte, actif, onClick, titre, accent }) {
 const lireNb = s => +String(s).replace(",", ".");
 
 export default function Modeleur3D() {
-  const [modele, setModeleBrut] = useState(() => modeleBatiment({ tx: [6, 6], ty: [5], tz: [4] }));
+  const [modele, setModeleBrut] = useState(() => modeleVide());
   const histo = useRef({ arriere: [], avant: [] });
   const [outil, setOutil] = useState("select");
   const [sel, setSel] = useState({ n: [], b: [] });
@@ -70,7 +71,7 @@ export default function Modeleur3D() {
   const [plein, setPlein] = useState(false);
   const [optim, setOptim] = useState(null);
   const [legende, setLegende] = useState("");
-  const [journal, setJournal] = useState(["Modèle d'exemple : portique à deux travées. Clic droit glissé pour tourner, clic milieu pour déplacer, molette pour zoomer."]);
+  const [journal, setJournal] = useState(["Saisie libre : définissez la grille d'axes, choisissez un type d'élément (poteau, poutre, solive, panne, lisse, arbalétrier, contreventement…) puis cliquez sur la grille. Clic droit glissé pour tourner, clic milieu pour déplacer, molette pour zoomer."]);
   const [cmd, setCmd] = useState("");
   const [ouverts, setOuverts] = useState({ structure: true, charges: true, resultats: true });
   const vueRef = useRef(null), moteur = useRef(null), glisse = useRef(null), refCmd = useRef(null);
@@ -79,6 +80,7 @@ export default function Modeleur3D() {
   const [secB, setSecB] = useState("IPE 300"), [matB, setMatB] = useState("S235"), [famB, setFamB] = useState("IPE");
   const [rectB, setRectB] = useState({ b: "300", h: "500" }), [typeSec, setTypeSec] = useState("profil");
   const [appuiT, setAppuiT] = useState("encastre");
+  const [typeEl, setTypeEl] = useState("poteau");
   const [qv, setQv] = useState("-10"), [qdir, setQdir] = useState("Z"), [larg, setLarg] = useState("");
   const [F, setF] = useState({ x: "0", y: "0", z: "-20" });
   const [copie, setCopie] = useState({ dx: "0", dy: "0", dz: "4", n: "1" });
@@ -105,7 +107,7 @@ export default function Modeleur3D() {
     const m = moteur.current = new Moteur3D(vueRef.current);
     vueRef.current.moteur = m;
     let initial = modele;
-    try { const s = localStorage.getItem(CLE); if (s) { const x = JSON.parse(s); if (x?.noeuds && x?.barres) { initial = x; setModeleBrut(x); } } } catch { /* rien */ }
+    try { const s = localStorage.getItem(CLE); if (s) { const x = JSON.parse(s); if (x?.noeuds && x?.barres && JSON.stringify(x) !== JSON.stringify(EXEMPLE())) { initial = x; setModeleBrut(x); } } } catch { /* rien */ }
     m.maj({ modele: initial, sel: { n: [], b: [] }, niveau: "tous", casActif: "G", rendu: "volume", affichage: "modele" });
     m.vue("iso", initial);
     return () => m.dispose();
@@ -151,18 +153,24 @@ export default function Modeleur3D() {
     return k;
   };
   const sectionCourante = () => (typeSec === "profil" ? secB : { b: lireNb(rectB.b) || 300, h: lireNb(rectB.h) || 500 });
-  const groupeAuto = (a, b) => { const dz = Math.abs(b.z - a.z), dh = Math.hypot(b.x - a.x, b.y - a.y); return dz > 2 * dh ? "Poteaux" : dh > 2 * dz ? "Poutres" : "Diagonales"; };
-  const ajouterBarre = (a, p) => {
+  const ajouterBarre = (a, p, enchainer = true) => {
     if (Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z) < 1e-6) return;
     const s = sectionCourante();
     setModele(mm => {
       const i = indexNoeud(mm, a), j = indexNoeud(mm, p);
       if (mm.barres.some(b => (b.i === i && b.j === j) || (b.i === j && b.j === i))) return mm;
-      mm.barres.push({ i, j, section: s, materiau: matB, groupe: groupeAuto(a, p), beta: 0, rel: { i: false, j: false } });
+      mm.barres.push(barreType(typeEl, i, j, { section: s, materiau: matB }));
       return mm;
     });
-    dire(`Barre de (${f2(a.x)} ; ${f2(a.y)} ; ${f2(a.z)}) à (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}), ${nomSection(s)}, ${f2(Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z))} m.`);
-    setDepart({ x: p.x, y: p.y, z: p.z });
+    dire(`${ELEMENTS[typeEl].nom} de (${f2(a.x)} ; ${f2(a.y)} ; ${f2(a.z)}) à (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}), ${nomSection(s)}, ${f2(Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z))} m.`);
+    setDepart(enchainer ? { x: p.x, y: p.y, z: p.z } : null);
+  };
+  // choix d'un type d'élément : profil et matériau par défaut, outil de dessin actif
+  const choisirType = t => {
+    const e = ELEMENTS[t]; setTypeEl(t); setTypeSec("profil"); setSecB(e.section);
+    const pr = SECTIONS.find(x => x.n === e.section); if (pr) setFamB(familleSection(pr));
+    setOutil("barre"); setDepart(null); setService("barres");
+    dire(t === "poteau" ? "Poteau : cliquez un point de la grille à un niveau (le poteau descend au niveau inférieur), ou deux points." : `${e.nom} : cliquez le point de départ puis le point d'arrivée (Échap pour terminer).`);
   };
   const supprimer = (nds, brs) => {
     setModele(m => {
@@ -216,7 +224,12 @@ export default function Modeleur3D() {
       setService(allerResultats() ? "resultats" : cle === "b" ? "barres" : "noeuds");
       return;
     }
-    if (outil === "barre") { if (!h) return; const p = h.type === "n" ? modele.noeuds[h.k] : h.p; if (!depart) { setDepart({ x: p.x, y: p.y, z: p.z }); return; } ajouterBarre(depart, p); return; }
+    if (outil === "barre") {
+      if (!h) return; const p = h.type === "n" ? modele.noeuds[h.k] : h.p;
+      if (!depart && typeEl === "poteau") { const t = tronconPoteau(modele.grille?.z, p); if (t) { ajouterBarre(t[0], t[1], false); return; } }
+      if (!depart) { setDepart({ x: p.x, y: p.y, z: p.z }); return; }
+      ajouterBarre(depart, p, typeEl !== "poteau"); return;
+    }
     if (outil === "noeud" && h) { const p = h.type === "n" ? modele.noeuds[h.k] : h.p; setModele(mm => { indexNoeud(mm, p); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
     if (outil === "appui" && h?.type === "n") { setModele(mm => { mm.noeuds[h.k].appui = appuiT; return mm; }); dire(`Appui « ${APPUIS[appuiT].nom} » au nœud N${h.k + 1}.`); return; }
     if (outil === "charge" && h) { h.type === "b" ? chargeBarre(h.k) : chargeNoeud(h.k); return; }
@@ -256,16 +269,18 @@ export default function Modeleur3D() {
   };
 
   // ---------- ligne de commande ----------
-  const invite = outil === "barre" ? (depart ? "Point final (x ; y ; z, ou @dx ; dy ; dz relatif) — Échap pour terminer :" : "Point de départ de la barre (x ; y ; z) :")
+  const invite = outil === "barre" ? (depart ? "Point final (x ; y ; z, ou @dx ; dy ; dz relatif) — Échap pour terminer :" : (typeEl === "poteau" ? "Poteau : cliquez un point de la grille (descend au niveau inférieur) ou tapez le pied (x ; y ; z) :" : `${ELEMENTS[typeEl].nom} : point de départ (x ; y ; z) :`))
     : outil === "noeud" ? "Position du nœud (x ; y ; z) :" : outil === "appui" ? `Cliquez les nœuds à munir d'un appui « ${APPUIS[appuiT].nom} » :`
       : outil === "charge" ? `Cas ${casActif} : cliquez une barre (charge répartie) ou un nœud (force) :` : outil === "supprimer" ? "Cliquez l'élément à supprimer :"
-        : "Commande (barre, noeud, appui, charge, calculer, optimiser, ajuster) :";
+        : "Commande (poteau, poutre, solive, panne, lisse, arbaletrier, contreventement, treillis, noeud, appui, charge, calculer, optimiser) :";
   const executer = () => {
     const t = cmd.trim(); setCmd(""); if (!t) return;
     dire(`> ${t}`);
     const mots = { barre: "barre", noeud: "noeud", nœud: "noeud", appui: "appui", charge: "charge", supprimer: "supprimer", selection: "select", sélection: "select" };
     const k = t.toLowerCase();
     if (mots[k]) { choisirOutil(mots[k]); return; }
+    const typeMot = Object.keys(ELEMENTS).find(e => e === k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/s$/, ""));
+    if (typeMot) { choisirType(typeMot); return; }
     if (k === "calculer" || k === "calcul") { calculer(); return; }
     if (k === "optimiser") { lancerOptim(); return; }
     if (k === "ajuster" || k === "zoom") { moteur.current?.vue(null, modele); return; }
@@ -274,14 +289,14 @@ export default function Modeleur3D() {
     const base = rel ? (depart ?? { x: 0, y: 0, z: 0 }) : { x: 0, y: 0, z: 0 }, p = { x: base.x + v[0], y: base.y + v[1], z: base.z + v[2] };
     if (outil === "noeud") { setModele(mm => { indexNoeud(mm, p); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
     if (outil !== "barre") setOutil("barre");
-    if (!depart) { setDepart(p); dire(`Départ en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); } else ajouterBarre(depart, p);
+    if (!depart) { setDepart(p); dire(`Départ en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); } else ajouterBarre(depart, p, typeEl !== "poteau");
   };
 
   // ---------- services ----------
   const appliquerGrille = () => {
     const g = { x: coordonnees(lireTravees(gx)), y: coordonnees(lireTravees(gy)), z: coordonnees(lireTravees(gz)) };
     setModele(m => { m.grille = g; return m; }, true); setNiveau("tous");
-    setTimeout(() => moteur.current?.vue(null, { ...modele, grille: g }), 60); dire(`Grille : ${g.x.length} axes X, ${g.y.length} axes Y, ${g.z.length} niveaux.`);
+    setTimeout(() => moteur.current?.vue(null, { ...modele, grille: g }), 60); dire(`Grille : ${g.x.length} axes X, ${g.y.length} axes Y, ${g.z.length} niveaux. Aucun élément n'est créé : dessinez poteaux, poutres et autres barres sur la grille.`);
   };
   const generer = () => {
     const tx = lireTravees(gx), ty = lireTravees(gy), tz = lireTravees(gz);
@@ -290,7 +305,8 @@ export default function Modeleur3D() {
     setModele(m); setSel({ n: [], b: [] }); setTimeout(() => moteur.current?.vue("iso", m), 60);
     dire(`Ossature générée : ${m.noeuds.length} nœuds, ${m.barres.length} barres, charges G, Q, S et W.`);
   };
-  const nouveau = () => { setModele(m => ({ ...m, noeuds: [], barres: [], charges: CAS_VIDES() })); setSel({ n: [], b: [] }); setDepart(null); dire("Nouveau modèle (grille conservée). Outil Barre ou commande « barre » pour dessiner."); };
+  const exemple = () => { const m = EXEMPLE(); setModele(m); setSel({ n: [], b: [] }); setTimeout(() => moteur.current?.vue("iso", m), 60); dire("Modèle d'exemple chargé : portique à deux travées."); };
+  const nouveau = () => { setModele(m => ({ ...m, noeuds: [], barres: [], charges: CAS_VIDES() })); setSel({ n: [], b: [] }); setDepart(null); dire("Nouveau modèle vide (grille conservée). Choisissez un élément dans le ruban (Élément) puis dessinez sur la grille."); };
   const appliquerSection = () => {
     if (!sel.b.length) return;
     const s = sectionCourante();
@@ -388,7 +404,7 @@ export default function Modeleur3D() {
   </>;
   else if (service === "generateur") proprietes = <>
     <h3>Générateur d'ossature</h3>
-    <div className="hint">Sur la grille d'axes : poteaux encastrés à chaque intersection, poutres selon X et Y à chaque niveau, plancher porteur selon Y, neige en toiture, vent sur la façade x = 0.</div>
+    <div className="hint">Option : remplace le modèle courant. Sur la grille d'axes : poteaux encastrés à chaque intersection, poutres selon X et Y à chaque niveau, plancher porteur selon Y, neige en toiture, vent sur la façade x = 0.</div>
     <div className="m3d-2">
       {[["poteau", "Poteaux"], ["poutreX", "Poutres X"], ["poutreY", "Poutres Y"]].map(([k, t]) => <div key={k}><label htmlFor={`m3d-gen-${k}`}>{t}</label>
         <select id={`m3d-gen-${k}`} value={gen[k]} onChange={e => setGen({ ...gen, [k]: e.target.value })}>{FAMILLES.map(f => <optgroup key={f} label={f}>{SECTIONS.filter(p => familleSection(p) === f).map(p => <option key={p.n}>{p.n}</option>)}</optgroup>)}</select></div>)}
@@ -401,13 +417,17 @@ export default function Modeleur3D() {
     {barre1 && <table className="m3d-prop"><tbody>
       <tr><th>Nom</th><td>B{sel.b[0] + 1}</td></tr><tr><th>Nœuds</th><td>N{barre1.i + 1} → N{barre1.j + 1}</td></tr>
       <tr><th>Longueur</th><td>{f2(Math.hypot(...["x", "y", "z"].map(c => modele.noeuds[barre1.j][c] - modele.noeuds[barre1.i][c])))} m</td></tr>
+      <tr><th>Type</th><td>{ELEMENTS[barre1.type]?.nom ?? "Barre"}</td></tr>
       <tr><th>Section</th><td>{nomSection(barre1.section)}</td></tr><tr><th>Matériau</th><td>{MATERIAUX[barre1.materiau]?.nom}</td></tr>
     </tbody></table>}
     {selecteurSection}
     {sel.b.length > 0 ? <button type="button" className="copy accent" onClick={appliquerSection}>Affecter à la sélection</button>
-      : <div className="hint">Section et matériau des barres dessinées avec l'outil Barre. Sélectionnez des barres pour modifier leurs propriétés.</div>}
+      : <div className="hint">Type « {ELEMENTS[typeEl].nom} » : section et matériau des prochaines barres dessinées. {ELEMENTS[typeEl].rel ? "Barre articulée aux deux extrémités." : "Barre encastrée à ses extrémités (rotules modifiables)."}{ELEMENTS[typeEl].fleche ? ` Flèche limite L/${ELEMENTS[typeEl].fleche}.` : ""} Sélectionnez des barres pour modifier leurs propriétés.</div>}
     {sel.b.length > 0 && <>
       <div className="m3d-2">
+        <div><label htmlFor="m3d-tsel">Type d'élément</label><select id="m3d-tsel" value={barre1?.type ?? ""} onChange={e => { const t = e.target.value; if (!t) return; modifierBarres(b => appliquerType(b, t)); dire(`${sel.b.length} barre(s) changée(s) en ${ELEMENTS[t].nom.toLowerCase()} (liaisons, groupe et limite de flèche du type).`); }}>
+          {!barre1?.type && <option value="">{sel.b.length > 1 ? "(plusieurs)" : "(non défini)"}</option>}{Object.entries(ELEMENTS).map(([k, e]) => <option key={k} value={k}>{e.nom}</option>)}</select></div>
+        {champ("m3d-fl", "Flèche limite L/…", barre1?.fleche ?? modele.limites?.fleche ?? 250, v => { const x = lireNb(v); if (x > 0) modifierBarres(b => { b.fleche = x; }); }, { type: "number", step: "10", min: "50" })}
         {champ("m3d-grp", "Groupe (optimisation)", barre1?.groupe ?? "", v => modifierBarres(b => { b.groupe = v; }), { placeholder: "ex. Poutres X" })}
         <div><label htmlFor="m3d-beta">Rotation β (°)</label><select id="m3d-beta" value={barre1?.beta ?? 0} onChange={e => { const v = +e.target.value; modifierBarres(b => { b.beta = v; }); }}>{[0, 90, 180, 270].map(v => <option key={v} value={v}>{v}</option>)}</select></div>
         {[["ky", "Flambement ky"], ["kz", "Flambement kz"], ["kLT", "Déversement kLT"]].map(([k, t]) => champ(`m3d-${k}`, t, barre1?.[k] ?? 1, v => { const x = lireNb(v); if (x > 0) modifierBarres(b => { b[k] = x; }); }, { type: "number", step: "0.05", min: "0.1" }))}
@@ -494,6 +514,7 @@ export default function Modeleur3D() {
     <h3>Fichier</h3>
     <div className="m3d-boutons"><button type="button" className="copy" onClick={exporter}>Enregistrer (JSON)</button><label className="copy m3d-import">Ouvrir…<input type="file" accept="application/json,.json" onChange={importer} hidden /></label></div>
     <button type="button" className="copy" onClick={capture}>Image de la vue (PNG)</button>
+    <button type="button" className="copy" onClick={exemple}>Charger le modèle d'exemple</button>
     <div className="hint">Le modèle est aussi conservé automatiquement dans ce navigateur.</div>
   </>;
   else proprietes = <>
@@ -534,7 +555,8 @@ export default function Modeleur3D() {
         </div><div className="m3d-bloc-titre">Projet</div></div>
         <div className="m3d-bloc"><div className="m3d-bloc-boutons">
           <Bouton icone="select" texte="Sélection" actif={outil === "select"} onClick={() => choisirOutil("select")} />
-          <Bouton icone="barre" texte="Barre" actif={outil === "barre"} titre="Barre : cliquez deux points de la grille ou tapez les coordonnées" onClick={() => choisirOutil("barre")} />
+          <div className="m3d-casrapide"><label htmlFor="m3d-type">Élément</label><select id="m3d-type" value={typeEl} onChange={e => choisirType(e.target.value)}>{Object.entries(ELEMENTS).map(([k, e]) => <option key={k} value={k}>{e.nom}</option>)}</select></div>
+          <Bouton icone="barre" texte="Dessiner" actif={outil === "barre"} titre="Dessine l'élément choisi : cliquez deux points de la grille ou tapez les coordonnées" onClick={() => choisirType(typeEl)} />
           <Bouton icone="noeud" texte="Nœud" actif={outil === "noeud"} onClick={() => choisirOutil("noeud")} />
           <Bouton icone="appui" texte="Appui" actif={outil === "appui"} onClick={() => choisirOutil("appui")} />
           <Bouton icone="supprimer" texte="Supprimer" actif={outil === "supprimer"} titre="Supprime la sélection, sinon outil Supprimer" onClick={() => (sel.b.length || sel.n.length ? supprimer(sel.n, sel.b) : choisirOutil("supprimer"))} />
@@ -562,8 +584,9 @@ export default function Modeleur3D() {
             {dossier("structure", "Structure", [
               item("grille", "Grille d'axes", `${modele.grille?.x?.length ?? 0}×${modele.grille?.y?.length ?? 0}×${modele.grille?.z?.length ?? 0}`),
               item("barres", "Barres", modele.barres.length),
+              ...Object.entries(ELEMENTS).map(([t, e]) => item(`type-${t}`, e.nom, modele.barres.filter(b => (b.type ?? "autre") === t).length || undefined, () => choisirType(t), 2)),
               item("noeuds", "Nœuds et appuis", `${modele.noeuds.length} / ${nbAppuis}`),
-              item("generateur", "Générateur d'ossature"),
+              item("generateur", "Générateur d'ossature (option)"),
             ])}
             {dossier("charges", "Charges", [
               ...Object.keys(CAS).map(k => item(`cas-${k}`, `Cas ${k} — ${CAS[k].nom.split(" ")[0]}`, nbCharges(k), () => { setCasActif(k); setService("charges"); })),
@@ -610,7 +633,7 @@ export default function Modeleur3D() {
       <div className="note"><strong>À vérifier :</strong> calcul élastique linéaire au premier ordre (pas d'effets P-Δ ni d'imperfections globales, §5.2 et §5.3 de l'EN 1993-1-1 :
         vérifier α<sub>cr</sub> ≥ 10 ou majorer les efforts) ; nœuds rigides sauf rotules déclarées ; barres vérifiées par le critère linéaire de section (§6.2.1(7))
         et l'interaction de l'annexe B avec C<sub>m</sub> = 1 (prudent) ; longueurs de flambement et de déversement égales à k × longueur de barre ; M<sub>cr</sub> avec C<sub>1</sub> = 1 ;
-        classe 4 vérifiée sur la section brute ; combinaisons 6.10 avec ψ<sub>0</sub> de la catégorie A/B ; béton et bois : efforts et flèches seulement. Profilés représentés sans congés de laminage.</div>
+        classe 4 vérifiée sur la section brute ; combinaisons 6.10 avec ψ<sub>0</sub> de la catégorie A/B ; béton et bois : efforts et flèches seulement. Limites de flèche par type d'élément (poutres et solives L/250, pannes et arbalétriers L/200, lisses L/150) à confirmer ; contreventements comptés en traction et en compression ; pannes et lisses sans maintien apporté par la couverture ou le bardage. Profilés représentés sans congés de laminage.</div>
     </div>
   );
 }
