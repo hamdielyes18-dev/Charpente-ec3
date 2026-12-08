@@ -721,7 +721,7 @@ export default function Modeleur3D() {
       <div className="note"><strong>À vérifier :</strong> calcul élastique linéaire au premier ordre (pas d'effets P-Δ ni d'imperfections globales, §5.2 et §5.3 de l'EN 1993-1-1 :
         vérifier α<sub>cr</sub> ≥ 10 ou majorer les efforts) ; nœuds rigides sauf rotules déclarées ; barres vérifiées par le critère linéaire de section (§6.2.1(7))
         et l'interaction de l'annexe B avec C<sub>m</sub> = 1 (prudent) ; longueurs de flambement et de déversement égales à k × longueur de barre ; M<sub>cr</sub> avec C<sub>1</sub> = 1 ;
-        classe 4 vérifiée sur la section brute ; combinaisons 6.10 avec ψ<sub>0</sub> de la catégorie A/B ; béton et bois : efforts et flèches seulement. Limites de flèche par type d'élément (poutres et solives L/250, pannes et arbalétriers L/200, lisses L/150) à confirmer ; contreventements comptés en traction et en compression ; pannes et lisses sans maintien apporté par la couverture ou le bardage. Profilés représentés sans congés de laminage.</div>
+        classe 4 vérifiée sur la section brute ; combinaisons 6.10 avec ψ<sub>0</sub> de la catégorie A/B ; béton et bois : efforts et flèches seulement. Limites de flèche par type d'élément (poutres et solives L/250, pannes et arbalétriers L/200, lisses L/150) à confirmer ; contreventements comptés en traction et en compression ; pannes et lisses sans maintien apporté par la couverture ou le bardage ; panneaux de charge répartis à une direction par largeurs d'influence (« deux directions » : moitié par sens, approché), sans effet diaphragme. Profilés représentés sans congés de laminage.</div>
     </div>
   );
 }
