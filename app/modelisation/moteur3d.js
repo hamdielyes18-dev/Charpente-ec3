@@ -10,7 +10,8 @@ import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeome
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { repereLocal, flecheEn } from "../../lib/modele3d/solveur.js";
-import { diagramme, vecteurAppui, PROFIL, MATERIAUX } from "../../lib/modele3d/modele.js";
+import { diagramme, etatEn, vecteurAppui, PROFIL, MATERIAUX } from "../../lib/modele3d/modele.js";
+import { AUTRE } from "../../lib/modele3d/sectionsAutres.js";
 import { fmt } from "../../lib/format.js";
 import { geometriePanneau, TYPES_PANNEAU } from "../../lib/modele3d/panneaux.js";
 
@@ -34,6 +35,22 @@ function formeSection(barre) {
   if (typeof s !== "string") {
     const b = (s?.b || 300) / 1000, h = (s?.h || 500) / 1000;
     const f = new THREE.Shape(); f.moveTo(-b / 2, -h / 2); f.lineTo(b / 2, -h / 2); f.lineTo(b / 2, h / 2); f.lineTo(-b / 2, h / 2); f.closePath();
+    return f;
+  }
+  const q = AUTRE[s];
+  if (q) {
+    // cornière (talon en bas à gauche, centre de gravité à l'origine), plat, carré plein, rond plein, ébauche
+    const f = new THREE.Shape(), d = q.dims;
+    if (q.forme === "corniere") {
+      const a = d.a / 1000, t = d.t / 1000, e = (q.e ?? d.a * 0.28) / 1000;
+      f.moveTo(-e, -e); f.lineTo(a - e, -e); f.lineTo(a - e, t - e); f.lineTo(t - e, t - e); f.lineTo(t - e, a - e); f.lineTo(-e, a - e); f.closePath();
+    } else if (q.forme === "rondPlein" || q.forme === "ebauche") {
+      f.absarc(0, 0, d.D / 2000, 0, Math.PI * 2, false);
+      if (q.forme === "ebauche") { const tr = new THREE.Path(); tr.absarc(0, 0, d.d / 2000, 0, Math.PI * 2, true); f.holes.push(tr); }
+    } else {
+      const b = (q.b) / 1000, h = (q.h) / 1000;
+      f.moveTo(-b / 2, -h / 2); f.lineTo(b / 2, -h / 2); f.lineTo(b / 2, h / 2); f.lineTo(-b / 2, h / 2); f.closePath();
+    }
     return f;
   }
   const p = PROFIL[s];
@@ -379,13 +396,13 @@ export class Moteur3D {
     const pr = res.prep;
     if (aff === "deformee") {
       let dmax = 0;
-      modele.barres.forEach((_, k) => { const bb = co.barres[k]; for (let i = 0; i <= 12; i++) { const f = flecheEn(pr[k], bb.dl, bb.q, pr[k].L * i / 12); dmax = Math.max(dmax, Math.hypot(f.u, f.v, f.w)); } });
+      modele.barres.forEach((_, k) => { for (let i = 0; i <= 12; i++) { const f = etatEn(res, co, k, pr[k].L * i / 12); dmax = Math.max(dmax, Math.hypot(f.u, f.v, f.w)); } });
       const s = dmax > 0 ? 0.06 * D / dmax * echelle : 0;
       let pmax = null, vmax = 0;
       modele.barres.forEach((b, k) => {
-        const P = pr[k], bb = co.barres[k], R = P.R, n0 = modele.noeuds[b.i], pts = [];
+        const P = pr[k], R = P.R, n0 = modele.noeuds[b.i], pts = [];
         for (let i = 0; i <= 16; i++) {
-          const t = P.L * i / 16, f = flecheEn(P, bb.dl, bb.q, t);
+          const t = P.L * i / 16, f = etatEn(res, co, k, t);
           const dg = [0, 1, 2].map(c => R[0][c] * f.u + R[1][c] * f.v + R[2][c] * f.w), m = Math.hypot(...dg);
           const p = V(n0.x + R[0][0] * t + s * dg[0], n0.y + R[0][1] * t + s * dg[1], n0.z + R[0][2] * t + s * dg[2]);
           if (m > vmax) { vmax = m; pmax = p; }

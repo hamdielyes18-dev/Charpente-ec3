@@ -9,8 +9,7 @@
 // Clavier : Échap, Suppr, Ctrl+Z / Ctrl+Y, Entrée dans la ligne de commande (coordonnées « x ; y ; z » ou relatives « @dx ; dy ; dz »).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmt } from "../../lib/format.js";
-import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, ELEMENTS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
-import { SECTIONS } from "../../lib/ec3/tubes.js";
+import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, troncons, ELEMENTS, SECTIONS_MODELE as SECTIONS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
 import { TYPES_PANNEAU, panneau, avecPanneaux, appuisPanneau, geometriePanneau } from "../../lib/modele3d/panneaux.js";
 import { Moteur3D, couleurTaux } from "./moteur3d.js";
 import { useVue3D } from "../vue3d-donnees.js";
@@ -87,6 +86,7 @@ export default function Modeleur3D() {
   const [nivPan, setNivPan] = useState("");
   const [qv, setQv] = useState("-10"), [qdir, setQdir] = useState("Z"), [larg, setLarg] = useState("");
   const [F, setF] = useState({ x: "0", y: "0", z: "-20" });
+  const [nDiv, setNDiv] = useState("2");
   const [copie, setCopie] = useState({ dx: "0", dy: "0", dz: "4", n: "1" });
   const [gen, setGen] = useState({ poteau: "HEB 200", poutreX: "IPE 300", poutreY: "IPE 240", g: "3", q: "2.5", s: "0.45", w: "0.6" });
 
@@ -148,6 +148,15 @@ export default function Modeleur3D() {
       modele.barres.forEach((b, k) => { const d = distSeg(m, E.ecran(modele.noeuds[b.i]), E.ecran(modele.noeuds[b.j])); if (d < 7 && (!best || d < best.d)) best = { type: "b", k, d }; });
     }
     if (best) return best;
+    // accrochage sur les barres : milieu, tiers, quarts (le nœud créé ne coupe pas la barre)
+    if (types.includes("p")) modele.barres.forEach(b => {
+      const A = modele.noeuds[b.i], B = modele.noeuds[b.j];
+      for (const [t, nom] of [[1 / 2, "milieu"], [1 / 3, "tiers"], [2 / 3, "tiers"], [1 / 4, "quart"], [3 / 4, "quart"]]) {
+        const p = { x: A.x + t * (B.x - A.x), y: A.y + t * (B.y - A.y), z: A.z + t * (B.z - A.z) }, q = E.ecran(p), d = Math.hypot(q.X - m.X, q.Y - m.Y);
+        if (d < 12 && (!best || d < best.d)) best = { type: "p", p, d, accroche: nom };
+      }
+    });
+    if (best) return best;
     if (types.includes("p")) pointsGrille.forEach(p => { const q = E.ecran(p), d = Math.hypot(q.X - m.X, q.Y - m.Y); if (d < 15 && (!best || d < best.d)) best = { type: "p", p, d }; });
     return best;
   };
@@ -167,7 +176,6 @@ export default function Modeleur3D() {
       const i = indexNoeud(mm, a), j = indexNoeud(mm, p);
       if (mm.barres.some(b => (b.i === i && b.j === j) || (b.i === j && b.j === i))) return mm;
       mm.barres.push(barreType(typeEl, i, j, { section: s, materiau: matB }));
-      decouperBarres(mm);
       return mm;
     });
     dire(`${ELEMENTS[typeEl].nom} de (${f2(a.x)} ; ${f2(a.y)} ; ${f2(a.z)}) à (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}), ${nomSection(s)}, ${f2(Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z))} m.`);
@@ -273,7 +281,7 @@ export default function Modeleur3D() {
       ajouterBarre(depart, p, typeEl !== "poteau"); return;
     }
     if (outil === "panneau") { if (h) pointPanneau(h.type === "n" ? modele.noeuds[h.k] : h.p); return; }
-    if (outil === "noeud" && h) { const p = h.type === "n" ? modele.noeuds[h.k] : h.p; setModele(mm => { indexNoeud(mm, p); decouperBarres(mm); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
+    if (outil === "noeud" && h) { const p = h.type === "n" ? modele.noeuds[h.k] : h.p; setModele(mm => { indexNoeud(mm, p); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
     if (outil === "appui" && h?.type === "n") { setModele(mm => { mm.noeuds[h.k].appui = appuiT; return mm; }); dire(`Appui « ${APPUIS[appuiT].nom} » au nœud N${h.k + 1}.`); return; }
     if (outil === "charge" && h) { h.type === "b" ? chargeBarre(h.k) : chargeNoeud(h.k); return; }
     if (outil === "supprimer" && h) h.type === "b" ? supprimer([], [h.k]) : supprimer([h.k], []);
@@ -333,7 +341,7 @@ export default function Modeleur3D() {
     if (v.length !== 3 || !v.every(Number.isFinite)) { dire("Saisie non reconnue : trois coordonnées attendues, par exemple 6 ; 0 ; 4 ou @0 ; 0 ; 4."); return; }
     const base = rel ? (depart ?? { x: 0, y: 0, z: 0 }) : { x: 0, y: 0, z: 0 }, p = { x: base.x + v[0], y: base.y + v[1], z: base.z + v[2] };
     if (outil === "panneau") { pointPanneau(p); return; }
-    if (outil === "noeud") { setModele(mm => { indexNoeud(mm, p); decouperBarres(mm); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
+    if (outil === "noeud") { setModele(mm => { indexNoeud(mm, p); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
     if (outil !== "barre") setOutil("barre");
     if (!depart) { setDepart(p); dire(`Départ en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); } else ajouterBarre(depart, p, typeEl !== "poteau");
   };
@@ -359,6 +367,17 @@ export default function Modeleur3D() {
     setModele(m => { for (const k of sel.b) Object.assign(m.barres[k], { section: s, materiau: matB }); return m; });
     dire(`${nomSection(s)} (${MATERIAUX[matB].nom}) affecté à ${sel.b.length} barre(s).`);
   };
+  // nœuds intermédiaires : la barre reste un seul élément (elle est découpée seulement pour le calcul)
+  const diviser = () => {
+    const n = Math.round(lireNb(nDiv)); if (!(n >= 2 && n <= 20) || !sel.b.length) return;
+    setModele(m => { for (const k of sel.b) { const b = m.barres[k], A = m.noeuds[b.i], B = m.noeuds[b.j]; for (let r = 1; r < n; r++) indexNoeud(m, { x: A.x + r / n * (B.x - A.x), y: A.y + r / n * (B.y - A.y), z: A.z + r / n * (B.z - A.z) }); } return m; });
+    dire(`${n - 1} nœud(s) intermédiaire(s) par barre sur ${sel.b.length} barre(s), sans les couper.`);
+  };
+  const scinder = () => {
+    if (!sel.b.length) return;
+    setModele(m => { decouperBarres(m, 1e-4, new Set(sel.b)); return m; }); dire("Barres sélectionnées scindées en barres séparées à leurs nœuds intermédiaires.");
+    setSel({ n: [], b: [] });
+  };
   const modifierBarres = f => setModele(m => { for (const k of sel.b) f(m.barres[k]); return m; });
   const copier = () => {
     const d = [copie.dx, copie.dy, copie.dz].map(lireNb), n = Math.min(Math.max(Math.round(lireNb(copie.n)), 1), 30);
@@ -369,7 +388,6 @@ export default function Modeleur3D() {
         const i = indexNoeud(m, { x: pi.x + r * d[0], y: pi.y + r * d[1], z: pi.z + r * d[2] }), j = indexNoeud(m, { x: pj.x + r * d[0], y: pj.y + r * d[1], z: pj.z + r * d[2] });
         if (!m.barres.some(x => (x.i === i && x.j === j) || (x.i === j && x.j === i))) m.barres.push({ ...cloner(b), i, j });
       }
-      decouperBarres(m);
       return m;
     });
     dire(`Copie de ${sel.b.length} barre(s), ${n} fois, translation (${d.map(f2).join(" ; ")}) m.`);
@@ -465,6 +483,7 @@ export default function Modeleur3D() {
       <tr><th>Nom</th><td>B{sel.b[0] + 1}</td></tr><tr><th>Nœuds</th><td>N{barre1.i + 1} → N{barre1.j + 1}</td></tr>
       <tr><th>Longueur</th><td>{f2(Math.hypot(...["x", "y", "z"].map(c => modele.noeuds[barre1.j][c] - modele.noeuds[barre1.i][c])))} m</td></tr>
       <tr><th>Type</th><td>{ELEMENTS[barre1.type]?.nom ?? "Barre"}</td></tr>
+      <tr><th>Nœuds intermédiaires</th><td>{troncons(modele.noeuds, [barre1])[0].length - 1}</td></tr>
       <tr><th>Section</th><td>{nomSection(barre1.section)}</td></tr><tr><th>Matériau</th><td>{MATERIAUX[barre1.materiau]?.nom}</td></tr>
     </tbody></table>}
     {selecteurSection}
@@ -484,6 +503,13 @@ export default function Modeleur3D() {
         <label><input type="checkbox" checked={!!barre1?.rel?.j} onChange={e => { const v = e.target.checked; modifierBarres(b => { b.rel = { ...(b.rel ?? {}), j: v }; }); }} /> Rotule à l'extrémité</label>
         <label><input type="checkbox" checked={!!barre1?.maintenue} onChange={e => { const v = e.target.checked; modifierBarres(b => { b.maintenue = v; }); }} /> Semelle comprimée maintenue</label>
       </div>
+      <h3>Nœuds sur la barre</h3>
+      <div className="m3d-2">
+        {champ("m3d-ndiv", "Diviser en n parties", nDiv, setNDiv, { type: "number", min: "2", max: "20" })}
+        <div><label>&nbsp;</label><button type="button" className="copy" onClick={diviser}>Ajouter les nœuds</button></div>
+      </div>
+      <div className="hint">Les nœuds ajoutés (ou ceux d'une barre qui s'y raccorde) relient les éléments sans couper la barre : elle reste un seul élément pour la sélection, les propriétés et les vérifications (longueur de flambement = longueur de la barre). Le calcul la découpe en interne. « Scinder » la coupe réellement en barres séparées.</div>
+      <button type="button" className="copy" onClick={scinder}>Scinder aux nœuds</button>
       <h3>Copier par translation</h3>
       <div className="m3d-4">{[["dx", "ΔX"], ["dy", "ΔY"], ["dz", "ΔZ"], ["n", "Nombre"]].map(([k, t]) => champ(`m3d-c${k}`, t, copie[k], v => setCopie({ ...copie, [k]: v })))}</div>
       <div className="m3d-boutons"><button type="button" className="copy" onClick={copier}>Copier</button><button type="button" className="copy" onClick={() => supprimer(sel.n, sel.b)}>Supprimer</button></div>
@@ -698,6 +724,7 @@ export default function Modeleur3D() {
             {rect && <div className={`m3d-rect ${rect.x1 >= rect.x0 ? "fenetre" : "capture"}`} style={{ left: Math.min(rect.x0, rect.x1), top: Math.min(rect.y0, rect.y1), width: Math.abs(rect.x1 - rect.x0), height: Math.abs(rect.y1 - rect.y0) }} />}
             <div className="m3d-titre-res">{resOk && affichage === "taux" ? `Vérification EN 1993-1-1 — enveloppe des combinaisons — taux maximal ${fmt(res.tauxMax * 100, 0)} %`
               : resOk && affichage !== "modele" ? legende : `Cas actif : ${CAS[casActif].nom}`}</div>
+            {survol?.type === "p" && survol.accroche && <div className="m3d-infobulle">{`${survol.accroche === "milieu" ? "Milieu" : survol.accroche === "tiers" ? "Tiers" : "Quart"} de barre (${f2(survol.p.x)} ; ${f2(survol.p.y)} ; ${f2(survol.p.z)})`}</div>}
             {survol && (survol.type === "b" || survol.type === "n") && <div className="m3d-infobulle">{survol.type === "b"
               ? `B${survol.k + 1} · ${nomSection(modele.barres[survol.k]?.section)} · ${modele.barres[survol.k]?.groupe ?? ""}${resOk ? ` · ${fmt(res.verifs[survol.k]?.taux * 100, 0)} %` : ""}`
               : `N${survol.k + 1} (${f2(modele.noeuds[survol.k]?.x)} ; ${f2(modele.noeuds[survol.k]?.y)} ; ${f2(modele.noeuds[survol.k]?.z)}) · ${(APPUIS[modele.noeuds[survol.k]?.appui] ?? APPUIS.libre).nom}`}</div>}
@@ -721,7 +748,7 @@ export default function Modeleur3D() {
       <div className="note"><strong>À vérifier :</strong> calcul élastique linéaire au premier ordre (pas d'effets P-Δ ni d'imperfections globales, §5.2 et §5.3 de l'EN 1993-1-1 :
         vérifier α<sub>cr</sub> ≥ 10 ou majorer les efforts) ; nœuds rigides sauf rotules déclarées ; barres vérifiées par le critère linéaire de section (§6.2.1(7))
         et l'interaction de l'annexe B avec C<sub>m</sub> = 1 (prudent) ; longueurs de flambement et de déversement égales à k × longueur de barre ; M<sub>cr</sub> avec C<sub>1</sub> = 1 ;
-        classe 4 vérifiée sur la section brute ; combinaisons 6.10 avec ψ<sub>0</sub> de la catégorie A/B ; béton et bois : efforts et flèches seulement. Limites de flèche par type d'élément (poutres et solives L/250, pannes et arbalétriers L/200, lisses L/150) à confirmer ; contreventements comptés en traction et en compression ; pannes et lisses sans maintien apporté par la couverture ou le bardage ; panneaux de charge répartis à une direction par largeurs d'influence (« deux directions » : moitié par sens, approché), sans effet diaphragme. Profilés représentés sans congés de laminage.</div>
+        classe 4 vérifiée sur la section brute ; combinaisons 6.10 avec ψ<sub>0</sub> de la catégorie A/B ; béton et bois : efforts et flèches seulement. Limites de flèche par type d'élément (poutres et solives L/250, pannes et arbalétriers L/200, lisses L/150) à confirmer ; contreventements comptés en traction et en compression ; pannes et lisses sans maintien apporté par la couverture ou le bardage ; panneaux de charge répartis à une direction par largeurs d'influence (« deux directions » : moitié par sens, approché), sans effet diaphragme ; cornières, plats, ronds et carrés pleins, ébauches vérifiés en élastique (flambement sur l'axe faible, sans déversement). Profilés représentés sans congés de laminage.</div>
     </div>
   );
 }

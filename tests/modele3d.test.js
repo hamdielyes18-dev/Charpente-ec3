@@ -158,3 +158,42 @@ test("connexion automatique : barre coupée aux nœuds intermédiaires, charges 
   m.barres.push(barreType("poutre", 0, 2)); decouperBarres(m);
   assert.equal(m.barres.length, 4);
 });
+
+test("nœuds intermédiaires sans couper la barre : poutre continue unique, solive raccordée au milieu", async () => {
+  const { analyser, diagramme, barreType, troncons, decouperBarres } = await import("../lib/modele3d/modele.js");
+  // poutre IPE 300 de 6 m sur appuis simples, nœud au milieu (non coupée), force de 20 kN au milieu
+  const m = { noeuds: [{ x: 0, y: 0, z: 0, appui: "rotule" }, { x: 6, y: 0, z: 0, appui: [0, 1, 1, 1, 0, 0] }, { x: 3, y: 0, z: 0, appui: "libre" }],
+    barres: [barreType("poutre", 0, 1, { section: "IPE 300" })], charges: { G: { nodales: [{ n: 2, F: [0, 0, -20, 0, 0, 0] }], reparties: [] } }, poidsPropre: false, limites: {} };
+  assert.equal(troncons(m.noeuds, m.barres)[0].length, 2);
+  const r = analyser(m); assert.ok(!r.erreur, r.erreur);
+  const co = r.combos.find(c => c.type === "ELS"), pts = diagramme(r, co, 0, 20);
+  const Mmax = Math.max(...pts.map(p => Math.abs(p.My)));
+  assert.ok(Math.abs(Mmax - 20 * 6 / 4) < 1e-6, Mmax);
+  const EI = 210000 * 8356e4 / 1e9; // kN·m²
+  const f = Math.max(...pts.map(p => Math.abs(p.wr)));
+  assert.ok(Math.abs(f - 20 * 6 ** 3 / (48 * EI)) < 1e-6, `${f}`);
+  assert.equal(r.verifs.length, 1); assert.equal(r.prep[0].L, 6);
+  // solive articulée raccordée au milieu de la poutre : la charge passe par le nœud, la poutre reste une barre
+  m.noeuds.push({ x: 3, y: 4, z: 0, appui: [1, 1, 1, 0, 0, 0] });
+  m.barres.push(barreType("solive", 2, 3, { section: "IPE 200" }));
+  m.charges.G.nodales = []; m.charges.G.reparties = [{ b: 1, q: [0, 0, -10], repere: "global" }];
+  const r2 = analyser(m); assert.ok(!r2.erreur, r2.erreur);
+  const RzA = r2.cas.G.reactions[0][2]; assert.ok(Math.abs(RzA - 10) < 1e-6, RzA); // 40 kN : 20 au nœud 3, 10 + 10 aux appuis de la poutre
+  // scinder seulement la barre choisie
+  decouperBarres(m, 1e-4, new Set([0])); assert.equal(m.barres.length, 3);
+});
+
+test("sections du fichier standard dans le modeleur : cornières, plats, pleins, ébauches ; vérification et optimisation", async () => {
+  const { SECTIONS_MODELE, familleSection, caracteristiques, analyser, optimiser, barreType } = await import("../lib/modele3d/modele.js");
+  const fam = new Set(SECTIONS_MODELE.map(familleSection));
+  for (const f of ["IPE", "HEA", "HEB", "HEM", "UPN", "Tube rond", "Tube carre", "Tube rect", "Cornière", "Plat", "Rond plein", "Carré plein", "Ébauche"]) assert.ok(fam.has(f), f);
+  const c = caracteristiques({ section: "L 60 × 60 × 6", materiau: "S235" });
+  assert.ok(c.autre && c.A > 650 && c.A < 720, c.A); // ≈ 6,91 cm²
+  // tirant / buton en cornière : poteau articulé chargé en compression
+  const m = { noeuds: [{ x: 0, y: 0, z: 0, appui: "rotule" }, { x: 0, y: 0, z: 2, appui: [1, 1, 0, 1, 0, 0] }],
+    barres: [barreType("contreventement", 0, 1, { section: "L 60 × 60 × 6" })], charges: { G: { nodales: [{ n: 1, F: [0, 0, -40, 0, 0, 0] }], reparties: [] } }, poidsPropre: false, limites: {} };
+  const r = analyser(m); assert.ok(!r.erreur, r.erreur);
+  const v = r.verifs[0]; assert.ok(v.acier); assert.ok(v.details.some(d => d.cle === "stab"));
+  const o = optimiser(m); assert.ok(!o.erreur); assert.ok(o.tauxMax <= 1);
+  assert.ok(o.modele.barres[0].section.startsWith("L "));
+});
