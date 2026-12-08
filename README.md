@@ -102,6 +102,18 @@ e1, e2 ≥ 1,2d0 et p1 ≥ 2,2d0 ; poinçonnement B_p,Rd = 0,6π·d_m·t·f_u/γ
 d'origine sont inchangés. Limites : catégorie A seulement, trou normal d0 = d + 2 mm, section nette, cisaillement de bloc et
 effet de levier non traités.
 
+## Rubrique Modélisation 3D (`/modelisation`)
+
+Modeleur de structures à barres (`app/modelisation/Modeleur3D.js`, calculs dans `lib/modele3d/`, tests dans `tests/modele3d.test.js`) :
+
+- **Grille d'axes** X, Y, Z saisie par travées (« 6 6 2*5 »), axes repérés A, B, C… et 1, 2, 3…, niveaux en cotes ; niveau de travail pour l'accrochage.
+- **Saisie à la souris** (canevas, projection orthographique) : outils Sélection (clic, Maj, rectangle), Barre (enchaînée de point en point), Nœud, Appui, Charge, Supprimer ; orbite (clic droit ou Alt), déplacement (clic milieu ou Maj), zoom à la molette ; vues 3D, XZ, YZ, XY ; annuler / rétablir (Ctrl+Z / Ctrl+Y) ; copie de la sélection par translation ; génération d'une ossature (poteaux, poutres X et Y, charges de plancher, neige, vent) ; enregistrement JSON et sauvegarde dans le navigateur.
+- **Propriétés** : profilés IPE, HEA, HEB, HEM, UPN, tubes ronds, carrés et rectangulaires, ou section rectangulaire ; aciers S235 à S355, béton C25/30 et C30/37, bois C24 et GL24h ; rotation β ; rotules d'extrémité ; longueurs de flambement et de déversement ; semelle maintenue.
+- **Calcul** (`solveur.js`) : méthode des déplacements en 3D (12 ddl par barre), condensation des rotules, résolution de Cholesky en bande, détection des mécanismes ; charges réparties (repère global ou local) et nodales ; poids propre.
+- **Combinaisons** (`modele.js`) : cas G, Q, S, W ; ELU 6.10 (chaque variable dominante, 1,0 G + 1,5 W) et ELS caractéristiques.
+- **Résultats** : déformée, diagrammes N, Vz, My, Mz, taux colorés, réactions, détail par barre ; vérifications EN 1993-1-1 (section §6.2.1(7), tranchant, flambement, déversement, interaction annexe B) et flèches L/… ou déplacements H/….
+- **Optimisation** : par groupe de barres, plus léger profilé de la même famille respectant le taux visé et les flèches, avec recalcul jusqu'à stabilité.
+
 ## Rubrique Préfabriqué (`/prefabrique`)
 
 Domaine indépendant (EN 1992-1-1 section 10 et Avis Techniques des fabricants), calculs dans `lib/prefa/`, tests dans `tests/prefa-couverture.test.js` et `tests/prefabrique.test.js`.

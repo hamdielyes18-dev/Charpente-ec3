@@ -11,9 +11,11 @@ import Fondations, { ONGLETS_FONDATIONS } from "../app/fondations/Fondations.js"
 import Bois, { ONGLETS_BOIS } from "../app/bois/Bois.js";
 import Hydraulique, { ONGLETS_HYDRAULIQUE } from "../app/hydraulique/Hydraulique.js";
 import Prefabrique, { ONGLETS_PREFA } from "../app/prefabrique/Prefabrique.js";
+import Modelisation, { ONGLETS_MODELISATION } from "../app/modelisation/Modelisation.js";
 import css from "../app/calculs/calculs.css";
 
 const RUBRIQUES = [
+  { chemin: "/modelisation", onglets: ONGLETS_MODELISATION, Composant: Modelisation },
   { chemin: "/actions", onglets: ONGLETS_ACTIONS, Composant: Actions },
   { chemin: "/calculs", onglets: ONGLETS, Composant: Calculs },
   { chemin: "/beton", onglets: ONGLETS_BA, Composant: Beton },

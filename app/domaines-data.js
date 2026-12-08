@@ -68,11 +68,17 @@ const modulesPrefa = [
   { id: "prefa-levage", titre: "Levage et manutention", norme: "CEN/TR 15728", texte: "Effort par ancre de levage : poids, coefficient dynamique, adhérence au moule, ancres porteuses, inclinaison des élingues ; comparaison à la CMU." },
   { id: "prefa-fabricants", titre: "Fabricants et gammes", norme: "KP1 · Rector · SEAC…", texte: "Fabricants français du préfabriqué, valeurs publiées utilisées dans les calculs et liens vers les Avis Techniques et catalogues." },
 ];
-const tous = Object.fromEntries([...modules, ...modulesBA, ...autres, ...modulesPrefa].map(m => [m.id, { pret: true, ...m }]));
+const modulesModelisation = [
+  { id: "modele-3d", titre: "Modeleur 3D", norme: "EN 1990 · EN 1993-1-1", texte: "Grille d'axes X, Y, Z, nœuds, barres, appuis et charges à la souris ; calcul de l'ossature 3D, diagrammes, déformée, vérifications EC3 et optimisation des profilés." },
+];
+const tous = Object.fromEntries([...modules, ...modulesBA, ...autres, ...modulesPrefa, ...modulesModelisation].map(m => [m.id, { pret: true, ...m }]));
 const choix = ids => ids.map(id => tous[id]);
 
 // Chaque domaine (répertoire) a sa page : l'ordre des modules suit celui des onglets de la rubrique.
 export const DOMAINES = [
+  { id: "modelisation", titre: "Modélisation 3D", norme: "EN 1990 · Eurocode 3", chemin: "/modelisation",
+    modules: choix(["modele-3d"]),
+    texte: "Modeleur de structures à barres : grille d'axes, saisie à la souris, charges, calcul 3D, vérifications et optimisation des profilés." },
   { id: "actions", titre: "Actions sur les structures", norme: "Eurocodes 0 et 1", chemin: "/actions",
     modules: choix(["charges", "vent", "ba-descente"]),
     texte: "Neige et vent, coefficients de pression par zones, descente de charges des poteaux avec dégression." },

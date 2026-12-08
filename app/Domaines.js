@@ -20,6 +20,8 @@ export const ICONES = {
   "prefa-poutrelles": <svg viewBox="0 0 24 24" {...trait}><path d="M3 9h18M3 15h18" /><path d="M6 9v6M12 9v6M18 9v6" /><path d="M7 10.5c1.5 1 3.5 1 5 0M13 10.5c1.5 1 3.5 1 5 0" /></svg>,
   "prefa-predalle": <svg viewBox="0 0 24 24" {...trait}><rect x="3" y="13" width="18" height="3" /><path d="M3 13V8h18v5" /><path d="M7 13l2-4 2 4 2-4 2 4 2-4" /></svg>,
   "prefa-alveolaire": <svg viewBox="0 0 24 24" {...trait}><rect x="3" y="8" width="18" height="8" rx="1" /><circle cx="7" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="17" cy="12" r="1.6" /></svg>,
+  modelisation: <svg viewBox="0 0 24 24" {...trait}><path d="M4 18V8l8-4 8 4v10l-8 4z" /><path d="M4 8l8 4 8-4M12 12v10" /></svg>,
+  "modele-3d": <svg viewBox="0 0 24 24" {...trait}><path d="M3 20h18M5 20V8h14v12M5 8l7-5 7 5M12 8v12M5 14h14" /></svg>,
   "prefa-poutre": <svg viewBox="0 0 24 24" {...trait}><path d="M2 8h20M2 8v3h4l2 6h8l2-6h4V8" /><path d="M8 15h8" strokeDasharray="1.5 1.5" /></svg>,
   "prefa-poteau": <svg viewBox="0 0 24 24" {...trait}><path d="M2 21h20" /><rect x="9" y="3" width="6" height="18" /><path d="M15 9h4v3l-4 2M6 21v-4h12v4" /></svg>,
   "prefa-premur": <svg viewBox="0 0 24 24" {...trait}><path d="M3 21h18" /><rect x="6" y="4" width="3" height="17" /><rect x="15" y="4" width="3" height="17" /><path d="M9 7l6 3-6 3 6 3-6 3" /></svg>,
