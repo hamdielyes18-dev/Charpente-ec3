@@ -311,3 +311,13 @@ svg { max-width:100%; height:auto; }
 .m3d-optim ul { margin:4px 0; padding-left:16px; }
 /* Rubrique Modélisation : plateau élargi (l'espace de travail a besoin de place) */
 .wrap:has(.m3d) { max-width:min(1720px, 100%); }
+/* Modeleur 3D : panneaux de charge */
+.m3d-groupes button.actif { border-color:#e8590c; background:#fff4e6; color:#c2410c; }
+.m3d-pancharges { width:100%; table-layout:fixed; border-collapse:collapse; font-size:.8rem; margin:6px 0; }
+.m3d-pancharges th, .m3d-pancharges td { padding:3px 4px; border-bottom:1px solid #e6ebf1; text-align:left; }
+.m3d-pancharges th:nth-child(1) { width:30px; } .m3d-pancharges th:nth-child(2) { width:62px; } .m3d-pancharges th:nth-child(4) { width:40px; }
+.m3d-pancharges input[type=checkbox] { width:16px; height:16px; min-height:0; margin:0; }
+.m3d-pancharges input:not([type=checkbox]) { width:100%; box-sizing:border-box; min-height:28px; padding:2px 6px; }
+.m3d-pancharges td { overflow:hidden; }
+.m3d-pancharges input, .m3d-pancharges select { min-width:0; }
+.m3d-pancharges select { min-height:28px; padding:2px 22px 2px 6px; font-size:.78rem; width:100%; }

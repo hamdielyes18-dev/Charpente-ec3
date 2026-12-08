@@ -12,6 +12,7 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { repereLocal, flecheEn } from "../../lib/modele3d/solveur.js";
 import { diagramme, vecteurAppui, PROFIL, MATERIAUX } from "../../lib/modele3d/modele.js";
 import { fmt } from "../../lib/format.js";
+import { geometriePanneau, TYPES_PANNEAU } from "../../lib/modele3d/panneaux.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LETTRE = i => (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + i % 26));
@@ -115,7 +116,7 @@ export class Moteur3D {
     this.sol = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.09 }));
     this.sol.receiveShadow = true; this.scene.add(this.sol);
     // groupes
-    for (const k of ["gGrille", "gBarres", "gNoeuds", "gCharges", "gRes", "gAide", "gSel"]) { this[k] = new THREE.Group(); this.scene.add(this[k]); }
+    for (const k of ["gGrille", "gPan", "gBarres", "gNoeuds", "gCharges", "gRes", "gAide", "gSel"]) { this[k] = new THREE.Group(); this.scene.add(this[k]); }
     this.mBarres = [];
     this.matN = { base: new THREE.MeshStandardMaterial({ color: 0x1f2d3d, roughness: 0.6 }), sel: new THREE.MeshStandardMaterial({ color: 0xf08c00 }), sur: new THREE.MeshStandardMaterial({ color: 0x1c7ed6 }) };
     for (const m of Object.values(this.matN)) m.userData.partage = true;
@@ -219,7 +220,7 @@ export class Moteur3D {
   maj(o) {
     this.o = o;
     const { modele, res, affichage, combo, echelle = 1, casActif, niveau, rendu } = o;
-    for (const g of [this.gGrille, this.gBarres, this.gNoeuds, this.gCharges, this.gRes]) vider(g);
+    for (const g of [this.gGrille, this.gPan, this.gBarres, this.gNoeuds, this.gCharges, this.gRes]) vider(g);
     const bx = this.bornes(modele), D = Math.max(bx.getSize(new THREE.Vector3()).length(), 2);
     this.D = D;
     // sol et ombres
@@ -299,6 +300,8 @@ export class Moteur3D {
         if (!(a[0] && a[1])) for (const dx of [-0.3, 0.3]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.12, s * 0.12, s * 0.9, 12), mat); r.position.set(n.x + dx * s, n.y, n.z - s * 1.02); this.gNoeuds.add(r); }
       }
     });
+    // panneaux de charge (dalles, couvertures, bardages)
+    this.dessinerPanneaux(modele, o.selPan, D, resultatsTrace);
     // charges du cas actif (vue du modèle)
     if (!resultatsTrace) this.dessinerCharges(modele, casActif, D);
     // résultats
@@ -319,10 +322,34 @@ export class Moteur3D {
     return g;
   }
 
+  // Panneaux : surface translucide, contour, double flèche du sens porteur, normale (couvertures et bardages), nom
+  dessinerPanneaux(modele, selPan, D, discret) {
+    (modele.panneaux ?? []).forEach((P, ip) => {
+      const g = geometriePanneau(P); if (g.aire < 1e-9) return;
+      const sel = selPan === ip, t = TYPES_PANNEAU[P.type] ?? TYPES_PANNEAU.dalle;
+      const pts = [g.A, g.B, g.C, g.D].map(p => V(p.x, p.y, p.z));
+      const geo = new THREE.BufferGeometry().setFromPoints([pts[0], pts[1], pts[2], pts[0], pts[2], pts[3]]);
+      const mat = new THREE.MeshBasicMaterial({ color: sel ? "#f59f00" : t.couleur, transparent: true, opacity: discret ? 0.08 : sel ? 0.34 : 0.2, side: THREE.DoubleSide, depthWrite: false });
+      const m = new THREE.Mesh(geo, mat); m.renderOrder = 1; m.userData = { panneau: ip }; this.gPan.add(m);
+      this.gPan.add(this.ligne([...pts, pts[0]], new THREE.Color(sel ? "#e8590c" : t.couleur), sel ? 2.6 : 1.6, { pointille: !sel }));
+      if (discret) return;
+      const c = pts[0].clone().add(pts[2]).multiplyScalar(0.5), n = V(...g.n), dec = n.clone().multiplyScalar(Math.max(0.05, D * 0.004));
+      const coul = sel ? "#e8590c" : "#495057";
+      const sens = P.sens === "deux" ? [V(...g.e1).normalize(), V(...g.e2).normalize()] : [V(...(P.sens === "2" ? g.e2 : g.e1)).normalize()];
+      for (const d of sens) {
+        const l = Math.min(g.L1, g.L2) * 0.22;
+        const a = c.clone().add(dec).sub(d.clone().multiplyScalar(l)), b = c.clone().add(dec).add(d.clone().multiplyScalar(l));
+        this.gPan.add(this.fleche(b, d, l, coul), this.fleche(a, d.clone().negate(), l, coul));
+      }
+      if (P.type !== "dalle") { const ln = Math.min(g.L1, g.L2) * 0.22; this.gPan.add(this.fleche(c.clone().add(n.clone().multiplyScalar(ln)), n, ln, "#2b8a3e")); }
+      this.gPan.add(this.label(`${P.nom || `P${ip + 1}`} · ${t.nom}`, c.clone().add(n.clone().multiplyScalar(Math.max(0.3, D * 0.02))), { couleur: sel ? "#c2410c" : "#343a40", fond: "rgba(255,255,255,.8)", px: 11 }));
+    });
+  }
+
   dessinerCharges(modele, cas, D) {
     const ch = modele.charges?.[cas] ?? {}, coul = COUL_CAS[cas] ?? "#d9480f";
     const qmax = Math.max(1e-9, ...(ch.reparties ?? []).map(c => Math.hypot(...c.q)), ...(ch.nodales ?? []).map(c => Math.hypot(c.F[0], c.F[1], c.F[2])));
-    const Lf = Math.max(0.6, D * 0.07), peu = (ch.reparties?.length ?? 0) + (ch.nodales?.length ?? 0) <= 16;
+    const Lf = Math.max(0.6, D * 0.07), peu = (ch.reparties?.length ?? 0) + (ch.nodales?.length ?? 0) <= 16 && !(ch.reparties ?? []).some(c => c.panneau !== undefined);
     for (const c of ch.reparties ?? []) {
       const b = modele.barres[c.b]; if (!b) continue;
       const pi = modele.noeuds[b.i], pj = modele.noeuds[b.j], qn = Math.hypot(...c.q); if (!qn) continue;
@@ -470,7 +497,7 @@ export class Moteur3D {
 
   dispose() {
     this.ro.disconnect(); this.controls.dispose();
-    for (const g of [this.gGrille, this.gBarres, this.gNoeuds, this.gCharges, this.gRes, this.gAide, this.gSel]) vider(g);
+    for (const g of [this.gGrille, this.gPan, this.gBarres, this.gNoeuds, this.gCharges, this.gRes, this.gAide, this.gSel]) vider(g);
     this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

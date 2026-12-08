@@ -102,3 +102,59 @@ test("saisie libre : modèle vide sur grille, types d'éléments, poteau posé d
   assert.ok(!r.erreur, r.erreur);
   const fl = r.verifs[2].details.find(x => x.cle === "fleche"); assert.match(fl.nom, /L\/250/);
 });
+
+test("panneaux de charge : sens porteur, largeurs d'influence, bilan, projection et normale", async () => {
+  const { modeleVide, barreType, analyser } = await import("../lib/modele3d/modele.js");
+  const { repartirPanneaux, appuisPanneau, panneau } = await import("../lib/modele3d/panneaux.js");
+  // plancher 6 × 5 m à z = 4 : poutres selon X en y = 0 et y = 5, solives selon Y en x = 0, 2, 4, 6
+  const m = modeleVide([6], [5], [4]);
+  const n = (x, y, z, appui = "libre") => m.noeuds.push({ x, y, z, appui }) - 1;
+  const bas = [0, 2, 4, 6].map(x => n(x, 0, 4, "rotule")), haut = [0, 2, 4, 6].map(x => n(x, 5, 4, "rotule"));
+  for (let k = 0; k < 3; k++) { m.barres.push(barreType("poutre", bas[k], bas[k + 1])); m.barres.push(barreType("poutre", haut[k], haut[k + 1])); }
+  for (let k = 0; k < 4; k++) m.barres.push(barreType("solive", bas[k], haut[k]));
+  const A = { x: 0, y: 0, z: 4 }, B = { x: 6, y: 0, z: 4 }, C = { x: 6, y: 5, z: 4 };
+  // sens 1 (porteur selon X, AB) : appuis = solives (parallèles à Y), largeurs 1, 2, 2, 1 m
+  const P = panneau("dalle", [A, B, C], "1");
+  const ap = appuisPanneau(P, m.noeuds, m.barres, "1");
+  assert.deepEqual(ap.lignes.map(l => +l.largeur.toFixed(6)), [1, 2, 2, 1]);
+  m.panneaux = [P];
+  const r = repartirPanneaux(m);
+  for (const b of r.bilan) assert.ok(Math.abs(b.repris - b.total) < 1e-9, `${b.cas} ${b.repris} ${b.total}`);
+  const g = r.charges.G.filter(x => m.barres[x.b].type === "solive").map(x => x.q[2]);
+  assert.deepEqual(g.map(v => +v.toFixed(6)), [-3, -6, -6, -3]);
+  // sens 2 (porteur selon Y) : appuis = poutres en y = 0 et y = 5, chacune 2,5 m de largeur
+  P.sens = "2";
+  const r2 = repartirPanneaux(m);
+  assert.ok(r2.charges.G.every(x => m.barres[x.b].type === "poutre" && Math.abs(x.q[2] + 7.5) < 1e-9));
+  // deux sens : moitié chacun, total conservé
+  P.sens = "deux";
+  const r3 = repartirPanneaux(m); for (const b of r3.bilan) assert.ok(Math.abs(b.repris - b.total) < 1e-9);
+  // réaction verticale totale = charge du panneau (G + poids propre) ; sans appui dans le sens : message
+  P.sens = "1"; m.poidsPropre = false;
+  const res = analyser(m); assert.ok(!res.erreur, res.erreur);
+  const RzG = res.cas.G.reactions.filter(Boolean).reduce((s, rr) => s + rr[2], 0);
+  assert.ok(Math.abs(RzG - 3 * 30) < 1e-6, RzG);
+  m.barres = m.barres.filter(b => b.type !== "solive");
+  assert.match(analyser(m).erreur, /aucune barre porteuse/);
+  // couverture inclinée (pente 2 m sur 6 m) : neige par projection horizontale, vent normal
+  const T = panneau("couverture", [{ x: 0, y: 0, z: 4 }, { x: 6, y: 0, z: 6 }, { x: 6, y: 5, z: 6 }], "1");
+  const mt = { noeuds: [{ x: 0, y: 0, z: 4 }, { x: 0, y: 5, z: 4 }, { x: 6, y: 0, z: 6 }, { x: 6, y: 5, z: 6 }], barres: [barreType("panne", 0, 1), barreType("panne", 2, 3)], panneaux: [T] };
+  const rt = repartirPanneaux(mt), L = Math.hypot(6, 2);
+  const s = rt.bilan.find(b => b.cas === "S"); assert.ok(Math.abs(s.total - 0.45 * 6 * 5) < 1e-9); // projection : 0,45 × 30 m²
+  const w = rt.charges.W[0].q; assert.ok(Math.abs(Math.hypot(...w) - 0.5 * L / 2) < 1e-9);
+  assert.ok(Math.abs(w[0] * 6 + w[2] * 2) < 1e-9); // perpendiculaire au rampant
+});
+
+test("connexion automatique : barre coupée aux nœuds intermédiaires, charges recopiées, doublons retirés", async () => {
+  const { decouperBarres, barreType } = await import("../lib/modele3d/modele.js");
+  const m = { noeuds: [{ x: 0, y: 0, z: 0 }, { x: 6, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, { x: 4, y: 0, z: 0 }, { x: 2, y: 3, z: 0 }], barres: [], charges: { G: { nodales: [], reparties: [] } } };
+  m.barres.push({ ...barreType("poutre", 0, 1), rel: { i: true, j: true } });
+  m.charges.G.reparties.push({ b: 0, q: [0, 0, -5], repere: "global" });
+  m.barres.push(barreType("solive", 2, 4));
+  assert.equal(decouperBarres(m), 2);
+  const p = m.barres.filter(b => b.type === "poutre").map(b => [m.noeuds[b.i].x, m.noeuds[b.j].x, b.rel.i, b.rel.j]).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(p, [[0, 2, true, false], [2, 4, false, false], [4, 6, false, true]]);
+  assert.equal(m.charges.G.reparties.length, 3);
+  m.barres.push(barreType("poutre", 0, 2)); decouperBarres(m);
+  assert.equal(m.barres.length, 4);
+});
