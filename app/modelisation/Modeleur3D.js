@@ -34,6 +34,12 @@ const I = {
   barre: "M4 20L20 4M4 20h3M17 4h3",
   noeud: "M12 8a4 4 0 110 8 4 4 0 010-8zM12 2v4M12 18v4M2 12h4M18 12h4",
   appui: "M12 4v8M6 18l6-6 6 6zM4 21h16",
+  grille: "M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16",
+  poteau: "M10 3h4v18h-4zM7 3h10M7 21h10",
+  poutre: "M3 9h18v6H3zM3 7h18M3 17h18",
+  projet: "M5 3h14v18H5zM8 7h8M8 11h8M8 15h5",
+  recherche: "M11 4a7 7 0 110 14 7 7 0 010-14zM20 20l-4-4",
+  image: "M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01",
   panneau: "M3 8l9-4 9 4-9 4zM3 8v8l9 4 9-4V8M8 10.5l8-3.5",
   charge: "M6 3v12M12 3v12M18 3v12M3 15l3 4 3-4M9 15l3 4 3-4M15 15l3 4 3-4",
   ajuster: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
@@ -48,9 +54,6 @@ const I = {
   optimiser: "M4 20h16M6 16l4-6 3 3 5-8M15 5h3v3",
 };
 const Icone = ({ d }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
-function Bouton({ icone, texte, actif, onClick, titre, accent }) {
-  return <button type="button" className={`m3d-outil${actif ? " actif" : ""}${accent ? " accent" : ""}`} title={titre ?? texte} onClick={onClick}><Icone d={I[icone]} /><span>{texte}</span></button>;
-}
 const lireNb = s => +String(s).replace(",", ".");
 
 export default function Modeleur3D() {
@@ -67,15 +70,17 @@ export default function Modeleur3D() {
   const [echelle, setEchelle] = useState(1);
   const [niveau, setNiveau] = useState("tous");
   const [casActif, setCasActif] = useState("G");
-  const [service, setService] = useState("barres");
+  const [service, setService] = useState("projet");
+  const [station, setStation] = useState("toutes"), [filtre, setFiltre] = useState(""), [rech, setRech] = useState(""), [rechI, setRechI] = useState(0);
+  const [replies, setReplies] = useState({});
+  const refRech = useRef(null);
   const [rendu, setRendu] = useState("volume");
   const [plein, setPlein] = useState(false);
   const [optim, setOptim] = useState(null);
   const [legende, setLegende] = useState("");
   const [journal, setJournal] = useState(["Saisie libre : définissez la grille d'axes, choisissez un type d'élément (poteau, poutre, solive, panne, lisse, arbalétrier, contreventement…) puis cliquez sur la grille. Clic droit glissé pour tourner, clic milieu pour déplacer, molette pour zoomer."]);
   const [cmd, setCmd] = useState("");
-  const [ouverts, setOuverts] = useState({ structure: true, charges: true, resultats: true });
-  const vueRef = useRef(null), moteur = useRef(null), glisse = useRef(null), refCmd = useRef(null);
+    const vueRef = useRef(null), moteur = useRef(null), glisse = useRef(null), refCmd = useRef(null);
 
   const [gx, setGx] = useState("6 6"), [gy, setGy] = useState("5"), [gz, setGz] = useState("4");
   const [secB, setSecB] = useState("IPE 300"), [matB, setMatB] = useState("S235"), [famB, setFamB] = useState("IPE");
@@ -312,8 +317,16 @@ export default function Modeleur3D() {
   };
   const onKey = e => {
     const dansChamp = ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) && e.target !== refCmd.current;
-    if (e.key === "Escape") { setPtsPan([]); setDepart(null); setRect(null); setSel({ n: [], b: [] }); if (outil !== "select") { setOutil("select"); dire("Commande terminée."); } return; }
+    if (e.key === "Escape") { setRech(""); setPtsPan([]); setDepart(null); setRect(null); setSel({ n: [], b: [] }); if (outil !== "select") { setOutil("select"); dire("Commande terminée."); } return; }
     if (dansChamp) return;
+    const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (e.key === " " && e.target !== refCmd.current) { e.preventDefault(); refRech.current?.focus(); return; }
+    if (ctrl && e.shiftKey && k === "b") { e.preventDefault(); choisirType("poteau"); return; }
+    if (ctrl && k === "b") { e.preventDefault(); choisirType("autre"); return; }
+    if (!ctrl && e.shiftKey && k === "b" && e.target !== refCmd.current) { e.preventDefault(); choisirType("poutre"); return; }
+    if (ctrl && k === "g") { e.preventDefault(); setService("grille"); return; }
+    if (ctrl && k === "t") { e.preventDefault(); outilPanneau("dalle"); return; }
+    if (ctrl && e.key === "Enter") { e.preventDefault(); calculer(); return; }
     if (e.key === "Delete" && (sel.n.length || sel.b.length) && !(e.target === refCmd.current && cmd)) { e.preventDefault(); supprimer(sel.n, sel.b); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); annuler(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); retablir(); }
@@ -434,15 +447,46 @@ export default function Modeleur3D() {
   const groupes = [...new Set(modele.barres.map(b => b.groupe || ""))];
   const nbAppuis = modele.noeuds.filter(n => vecteurAppui(n.appui).some(Boolean)).length;
 
-  // ---------- arborescence ----------
-  const item = (id, texte, n, onClick, nv = 1) => (
-    <li key={id}><button type="button" className={`m3d-arbre-item${service === id || (id.startsWith("cas-") && service === "charges" && id === `cas-${casActif}`) ? " actif" : ""}`} style={{ paddingLeft: 8 + nv * 14 }} onClick={onClick ?? (() => setService(id))}>
-      <span>{texte}</span>{n !== undefined && <em>{n}</em>}</button></li>
-  );
-  const dossier = (id, texte, enfants) => (
-    <li key={id}><button type="button" className="m3d-arbre-dossier" onClick={() => setOuverts(o => ({ ...o, [id]: !o[id] }))} aria-expanded={!!ouverts[id]}>
-      <span className="m3d-chevron">{ouverts[id] ? "▾" : "▸"}</span>{texte}</button>{ouverts[id] && <ul>{enfants}</ul>}</li>
-  );
+  // ---------- panneau de saisie : commandes par catégorie (station de travail), recherche ----------
+  const nbType = t => modele.barres.filter(b => (b.type ?? "autre") === t).length || undefined;
+  const ICONE_TYPE = { poteau: "poteau", poutre: "poutre", solive: "poutre", panne: "poutre", lisse: "poutre", arbaletrier: "barre", contreventement: "barre", treillis: "barre", autre: "barre" };
+  const RAC_TYPE = { autre: "Ctrl+B", poutre: "Maj+B", poteau: "Ctrl+Maj+B" };
+  const CATEGORIES = [
+    { id: "grilles", st: "structure", nom: "Grilles et niveaux", cmds: [
+      { id: "grille", nom: "Grille rectangulaire", ic: "grille", rac: "Ctrl+G", n: `${modele.grille?.x?.length ?? 0}×${modele.grille?.y?.length ?? 0}×${modele.grille?.z?.length ?? 0}`, fn: () => setService("grille") },
+      { id: "generateur", nom: "Générateur d'ossature", ic: "iso", fn: () => setService("generateur") }] },
+    { id: "membres1d", st: "structure", nom: "Éléments 1D", cmds: [
+      ...["autre", "poutre", "poteau", "solive", "panne", "lisse", "arbaletrier", "contreventement", "treillis"].map(t => ({ id: `type-${t}`, nom: t === "autre" ? "Barre" : ELEMENTS[t].nom, ic: ICONE_TYPE[t], rac: RAC_TYPE[t], n: nbType(t), actif: outil === "barre" && typeEl === t, fn: () => choisirType(t) })),
+      { id: "noeud", nom: "Nœud", ic: "noeud", actif: outil === "noeud", n: modele.noeuds.length || undefined, fn: () => choisirOutil("noeud") },
+      { id: "noeud-barre", nom: "Nœud interne sur barre", ic: "noeud", fn: () => { setService("barres"); dire("Nœud interne : accrochez le milieu, les tiers ou les quarts d'une barre avec l'outil Nœud, ou sélectionnez des barres puis « Diviser en n parties »."); choisirOutil("noeud"); } },
+      { id: "barres", nom: "Propriétés des barres", ic: "select", n: modele.barres.length || undefined, fn: () => setService("barres") }] },
+    { id: "membres2d", st: "structure", nom: "Éléments 2D (panneaux de charge)", cmds: Object.entries(TYPES_PANNEAU).map(([k, t]) => ({ id: `pan-${k}`, nom: t.nom, ic: "panneau", rac: k === "dalle" ? "Ctrl+T" : undefined, n: (modele.panneaux ?? []).filter(P => P.type === k).length || undefined, actif: outil === "panneau" && typePan === k, fn: () => outilPanneau(k) })) },
+    { id: "appuis", st: "structure", nom: "Appuis", cmds: Object.entries(APPUIS).filter(([k]) => k !== "libre").map(([k, a]) => ({ id: `appui-${k}`, nom: a.nom, ic: "appui", actif: outil === "appui" && appuiT === k, fn: () => { setAppuiT(k); choisirOutil("appui"); } })) },
+    { id: "charges", st: "charges", nom: "Charges", cmds: [
+      ...Object.keys(CAS).map(k => ({ id: `cas-${k}`, nom: `Cas ${k} — ${CAS[k].nom.split(" ")[0]}`, ic: "charge", n: nbCharges(k), actif: service === "charges" && casActif === k, fn: () => { setCasActif(k); setService("charges"); } })),
+      { id: "charge", nom: "Charge sur barre ou nœud", ic: "charge", actif: outil === "charge", fn: () => choisirOutil("charge") },
+      { id: "panneaux", nom: "Panneaux de charge", ic: "panneau", n: modele.panneaux?.length || undefined, fn: () => setService("panneaux") },
+      { id: "combinaisons", nom: "Combinaisons", ic: "calcul", n: combinaisons(presents).length, fn: () => setService("combinaisons") }] },
+    { id: "calcul", st: "calcul", nom: "Calcul", cmds: [
+      { id: "calculer", nom: "Calcul linéaire", ic: "calcul", rac: "Ctrl+Entrée", fn: calculer },
+      { id: "optimiser", nom: "Optimisation des profilés", ic: "optimiser", fn: lancerOptim }] },
+    { id: "resultats", st: "resultats", nom: "Résultats", cmds: [
+      ...[["taux", "Vérification EN 1993-1-1"], ["deformee", "Déformée"], ["N", "Effort normal N"], ["Vz", "Effort tranchant Vz"], ["My", "Moment My"], ["Mz", "Moment Mz"]].map(([a, t]) => ({ id: `res-${a}`, nom: t, ic: a === "deformee" ? "iso" : "calcul", actif: service === "resultats" && affichage === a, fn: () => { setService("resultats"); setAffichage(a); if (!res) dire("Lancez d'abord le calcul (Ctrl+Entrée)."); } })),
+      { id: "reactions", nom: "Réactions d'appui", ic: "appui", fn: () => setService("reactions") },
+      { id: "optimisation", nom: "Résultat de l'optimisation", ic: "optimiser", fn: () => setService("optimisation") }] },
+    { id: "projet", st: "projet", nom: "Projet", cmds: [
+      { id: "donnees", nom: "Données du projet", ic: "projet", fn: () => setService("projet") },
+      { id: "nouveau", nom: "Nouveau modèle", ic: "nouveau", fn: nouveau },
+      { id: "fichier", nom: "Ouvrir, enregistrer, exemple", ic: "enregistrer", fn: () => setService("fichier") },
+      { id: "image", nom: "Image de la vue", ic: "image", fn: capture }] },
+  ];
+  const STATIONS = { toutes: "Toutes", structure: "Structure", charges: "Charges", calcul: "Calcul", resultats: "Résultats", projet: "Projet" };
+  const sansAccent = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const toutes = CATEGORIES.flatMap(c => c.cmds.map(x => ({ ...x, cat: c.nom })));
+  const trouvees = rech.trim() ? toutes.filter(x => sansAccent(`${x.nom} ${x.cat}`).includes(sansAccent(rech.trim()))).slice(0, 9) : [];
+  const lancer = x => { setRech(""); setRechI(0); refRech.current?.blur(); x.fn(); };
+  const categoriesVues = CATEGORIES.filter(c => station === "toutes" || c.st === station)
+    .map(c => ({ ...c, cmds: filtre.trim() ? c.cmds.filter(x => sansAccent(x.nom).includes(sansAccent(filtre.trim()))) : c.cmds })).filter(c => c.cmds.length);
   const champ = (id, label, valeur, onChange, props = {}) => <div key={id}><label htmlFor={id}>{label}</label><input id={id} value={valeur} onChange={e => onChange(e.target.value)} {...props} /></div>;
   const selecteurSection = (
     <>
@@ -629,6 +673,28 @@ export default function Modeleur3D() {
     <button type="button" className="copy" onClick={exemple}>Charger le modèle d'exemple</button>
     <div className="hint">Le modèle est aussi conservé automatiquement dans ce navigateur.</div>
   </>;
+  else if (service === "projet") {
+    const profils = new Set(modele.barres.map(b => nomSection(b.section))), mats = new Set(modele.barres.map(b => b.materiau));
+    proprietes = <>
+      <table className="m3d-prop m3d-donnees"><tbody>
+        <tr><th>Normes</th><td>Eurocodes (EN 1990, EN 1993-1-1)</td></tr>
+        <tr><th>Structure</th><td>Générale XYZ</td></tr>
+        <tr><th>Nombre de nœuds</th><td>{modele.noeuds.length}</td></tr>
+        <tr><th>Nombre de barres</th><td>{modele.barres.length}</td></tr>
+        <tr><th>Panneaux de charge</th><td>{modele.panneaux?.length ?? 0}</td></tr>
+        <tr><th>Appuis</th><td>{nbAppuis}</td></tr>
+        <tr><th>Profilés utilisés</th><td>{profils.size}</td></tr>
+        <tr><th>Cas de charge</th><td>{presents.length}</td></tr>
+        <tr><th>Combinaisons</th><td>{combinaisons(presents).length}</td></tr>
+        <tr><th>Matériaux utilisés</th><td>{[...mats].map(m => MATERIAUX[m]?.nom ?? m).join(", ") || "—"}</td></tr>
+        <tr><th>Poids propre</th><td>{modele.poidsPropre === false ? "non" : "inclus dans G"}</td></tr>
+        {resOk && <tr><th>Masse d'acier</th><td>{fmt(res.masse / 1000, 2)} t</td></tr>}
+        {resOk && <tr><th>Taux maximal</th><td>{fmt(res.tauxMax * 100, 0)} %</td></tr>}
+      </tbody></table>
+      {profils.size > 0 && <><h3>Profilés</h3><div className="m3d-groupes">{[...profils].map(p => <span key={p} className="m3d-puce">{p} <em>{modele.barres.filter(b => nomSection(b.section) === p).length}</em></span>)}</div></>}
+      <div className="hint">Espace : rechercher une commande · Ctrl+G grille · Ctrl+B barre · Maj+B poutre · Ctrl+Maj+B poteau · Ctrl+T dalle · Ctrl+Entrée calcul · Échap : fin de commande.</div>
+    </>;
+  }
   else proprietes = <>
     <h3>Résultats</h3>
     {!res && <div className="hint">Lancez le calcul (bouton Calculer du ruban ou commande « calculer »).</div>}
@@ -658,64 +724,53 @@ export default function Modeleur3D() {
     </>}
   </>;
 
+  const TITRES = { projet: "Données du projet", grille: "Grille d'axes", generateur: "Générateur d'ossature", barres: "Barres", noeuds: "Nœuds et appuis", charges: "Charges", panneaux: "Panneaux de charge", combinaisons: "Combinaisons", reactions: "Réactions", optimisation: "Optimisation", fichier: "Fichier", resultats: "Résultats" };
+  const outilV = (ic, t, actif, fn) => <button type="button" className={`m3d-flot-btn${actif ? " actif" : ""}`} title={t} aria-label={t} aria-pressed={!!actif} onClick={fn}><Icone d={I[ic]} /></button>;
   return (
     <div className={`m3d${plein ? " plein" : ""}`} onKeyDown={onKey}>
-      <div className="m3d-ruban" role="toolbar" aria-label="Ruban d'outils">
-        <div className="m3d-bloc"><div className="m3d-bloc-boutons">
-          <Bouton icone="nouveau" texte="Nouveau" onClick={nouveau} /><Bouton icone="enregistrer" texte="Fichier" onClick={() => setService("fichier")} />
-          <Bouton icone="annuler" texte="Annuler" titre="Annuler (Ctrl+Z)" onClick={annuler} /><Bouton icone="retablir" texte="Rétablir" titre="Rétablir (Ctrl+Y)" onClick={retablir} />
-        </div><div className="m3d-bloc-titre">Projet</div></div>
-        <div className="m3d-bloc"><div className="m3d-bloc-boutons">
-          <Bouton icone="select" texte="Sélection" actif={outil === "select"} onClick={() => choisirOutil("select")} />
-          <div className="m3d-casrapide"><label htmlFor="m3d-type">Élément</label><select id="m3d-type" value={typeEl} onChange={e => choisirType(e.target.value)}>{Object.entries(ELEMENTS).map(([k, e]) => <option key={k} value={k}>{e.nom}</option>)}</select></div>
-          <Bouton icone="barre" texte="Dessiner" actif={outil === "barre"} titre="Dessine l'élément choisi : cliquez deux points de la grille ou tapez les coordonnées" onClick={() => choisirType(typeEl)} />
-          <Bouton icone="noeud" texte="Nœud" actif={outil === "noeud"} onClick={() => choisirOutil("noeud")} />
-          <Bouton icone="appui" texte="Appui" actif={outil === "appui"} onClick={() => choisirOutil("appui")} />
-          <Bouton icone="supprimer" texte="Supprimer" actif={outil === "supprimer"} titre="Supprime la sélection, sinon outil Supprimer" onClick={() => (sel.b.length || sel.n.length ? supprimer(sel.n, sel.b) : choisirOutil("supprimer"))} />
-        </div><div className="m3d-bloc-titre">Structure</div></div>
-        <div className="m3d-bloc"><div className="m3d-bloc-boutons">
-          <div className="m3d-casrapide"><label htmlFor="m3d-casr">Cas actif</label><select id="m3d-casr" value={casActif} onChange={e => setCasActif(e.target.value)}>{Object.keys(CAS).map(k => <option key={k}>{k}</option>)}</select></div>
-          <Bouton icone="panneau" texte="Panneau" actif={outil === "panneau"} titre="Panneau de charge : dalle, couverture ou bardage, avec sens porteur" onClick={() => outilPanneau()} />
-          <Bouton icone="charge" texte="Charge" actif={outil === "charge"} onClick={() => choisirOutil("charge")} />
-        </div><div className="m3d-bloc-titre">Charges</div></div>
-        <div className="m3d-bloc"><div className="m3d-bloc-boutons">
-          <Bouton icone="calcul" texte="Calculer" accent onClick={calculer} /><Bouton icone="optimiser" texte="Optimiser" onClick={lancerOptim} />
-        </div><div className="m3d-bloc-titre">Calcul</div></div>
-        <div className="m3d-bloc"><div className="m3d-bloc-boutons">
-          <Bouton icone="ajuster" texte="Ajuster" onClick={() => moteur.current?.vue(null, modele)} /><Bouton icone="iso" texte="3D" onClick={() => moteur.current?.vue("iso", modele)} />
-          <Bouton icone="face" texte="Face" onClick={() => moteur.current?.vue("face", modele)} /><Bouton icone="cote" texte="Côté" onClick={() => moteur.current?.vue("droite", modele)} />
-          <Bouton icone="dessus" texte="Dessus" onClick={() => moteur.current?.vue("dessus", modele)} />
-          <Bouton icone={rendu === "volume" ? "rendu" : "filaire"} texte={rendu === "volume" ? "Volumique" : "Filaire"} titre="Basculer entre rendu volumique et filaire" onClick={() => setRendu(r => (r === "volume" ? "filaire" : "volume"))} />
-          <Bouton icone="plein" texte={plein ? "Réduire" : "Plein écran"} onClick={() => setPlein(p => !p)} />
-        </div><div className="m3d-bloc-titre">Vue</div></div>
-      </div>
+      <header className="m3d-haut" role="toolbar" aria-label="Barre d'outils">
+        <div className="m3d-marque"><span className="m3d-logo" aria-hidden="true"><Icone d={I.iso} /></span><div><strong>Modeleur 3D</strong><small>{`${modele.noeuds.length} nœuds · ${modele.barres.length} barres`}</small></div></div>
+        <div className="m3d-haut-outils">
+          {outilV("nouveau", "Nouveau", false, nouveau)}{outilV("enregistrer", "Fichier", service === "fichier", () => setService("fichier"))}
+          {outilV("annuler", "Annuler (Ctrl+Z)", false, annuler)}{outilV("retablir", "Rétablir (Ctrl+Y)", false, retablir)}
+          <span className="m3d-sep" />
+          {Object.entries(STATIONS).filter(([k]) => k !== "toutes").map(([k, t]) => <button type="button" key={k} className={`m3d-station${station === k ? " actif" : ""}`} onClick={() => setStation(station === k ? "toutes" : k)}>{t}</button>)}
+        </div>
+        <div className="m3d-recherche">
+          <Icone d={I.recherche} />
+          <input ref={refRech} value={rech} placeholder="Cliquez ici ou appuyez sur Espace et tapez une commande…" aria-label="Rechercher une commande"
+            onChange={e => { setRech(e.target.value); setRechI(0); }}
+            onKeyDown={e => {
+              if (e.key === "ArrowDown") { e.preventDefault(); setRechI(i => Math.min(i + 1, trouvees.length - 1)); }
+              else if (e.key === "ArrowUp") { e.preventDefault(); setRechI(i => Math.max(i - 1, 0)); }
+              else if (e.key === "Enter" && trouvees[rechI]) { e.preventDefault(); lancer(trouvees[rechI]); }
+              else if (e.key === "Escape") { setRech(""); e.currentTarget.blur(); }
+            }} />
+          {trouvees.length > 0 && <ul className="m3d-suggestions" role="listbox">{trouvees.map((x, i) => <li key={x.id}><button type="button" className={i === rechI ? "actif" : ""} onMouseDown={e => { e.preventDefault(); lancer(x); }}>
+            <Icone d={I[x.ic] ?? I.barre} /><span>{x.nom}</span><small>{x.cat}</small>{x.rac && <kbd>{x.rac}</kbd>}</button></li>)}</ul>}
+        </div>
+        <div className="m3d-haut-droite">
+          <label htmlFor="m3d-casr" className="m3d-visuel-cache">Cas actif</label>
+          <select id="m3d-casr" className="m3d-cas-actif" value={casActif} onChange={e => setCasActif(e.target.value)} title="Cas de charge actif">{Object.entries(CAS).map(([k, c]) => <option key={k} value={k}>{`${k} — ${c.nom.split(" ")[0]}`}</option>)}</select>
+          <button type="button" className="m3d-calculer" onClick={calculer} title="Calcul linéaire (Ctrl+Entrée)"><Icone d={I.calcul} />Calculer</button>
+          {outilV("optimiser", "Optimiser les profilés", false, lancerOptim)}
+          {outilV("projet", "Données du projet", service === "projet", () => setService("projet"))}
+          {outilV("plein", plein ? "Réduire" : "Plein écran", plein, () => setPlein(p => !p))}
+        </div>
+      </header>
 
       <div className="m3d-espace">
-        <nav className="m3d-arbre" aria-label="Arborescence du projet">
-          <div className="m3d-volet-titre">Arborescence</div>
-          <ul>
-            {dossier("structure", "Structure", [
-              item("grille", "Grille d'axes", `${modele.grille?.x?.length ?? 0}×${modele.grille?.y?.length ?? 0}×${modele.grille?.z?.length ?? 0}`),
-              item("barres", "Barres", modele.barres.length),
-              ...Object.entries(ELEMENTS).map(([t, e]) => item(`type-${t}`, e.nom, modele.barres.filter(b => (b.type ?? "autre") === t).length || undefined, () => choisirType(t), 2)),
-              item("noeuds", "Nœuds et appuis", `${modele.noeuds.length} / ${nbAppuis}`),
-              item("generateur", "Générateur d'ossature (option)"),
-            ])}
-            {dossier("charges", "Charges", [
-              item("panneaux", "Panneaux (dalles, couverture, bardage)", modele.panneaux?.length || undefined),
-              ...Object.keys(CAS).map(k => item(`cas-${k}`, `Cas ${k} — ${CAS[k].nom.split(" ")[0]}`, nbCharges(k), () => { setCasActif(k); setService("charges"); })),
-              item("combinaisons", "Combinaisons", combinaisons(presents).length),
-            ])}
-            <li><button type="button" className="m3d-arbre-dossier m3d-arbre-calcul" onClick={calculer}><span className="m3d-chevron">▶</span>Calcul linéaire</button></li>
-            {dossier("resultats", "Résultats", [
-              item("res-taux", "Vérification acier", undefined, () => { setService("resultats"); setAffichage("taux"); }),
-              item("res-def", "Déformée", undefined, () => { setService("resultats"); setAffichage("deformee"); }),
-              item("res-ef", "Efforts internes", undefined, () => { setService("resultats"); setAffichage("My"); }),
-              item("reactions", "Réactions"),
-              item("optimisation", "Optimisation"),
-            ])}
-            {item("fichier", "Fichier", undefined, undefined, 0)}
-          </ul>
+        <nav className="m3d-saisie" aria-label="Panneau de saisie">
+          <div className="m3d-volet-titre">Panneau de saisie</div>
+          <div className="m3d-filtres">
+            <select aria-label="Station de travail" value={station} onChange={e => setStation(e.target.value)}>{Object.entries(STATIONS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+            <input aria-label="Filtrer les commandes" placeholder="Filtrer…" value={filtre} onChange={e => setFiltre(e.target.value)} />
+          </div>
+          {categoriesVues.map(c => <section key={c.id} className="m3d-cat">
+            <button type="button" className="m3d-cat-titre" aria-expanded={!replies[c.id]} onClick={() => setReplies(r => ({ ...r, [c.id]: !r[c.id] }))}><span className="m3d-chevron">{replies[c.id] ? "▸" : "▾"}</span>{c.nom}</button>
+            {!replies[c.id] && <ul>{c.cmds.map(x => <li key={x.id}><button type="button" className={`m3d-cmd${x.actif ? " actif" : ""}`} onClick={x.fn}>
+              <Icone d={I[x.ic] ?? I.barre} /><span>{x.nom}</span>{x.rac ? <kbd>{x.rac}</kbd> : x.n !== undefined ? <em>{x.n}</em> : null}</button></li>)}</ul>}
+          </section>)}
         </nav>
 
         <div className="m3d-centre">
@@ -728,6 +783,23 @@ export default function Modeleur3D() {
             {survol && (survol.type === "b" || survol.type === "n") && <div className="m3d-infobulle">{survol.type === "b"
               ? `B${survol.k + 1} · ${nomSection(modele.barres[survol.k]?.section)} · ${modele.barres[survol.k]?.groupe ?? ""}${resOk ? ` · ${fmt(res.verifs[survol.k]?.taux * 100, 0)} %` : ""}`
               : `N${survol.k + 1} (${f2(modele.noeuds[survol.k]?.x)} ; ${f2(modele.noeuds[survol.k]?.y)} ; ${f2(modele.noeuds[survol.k]?.z)}) · ${(APPUIS[modele.noeuds[survol.k]?.appui] ?? APPUIS.libre).nom}`}</div>}
+            <div className="m3d-flot m3d-flot-v" role="toolbar" aria-label="Outils de saisie" onPointerDown={e => e.stopPropagation()}>
+              {outilV("select", "Sélection (Échap)", outil === "select", () => choisirOutil("select"))}
+              {outilV(ICONE_TYPE[typeEl], `Dessiner : ${ELEMENTS[typeEl].nom}`, outil === "barre", () => choisirType(typeEl))}
+              {outilV("noeud", "Nœud", outil === "noeud", () => choisirOutil("noeud"))}
+              {outilV("appui", "Appui", outil === "appui", () => choisirOutil("appui"))}
+              {outilV("panneau", "Panneau de charge", outil === "panneau", () => outilPanneau())}
+              {outilV("charge", "Charge", outil === "charge", () => choisirOutil("charge"))}
+              {outilV("supprimer", "Supprimer (Suppr)", outil === "supprimer", () => (sel.b.length || sel.n.length ? supprimer(sel.n, sel.b) : choisirOutil("supprimer")))}
+            </div>
+            <div className="m3d-flot m3d-flot-h" role="toolbar" aria-label="Vue" onPointerDown={e => e.stopPropagation()}>
+              {outilV("ajuster", "Ajuster", false, () => moteur.current?.vue(null, modele))}{outilV("iso", "Vue 3D", false, () => moteur.current?.vue("iso", modele))}
+              {outilV("face", "Face", false, () => moteur.current?.vue("face", modele))}{outilV("cote", "Côté", false, () => moteur.current?.vue("droite", modele))}
+              {outilV("dessus", "Dessus", false, () => moteur.current?.vue("dessus", modele))}
+              <span className="m3d-sep" />
+              {outilV(rendu === "volume" ? "rendu" : "filaire", rendu === "volume" ? "Rendu volumique (basculer en filaire)" : "Rendu filaire (basculer en volumique)", false, () => setRendu(r => (r === "volume" ? "filaire" : "volume")))}
+              {outilV("image", "Image de la vue", false, capture)}
+            </div>
           </div>
           <div className="m3d-commande">
             <div className="m3d-journal" aria-live="polite">{journal.slice(-3).map((l, i) => <div key={i}>{l}</div>)}</div>
@@ -741,7 +813,7 @@ export default function Modeleur3D() {
         </div>
 
         <aside className="m3d-proprietes" aria-label="Propriétés">
-          <div className="m3d-volet-titre">Propriétés</div>
+          <div className="m3d-volet-titre">{TITRES[service] ?? "Propriétés"}{service !== "projet" && <button type="button" className="m3d-fermer" title="Données du projet" aria-label="Revenir aux données du projet" onClick={() => setService("projet")}>×</button>}</div>
           <div className="m3d-corps">{proprietes}</div>
         </aside>
       </div>

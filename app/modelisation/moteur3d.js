@@ -172,9 +172,10 @@ export class Moteur3D {
 
   // Clic dans le cube : renvoie le nom de la vue ou null
   cubeEn(x, y) {
-    const s = this.tCube, { W } = this.taille;
-    if (!(x > W - s - 8 && x < W - 8 && y > 8 && y < s + 8)) return null;
-    const ndc = new THREE.Vector2(((x - (W - s - 8)) / s) * 2 - 1, -((y - 8) / s) * 2 + 1);
+    // cube en bas à droite de la vue
+    const s = this.tCube, { W, H } = this.taille, y0 = H - s - 12;
+    if (!(x > W - s - 12 && x < W - 12 && y > y0 && y < H - 12)) return null;
+    const ndc = new THREE.Vector2(((x - (W - s - 12)) / s) * 2 - 1, -((y - y0) / s) * 2 + 1);
     const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, this.camCube);
     const h = rc.intersectObject(this.cube)[0];
     if (!h) return "cube";
@@ -207,7 +208,7 @@ export class Moteur3D {
       // cube de navigation (coin supérieur droit)
       const s = this.tCube, dir = new THREE.Vector3(); this.camera.getWorldDirection(dir);
       this.camCube.position.copy(dir.multiplyScalar(-6)); this.camCube.quaternion.copy(this.camera.quaternion);
-      r.clearDepth(); r.setScissorTest(true); r.setScissor(W - s - 8, H - s - 8, s, s); r.setViewport(W - s - 8, H - s - 8, s, s);
+      r.clearDepth(); r.setScissorTest(true); r.setScissor(W - s - 12, 12, s, s); r.setViewport(W - s - 12, 12, s, s);
       r.render(this.sceneCube, this.camCube); r.setScissorTest(false);
     });
   }

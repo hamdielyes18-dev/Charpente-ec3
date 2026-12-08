@@ -18,8 +18,11 @@ function effets(L, EI, gk, charges) {
   return { M: max(r.M), V: max(r.V), D: max(r.D), r };
 }
 
-test("bibliothèque : 102 profilés dans l'ordre IPE, HEA, HEB, HEM, UPN", () => {
-  assert.equal(PROFILS.length, 102);
+test("bibliothèque : 108 profilés (IPE 80 à 600, HE 100 à 1000) dans l'ordre IPE, HEA, HEB, HEM, UPN", () => {
+  assert.equal(PROFILS.length, 108);
+  for (const n of ["IPE 80", "IPE 550", "IPE 600", "HEA 1000", "HEB 1000", "HEM 1000"]) assert.ok(profil(n), n);
+  // cohérence des valeurs ajoutées : W_el = I/(h/2), W_pl / W_el ≈ 1,10 à 1,20
+  for (const n of ["IPE 550", "IPE 600", "HEA 1000", "HEB 1000", "HEM 1000"]) { const p = profil(n), r = p.Wpl / (p.Iy / (p.h / 20)); assert.ok(r > 1.08 && r < 1.2, `${n} ${r}`); }
   const familles = [...new Set(PROFILS.map(p => p.t === "UPN" ? "UPN" : p.n.split(" ")[0]))];
   assert.deepEqual(familles, ["IPE", "HEA", "HEB", "HEM", "UPN"]);
   assert.equal(profil("HEA 100").Iy, 349.2);   // contrôle du cahier des charges
