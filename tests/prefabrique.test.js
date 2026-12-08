@@ -86,3 +86,59 @@ test("levage : effort par ancre, ancres porteuses et décoffrage", () => {
   proche(p.F, 20 * 1.15 / 4, 1e-12);
   assert.ok(calculerLevage({ poids: 20, engin: "grue", n: 2, beta: 80 }).erreur);
 });
+
+import { calculerPoutrePrecontrainte, couches, proprietes, TORONS, EP } from "../lib/prefa/poutrePrecontrainte.js";
+import { calculerPoteauPrefa } from "../lib/prefa/poteauPrefa.js";
+
+const POUTRE = { section: { forme: "Ti", h: 650, bw: 250, bi: 500, hi: 200 }, L: 9, g2: 20, q: 10, psi1: 0.5, psi2: 0.3, toron: "T125", n: 10, ap: 70,
+  nGaines: 4, nSup: 2, aSup: 50, sigmaP0: 1400, fck: 50, fcki: 35, RH: 70, exposition: "XC1", relachement: "progressif", As: 0, phiW: 8, sW: 150 };
+
+test("poutre précontrainte : propriétés de section (T renversé)", () => {
+  const p = proprietes(couches(POUTRE.section));
+  assert.equal(p.A, 250 * 450 + 500 * 200);
+  const yG = (250 * 450 * 225 + 500 * 200 * 550) / p.A;
+  assert.ok(Math.abs(p.yG - yG) < 1e-9);
+  const I = 250 * 450 ** 3 / 12 + 250 * 450 * (225 - yG) ** 2 + 500 * 200 ** 3 / 12 + 500 * 200 * (550 - yG) ** 2;
+  assert.ok(Math.abs(p.I / I - 1) < 1e-12);
+  const r = proprietes(couches({ forme: "rect", h: 600, b: 300 }));
+  assert.ok(Math.abs(r.Wsup - 300 * 600 ** 2 / 6) < 1e-6);
+});
+
+test("poutre précontrainte : exemple par défaut, pertes, contraintes et équilibre ELU", () => {
+  const r = calculerPoutrePrecontrainte(POUTRE);
+  assert.ok(!r.erreur, r.erreur);
+  assert.ok(r.ok, `taux max ${r.tauxMax}`);
+  // tension après relâchement < tension initiale ; pertes totales plausibles (10 à 30 %)
+  assert.ok(r.pertes > 0.10 && r.pertes < 0.30, `pertes ${r.pertes}`);
+  assert.ok(r.Pinf < r.Pm0);
+  // plus de torons gainés → moins de compression en fibre inférieure à l'about
+  const g0 = calculerPoutrePrecontrainte({ ...POUTRE, nGaines: 0 }).verifs.find(v => v.cle === "relInfA").sol;
+  const g4 = r.verifs.find(v => v.cle === "relInfA").sol;
+  assert.ok(g4 < g0);
+  // MRd croît avec le nombre de torons
+  const m = k => calculerPoutrePrecontrainte({ ...POUTRE, n: k }).verifs.find(v => v.cle === "M").res;
+  assert.ok(m(12) > m(10));
+  // tension maximale §5.10.2.1 : min(0,8·1860 ; 0,9·1640) = 1476 MPa
+  assert.equal(r.verifs.find(v => v.cle === "sp0").res, 1476);
+  // section sans précontrainte en dessous du centre de gravité : refus
+  assert.ok(calculerPoutrePrecontrainte({ ...POUTRE, ap: 600, nSup: 0 }).erreur);
+});
+
+test("poteau préfabriqué : précontrainte ajoutée à N_Ed, levage et encuvement", () => {
+  const base = { b: 450, h: 450, L: 6, pied: "encastre", tete: "libre", NEd: 500, MyPied: 100, VEd: 20, fck: 40, c: 30, phiL: 20, phiT: 8, phiEf: 2,
+    toron: "T125", nT: 0, sigmaPinf: 1100, fcki: 25, psiDyn: 1.3, fut: true, lEnc: 600 };
+  const r = calculerPoteauPrefa(base);
+  assert.ok(!r.erreur, r.erreur);
+  assert.equal(r.P, 0);
+  const rp = calculerPoteauPrefa({ ...base, nT: 4 });
+  assert.ok(Math.abs(rp.P - 4 * TORONS.T125.Ap * 1100 / 1000) < 1e-9);
+  // encuvement : F1 = (M + 0,9·V·l)/(0,8·l), F2 = F1 − V, l ≥ 1,2·h
+  const l = 0.6, F1 = (100 + 0.9 * 20 * l) / (0.8 * l);
+  assert.ok(Math.abs(r.enc.F1 - F1) < 1e-9 && Math.abs(r.enc.F2 - (F1 - 20)) < 1e-9);
+  assert.equal(r.verifs.find(v => v.cle === "enc").taux, 540 / 600);
+  // levage : M = ψ·0,0214·q·L²
+  const q = 25 * 0.45 * 0.45;
+  assert.ok(Math.abs(r.lev.Mlev - 1.3 * 0.0214 * q * 36) < 1e-9);
+  // la précontrainte réduit la traction au levage
+  assert.ok(rp.lev.sigLev > r.lev.sigLev);
+});

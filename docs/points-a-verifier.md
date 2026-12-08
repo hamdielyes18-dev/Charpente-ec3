@@ -128,6 +128,8 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Prédalle : β = 1, σ<sub>n</sub> = 0 à l'interface ; phase provisoire à justifier par le fabricant | À vérifier |
 | KP1 : longueurs GP et prédimensionnement des dalles alvéolées repris de la documentation commerciale ; poids propres KP1 indicatifs (non publiés) | À vérifier |
 | SEAC : portées maximales de gamme (sans tableau par charge) ; Avis Techniques non consultés (documents sur demande) | À vérifier |
+| Poutre précontrainte : pertes différées à mi-travée par l'éq. 5.46 avec fluage à 70 ans ; tension après relâchement calculée à mi-travée (poids propre) ; torons gainés seulement aux abouts, sans vérification de la zone de transfert ni de l'éclatement ; flèche par module effectif simplifié ; tranchant sans prise en compte de la réduction de précontrainte sur l_pt | À vérifier |
+| Poteau préfabriqué : précontrainte centrée ajoutée à N_Ed, torons négligés comme armatures ; levage à plat sur deux points à 0,207·L avec ψ = 1,3 ; encuvement : seules la profondeur et les efforts F1 / F2 sont donnés (fût, clavetage et parois non dimensionnés) ; corbeaux non calculés | À vérifier |
 | Prémur : béton frais hydrostatique × 1,5 ; raidisseurs calculés sur l'acier des diagonales (ancrages non vérifiés) ; compression par la méthode du béton non armé (prudent) | À vérifier |
 | Appuis §10.9.5 : valeurs recommandées des tableaux 10.2 à 10.5, à confirmer avec l'annexe nationale | À vérifier |
 | Levage : coefficients dynamiques et adhérences au moule indicatifs (CEN/TR 15728) ; 2 ancres porteuses sans palonnier | À vérifier |
