@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmt } from "../../lib/format.js";
 import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, troncons, ELEMENTS, SECTIONS_MODELE as SECTIONS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
 import { TYPES_PANNEAU, panneau, avecPanneaux, appuisPanneau, geometriePanneau } from "../../lib/modele3d/panneaux.js";
+import { transformer, translation, rotation, planMiroir, fusionnerNoeuds, prolonger, inverser, plusProches, noeudsDeSelection } from "../../lib/modele3d/edition.js";
 import { Moteur3D, couleurTaux } from "./moteur3d.js";
 import { useVue3D } from "../vue3d-donnees.js";
 
@@ -22,6 +23,8 @@ const cloner = m => JSON.parse(JSON.stringify(m));
 const nomSection = s => (typeof s === "string" ? s : `Rect. ${s?.b} × ${s?.h}`);
 const CAS_VIDES = () => ({ G: { nodales: [], reparties: [] }, Q: { nodales: [], reparties: [] }, S: { nodales: [], reparties: [] }, W: { nodales: [], reparties: [] } });
 const SERVICES_RES = ["resultats", "reactions", "optimisation", "combinaisons"];
+const OUTILS_EDIT = ["deplacer", "copier", "miroir", "rotation", "prolonger"];
+const NOMS_ACC = { milieu: "Milieu de barre", tiers: "Tiers de barre", quart: "Quart de barre", intersection: "Intersection de barres", proche: "Sur la barre", ortho: "Ortho" };
 
 // Icônes du ruban (trait 1,6, 24 × 24)
 const I = {
@@ -52,6 +55,15 @@ const I = {
   plein: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z",
   calcul: "M5 3h14v18H5zM8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h8",
   optimiser: "M4 20h16M6 16l4-6 3 3 5-8M15 5h3v3",
+  deplacer: "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3",
+  copier: "M9 9h11v11H9zM5 15H4V4h11v1",
+  miroir: "M12 2v20M9 6L3 18h6zM15 6l6 12h-6z",
+  rotation: "M20 12a8 8 0 11-2.3-5.7M20 4v4h-4M12 12h.01",
+  prolonger: "M3 18l9-9M15 6l1.5-1.5M20 2v20",
+  fusionner: "M4 5l7 7-7 7M20 5l-7 7 7 7",
+  inverser: "M4 8h14l-3-3M20 16H6l3 3",
+  aimant: "M6 3v9a6 6 0 0012 0V3h-4v9a2 2 0 01-4 0V3zM6 7h4M14 7h4",
+  ortho: "M5 3v16h16M5 19l5-5",
 };
 const Icone = ({ d }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const lireNb = s => +String(s).replace(",", ".");
@@ -93,6 +105,10 @@ export default function Modeleur3D() {
   const [F, setF] = useState({ x: "0", y: "0", z: "-20" });
   const [nDiv, setNDiv] = useState("2");
   const [copie, setCopie] = useState({ dx: "0", dy: "0", dz: "4", n: "1" });
+  // accrochage (options de saisie) et paramètres des outils de modification
+  const [acc, setAcc] = useState({ actif: true, noeud: true, grille: true, milieu: true, division: true, intersection: true, proche: false, ortho: false });
+  const [edit, setEdit] = useState({ copies: "1", angle: "90", axe: "Z", copiesRot: "0", garder: true });
+  const [prolA, setProlA] = useState(null);
   const [gen, setGen] = useState({ poteau: "HEB 200", poutreX: "IPE 300", poutreY: "IPE 240", g: "3", q: "2.5", s: "0.45", w: "0.6" });
 
   useVue3D("modele-3d", { nb: modele.barres.length });
@@ -132,7 +148,6 @@ export default function Modeleur3D() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modeleAff, res, affichage, combo, echelle, casActif, niveau, rendu, selPan]);
   useEffect(() => { const E = moteur.current; if (E?.o) { E.o = { ...E.o, sel }; E.majSelection(sel, survol); } }, [sel, survol]);
-  useEffect(() => { const E = moteur.current; if (E?.o) { E.o = { ...E.o, survol, depart, outil }; E.majAide({ survol, depart, outil, modele }); } }, [survol, depart, outil, modele]);
   useEffect(() => { const t = setTimeout(() => moteur.current?.redimensionner(), 40); return () => clearTimeout(t); }, [plein]);
 
   const pointsGrille = useMemo(() => {
@@ -143,29 +158,66 @@ export default function Modeleur3D() {
 
   // ---------- recherche sous le curseur ----------
   const distSeg = (P, A, B) => { const dx = B.X - A.X, dy = B.Y - A.Y, l2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((P.X - A.X) * dx + (P.Y - A.Y) * dy) / l2)); return Math.hypot(P.X - A.X - t * dx, P.Y - A.Y - t * dy); };
+  // intersections de barres (hors nœuds existants) : points d'accrochage
+  const intersections = useMemo(() => {
+    const N = modele.noeuds, B = modele.barres, pts = [];
+    if (B.length > 600) return pts;
+    for (let a = 0; a < B.length; a++) for (let c = a + 1; c < B.length; c++) {
+      const u = B[a], v = B[c]; if (u.i === v.i || u.i === v.j || u.j === v.i || u.j === v.j) continue;
+      const r = plusProches(N[u.i], N[u.j], N[v.i], N[v.j]);
+      if (!r || r.d > 1e-4 || r.s < -1e-9 || r.s > 1 + 1e-9 || r.t < -1e-9 || r.t > 1 + 1e-9) continue;
+      const p = { x: +r.P.x.toFixed(6), y: +r.P.y.toFixed(6), z: +r.P.z.toFixed(6) };
+      if (!N.some(n => Math.hypot(n.x - p.x, n.y - p.y, n.z - p.z) < 1e-4) && !pts.some(q => Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 1e-4)) pts.push(p);
+    }
+    return pts;
+  }, [modele.noeuds, modele.barres]);
   const chercher = (m, types) => {
     const E = moteur.current; if (!E) return null;
+    const A = acc.actif ? acc : {};
     let best = null;
-    if (types.includes("n")) modele.noeuds.forEach((n, k) => { const q = E.ecran(n), d = Math.hypot(q.X - m.X, q.Y - m.Y); if (d < 10 && (!best || d < best.d)) best = { type: "n", k, d }; });
+    const essai = (p, rayon, accroche) => { const q = E.ecran(p), d = Math.hypot(q.X - m.X, q.Y - m.Y); if (q.devant !== false && d < rayon && (!best || d < best.d)) best = { type: "p", p, d, accroche }; };
+    if (types.includes("n") && (A.noeud || !types.includes("p"))) modele.noeuds.forEach((n, k) => { const q = E.ecran(n), d = Math.hypot(q.X - m.X, q.Y - m.Y); if (d < 10 && (!best || d < best.d)) best = { type: "n", k, d }; });
     if (best) return best;
     if (types.includes("b")) {
       if (rendu === "volume") { const k = E.rayon(m.X, m.Y); if (k !== null) return { type: "b", k, d: 0 }; }
       modele.barres.forEach((b, k) => { const d = distSeg(m, E.ecran(modele.noeuds[b.i]), E.ecran(modele.noeuds[b.j])); if (d < 7 && (!best || d < best.d)) best = { type: "b", k, d }; });
     }
+    if (best || !types.includes("p")) return best;
+    // intersections de barres, puis milieu et divisions (tiers, quarts) : le nœud créé ne coupe pas la barre
+    if (A.intersection) intersections.forEach(p => essai(p, 12, "intersection"));
     if (best) return best;
-    // accrochage sur les barres : milieu, tiers, quarts (le nœud créé ne coupe pas la barre)
-    if (types.includes("p")) modele.barres.forEach(b => {
-      const A = modele.noeuds[b.i], B = modele.noeuds[b.j];
+    if (A.milieu || A.division) modele.barres.forEach(b => {
+      const P = modele.noeuds[b.i], Q = modele.noeuds[b.j];
       for (const [t, nom] of [[1 / 2, "milieu"], [1 / 3, "tiers"], [2 / 3, "tiers"], [1 / 4, "quart"], [3 / 4, "quart"]]) {
-        const p = { x: A.x + t * (B.x - A.x), y: A.y + t * (B.y - A.y), z: A.z + t * (B.z - A.z) }, q = E.ecran(p), d = Math.hypot(q.X - m.X, q.Y - m.Y);
-        if (d < 12 && (!best || d < best.d)) best = { type: "p", p, d, accroche: nom };
+        if (nom === "milieu" ? !A.milieu : !A.division) continue;
+        essai({ x: P.x + t * (Q.x - P.x), y: P.y + t * (Q.y - P.y), z: P.z + t * (Q.z - P.z) }, 12, nom);
       }
     });
     if (best) return best;
-    if (types.includes("p")) pointsGrille.forEach(p => { const q = E.ecran(p), d = Math.hypot(q.X - m.X, q.Y - m.Y); if (d < 15 && (!best || d < best.d)) best = { type: "p", p, d }; });
+    if (A.grille) pointsGrille.forEach(p => essai(p, 15, undefined));
+    if (best) return best;
+    // point quelconque sur une barre (au centimètre)
+    if (A.proche) modele.barres.forEach(b => {
+      const P = modele.noeuds[b.i], Q = modele.noeuds[b.j], L = Math.hypot(Q.x - P.x, Q.y - P.y, Q.z - P.z);
+      if (distSeg(m, E.ecran(P), E.ecran(Q)) > 8 || L < 1e-6) return;
+      const en = t => ({ x: P.x + t * (Q.x - P.x), y: P.y + t * (Q.y - P.y), z: P.z + t * (Q.z - P.z) });
+      const dist = t => { const q = E.ecran(en(t)); return Math.hypot(q.X - m.X, q.Y - m.Y); };
+      let lo = 0, hi = 1;
+      for (let it = 0; it < 40; it++) { const a1 = lo + (hi - lo) / 3, a2 = hi - (hi - lo) / 3; if (dist(a1) < dist(a2)) hi = a2; else lo = a1; }
+      const t = Math.round((lo + hi) / 2 * L * 100) / (L * 100);
+      if (t > 0 && t < 1) essai(en(t), 9, "proche");
+    });
     return best;
   };
-  const typesOutil = { panneau: ["n", "p"], select: ["n", "b"], barre: ["n", "p"], noeud: ["n", "p"], appui: ["n"], charge: ["n", "b"], supprimer: ["n", "b"] };
+  // mode orthogonal : à partir du point de départ, le point est ramené sur l'axe global dominant
+  const chercherPt = (m, types) => {
+    const h = chercher(m, types);
+    if (!acc.ortho || !depart || !h || h.type === "b") return h;
+    const p = h.type === "n" ? modele.noeuds[h.k] : h.p, d = ["x", "y", "z"].map(c => p[c] - depart[c]), i = d.map(Math.abs).indexOf(Math.max(...d.map(Math.abs)));
+    const q = { ...depart }; q["xyz"[i]] = p["xyz"[i]];
+    return { type: "p", p: q, d: h.d, accroche: "ortho" };
+  };
+  const typesOutil = { deplacer: ["n", "p"], copier: ["n", "p"], miroir: ["n", "p"], rotation: ["n", "p"], prolonger: ["b"], panneau: ["n", "p"], select: ["n", "b"], barre: ["n", "p"], noeud: ["n", "p"], appui: ["n"], charge: ["n", "b"], supprimer: ["n", "b"] };
 
   // ---------- édition ----------
   const indexNoeud = (m, p) => {
@@ -262,11 +314,14 @@ export default function Modeleur3D() {
   const pos = e => { const r = vueRef.current.getBoundingClientRect(); return { X: e.clientX - r.left, Y: e.clientY - r.top }; };
   const allerResultats = () => SERVICES_RES.includes(service) && res && !res.erreur;
   const onDown = e => {
+    // la vue garde le focus clavier (raccourcis), même si l'orbite empêche le comportement par défaut
+    if (document.activeElement !== vueRef.current && !vueRef.current.contains(document.activeElement)) vueRef.current.focus({ preventScroll: true });
     if (e.button !== 0) return;
     const m = pos(e), E = moteur.current;
     const c = E?.cubeEn(m.X, m.Y);
     if (c) { if (c !== "cube") E.vue(c, modele); return; }
-    const h = chercher(m, typesOutil[outil]);
+    const h = chercherPt(m, typesOutil[outil]);
+    if (OUTILS_EDIT.includes(outil)) { editerClic(h); return; }
     if (outil === "select") {
       const add = e.ctrlKey || e.metaKey || e.shiftKey;
       if (!h) { glisse.current = { m, add }; setRect({ x0: m.X, y0: m.Y, x1: m.X, y1: m.Y }); return; }
@@ -296,8 +351,8 @@ export default function Modeleur3D() {
     if (glisse.current) { setRect(r => (r ? { ...r, x1: m.X, y1: m.Y } : r)); return; }
     if (e.buttons & 6) return;            // orbite ou déplacement en cours
     if (moteur.current?.cubeEn(m.X, m.Y)) { setSurvol(null); return; }
-    const h = chercher(m, typesOutil[outil]);
-    setSurvol(s => { const n = h ? { type: h.type, k: h.k, p: h.p } : null; return JSON.stringify(n) === JSON.stringify(s) ? s : n; });
+    const h = chercherPt(m, typesOutil[outil]);
+    setSurvol(s => { const n = h ? { type: h.type, k: h.k, p: h.p, accroche: h.accroche } : null; return JSON.stringify(n) === JSON.stringify(s) ? s : n; });
   };
   const onUp = () => {
     const g = glisse.current; glisse.current = null;
@@ -317,7 +372,7 @@ export default function Modeleur3D() {
   };
   const onKey = e => {
     const dansChamp = ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) && e.target !== refCmd.current;
-    if (e.key === "Escape") { setRech(""); setPtsPan([]); setDepart(null); setRect(null); setSel({ n: [], b: [] }); if (outil !== "select") { setOutil("select"); dire("Commande terminée."); } return; }
+    if (e.key === "Escape") { setRech(""); setPtsPan([]); setProlA(null); setDepart(null); setRect(null); setSel({ n: [], b: [] }); if (outil !== "select") { setOutil("select"); dire("Commande terminée."); } return; }
     if (dansChamp) return;
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.key === " " && e.target !== refCmd.current) { e.preventDefault(); refRech.current?.focus(); return; }
@@ -326,6 +381,11 @@ export default function Modeleur3D() {
     if (!ctrl && e.shiftKey && k === "b" && e.target !== refCmd.current) { e.preventDefault(); choisirType("poutre"); return; }
     if (ctrl && k === "g") { e.preventDefault(); setService("grille"); return; }
     if (ctrl && k === "t") { e.preventDefault(); outilPanneau("dalle"); return; }
+    if (ctrl && k === "a" && e.target !== refCmd.current) { e.preventDefault(); setSel({ n: modele.noeuds.map((_, i) => i), b: modele.barres.map((_, i) => i) }); dire(`Tout sélectionné : ${modele.barres.length} barre(s), ${modele.noeuds.length} nœud(s).`); return; }
+    if (ctrl && k === "m") { e.preventDefault(); outilEdition("deplacer"); return; }
+    if (ctrl && k === "d") { e.preventDefault(); outilEdition("copier"); return; }
+    if (e.key === "F3") { e.preventDefault(); setAcc(a => ({ ...a, actif: !a.actif })); dire(`Accrochage ${acc.actif ? "désactivé" : "activé"} (F3).`); return; }
+    if (e.key === "F8") { e.preventDefault(); setAcc(a => ({ ...a, ortho: !a.ortho })); dire(`Mode orthogonal ${acc.ortho ? "désactivé" : "activé"} (F8).`); return; }
     if (ctrl && e.key === "Enter") { e.preventDefault(); calculer(); return; }
     if (e.key === "Delete" && (sel.n.length || sel.b.length) && !(e.target === refCmd.current && cmd)) { e.preventDefault(); supprimer(sel.n, sel.b); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); annuler(); }
@@ -336,11 +396,18 @@ export default function Modeleur3D() {
   const invite = outil === "barre" ? (depart ? "Point final (x ; y ; z, ou @dx ; dy ; dz relatif) — Échap pour terminer :" : (typeEl === "poteau" ? "Poteau : cliquez un point de la grille (descend au niveau inférieur) ou tapez le pied (x ; y ; z) :" : `${ELEMENTS[typeEl].nom} : point de départ (x ; y ; z) :`))
     : outil === "noeud" ? "Position du nœud (x ; y ; z) :" : outil === "appui" ? `Cliquez les nœuds à munir d'un appui « ${APPUIS[appuiT].nom} » :`
       : outil === "charge" ? `Cas ${casActif} : cliquez une barre (charge répartie) ou un nœud (force) :` : outil === "supprimer" ? "Cliquez l'élément à supprimer :"
+        : outil === "deplacer" || outil === "copier" ? (depart ? "Point de destination (x ; y ; z, ou @dx ; dy ; dz) :" : `${outil === "copier" ? "Copier" : "Déplacer"} : point de base (clic ou x ; y ; z), ou vecteur @dx ; dy ; dz :`)
+        : outil === "miroir" ? `Miroir : ${depart ? "second" : "premier"} point de la ligne de symétrie :` : outil === "rotation" ? `Rotation de ${edit.angle}° autour de ${edit.axe} : centre (x ; y ; z), ou un nombre pour changer l'angle :`
+        : outil === "prolonger" ? (prolA === null ? "Cliquez la barre à prolonger :" : "Cliquez la barre limite :")
         : outil === "panneau" ? `${TYPES_PANNEAU[typePan].nom} : ${ptsPan.length ? "point suivant" : "premier coin"} (clic ou x ; y ; z) — Échap pour annuler :`
         : "Commande (dalle, couverture, bardage, poteau, poutre, solive, panne, lisse, arbaletrier, contreventement, treillis, noeud, appui, charge, calculer, optimiser) :";
   const executer = () => {
     const t = cmd.trim(); setCmd(""); if (!t) return;
     dire(`> ${t}`);
+    const motsEdit = { deplacer: "deplacer", déplacer: "deplacer", copier: "copier", copie: "copier", miroir: "miroir", symetrie: "miroir", symétrie: "miroir", rotation: "rotation", tourner: "rotation", prolonger: "prolonger" };
+    if (motsEdit[t.toLowerCase()]) { outilEdition(motsEdit[t.toLowerCase()]); return; }
+    if (t.toLowerCase() === "fusionner") { fusionner(); return; }
+    if (outil === "rotation" && /^-?[\d.,]+$/.test(t)) { setEdit(x => ({ ...x, angle: t })); dire(`Angle de rotation : ${t}°.`); return; }
     const mots = { barre: "barre", noeud: "noeud", nœud: "noeud", appui: "appui", charge: "charge", supprimer: "supprimer", selection: "select", sélection: "select" };
     const k = t.toLowerCase();
     if (mots[k]) { choisirOutil(mots[k]); return; }
@@ -353,6 +420,8 @@ export default function Modeleur3D() {
     const rel = t.startsWith("@"), v = t.replace("@", "").split(/[;\s]+/).filter(Boolean).map(lireNb);
     if (v.length !== 3 || !v.every(Number.isFinite)) { dire("Saisie non reconnue : trois coordonnées attendues, par exemple 6 ; 0 ; 4 ou @0 ; 0 ; 4."); return; }
     const base = rel ? (depart ?? { x: 0, y: 0, z: 0 }) : { x: 0, y: 0, z: 0 }, p = { x: base.x + v[0], y: base.y + v[1], z: base.z + v[2] };
+    if (["deplacer", "copier"].includes(outil) && rel && !depart) { const n = outil === "copier" ? nbCopies(edit.copies, 1) : 0; appliquerEdition(translation(p), n, `${outil === "copier" ? `Copie (${n} fois)` : "Déplacement"} de (${v.map(f2).join(" ; ")}) m`); return; }
+    if (["deplacer", "copier", "miroir", "rotation"].includes(outil)) { editerPoint(p); return; }
     if (outil === "panneau") { pointPanneau(p); return; }
     if (outil === "noeud") { setModele(mm => { indexNoeud(mm, p); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
     if (outil !== "barre") setOutil("barre");
@@ -405,6 +474,68 @@ export default function Modeleur3D() {
     });
     dire(`Copie de ${sel.b.length} barre(s), ${n} fois, translation (${d.map(f2).join(" ; ")}) m.`);
   };
+  // ---------- modification : déplacer, copier, miroir, rotation, prolonger ----------
+  const NOMS_EDIT = { deplacer: "Déplacer", copier: "Copier", miroir: "Miroir", rotation: "Rotation", prolonger: "Prolonger" };
+  const aSel = sel.n.length + sel.b.length > 0;
+  const outilEdition = o => {
+    setService("modifier"); setDepart(null); setProlA(null);
+    if (o === "prolonger") { setOutil(o); dire("Prolonger : cliquez la barre à prolonger (côté de l'extrémité à déplacer), puis la barre limite."); return; }
+    if (!aSel) { setOutil("select"); dire(`${NOMS_EDIT[o]} : sélectionnez d'abord les barres ou nœuds (clic, Ctrl + clic ou fenêtre), puis relancez la commande.`); return; }
+    setOutil(o);
+    dire(o === "rotation" ? `Rotation de ${edit.angle}° autour de ${edit.axe} : cliquez le centre (ou tapez x ; y ; z).`
+      : o === "miroir" ? "Miroir : cliquez deux points de la ligne de symétrie (plan vertical contenant cette ligne ; deux points à la verticale : plan horizontal)."
+        : `${NOMS_EDIT[o]} : cliquez le point de base, puis le point de destination (ou tapez @dx ; dy ; dz).`);
+  };
+  const appliquerEdition = (f, copies, quoi) => {
+    const r = transformer(modele, sel, f, { copies });
+    setModele(r.modele); setSel(r.sel); setDepart(null); setOutil("select"); setSurvol(null);
+    const { noeuds, barres, panneaux } = r.nb;
+    dire(copies ? `${quoi} : ${barres} barre(s), ${noeuds} nœud(s)${panneaux ? `, ${panneaux} panneau(x)` : ""} créés.` : `${quoi} : ${barres} barre(s), ${noeuds} nœud(s)${panneaux ? `, ${panneaux} panneau(x)` : ""} ; nœuds confondus fusionnés.`);
+  };
+  const nbCopies = (v, min) => Math.min(Math.max(Math.round(lireNb(v)) || 0, min), 50);
+  const editerPoint = p => {
+    if (outil === "rotation") {
+      const a = lireNb(edit.angle); if (!Number.isFinite(a) || !a) { dire("Angle de rotation invalide."); return; }
+      const n = nbCopies(edit.copiesRot, 0);
+      appliquerEdition(rotation(p, a, edit.axe), n, n ? `Rotation-copie (${n} × ${f2(a)}° autour de ${edit.axe})` : `Rotation de ${f2(a)}° autour de ${edit.axe}`); return;
+    }
+    if (!depart) { setDepart({ x: p.x, y: p.y, z: p.z }); dire(outil === "miroir" ? "Miroir : second point de la ligne de symétrie." : "Point de destination (clic, ou @dx ; dy ; dz) :"); return; }
+    if (outil === "miroir") {
+      if (Math.hypot(p.x - depart.x, p.y - depart.y, p.z - depart.z) < 1e-6) return;
+      appliquerEdition(planMiroir(depart, p), edit.garder ? 1 : 0, edit.garder ? "Miroir avec copie" : "Miroir"); return;
+    }
+    const d = { x: p.x - depart.x, y: p.y - depart.y, z: p.z - depart.z };
+    if (Math.hypot(d.x, d.y, d.z) < 1e-9) return;
+    const n = outil === "copier" ? nbCopies(edit.copies, 1) : 0;
+    appliquerEdition(translation(d), n, `${outil === "copier" ? `Copie (${n} fois)` : "Déplacement"} de (${f2(d.x)} ; ${f2(d.y)} ; ${f2(d.z)}) m`);
+  };
+  const editerClic = h => {
+    if (outil === "prolonger") {
+      if (h?.type !== "b") return;
+      if (prolA === null) { setProlA(h.k); setSel({ n: [], b: [h.k] }); dire(`B${h.k + 1} : cliquez maintenant la barre limite.`); return; }
+      const r = prolonger(modele, prolA, h.k);
+      if (r.erreur) { dire(`Prolonger : ${r.erreur}`); setProlA(null); setSel({ n: [], b: [] }); return; }
+      setModele(r.modele); setProlA(null); setSel({ n: [], b: [] }); dire(`B${prolA + 1} prolongée jusqu'en (${f2(r.point.x)} ; ${f2(r.point.y)} ; ${f2(r.point.z)}). Cliquez une autre barre à prolonger, ou Échap.`); return;
+    }
+    if (!h) return;
+    editerPoint(h.type === "n" ? modele.noeuds[h.k] : h.p);
+  };
+  const fusionner = () => { const r = fusionnerNoeuds(modele); if (!r.fusionnes && !r.supprimees) { dire("Aucun nœud confondu."); return; } setModele(r.modele); setSel({ n: [], b: [] }); dire(`${r.fusionnes} nœud(s) fusionné(s), ${r.supprimees} barre(s) nulle(s) ou en double supprimée(s).`); };
+  const inverserSel = () => { if (!sel.b.length) { dire("Inverser : sélectionnez des barres."); return; } setModele(m => inverser(m, sel.b)); dire(`Sens inversé pour ${sel.b.length} barre(s) (rotules échangées).`); };
+  // aperçu des éléments déplacés, copiés ou symétrisés à la position du curseur
+  const pointSurvol = survol ? (survol.type === "n" ? modele.noeuds[survol.k] : survol.p) : null;
+  const apercu = useMemo(() => {
+    if (!pointSurvol || !depart || !["deplacer", "copier", "miroir"].includes(outil) || !sel.b.length) return null;
+    const f = outil === "miroir" ? (Math.hypot(pointSurvol.x - depart.x, pointSurvol.y - depart.y) < 1e-6 && Math.abs(pointSurvol.z - depart.z) < 1e-6 ? null : planMiroir(depart, pointSurvol))
+      : translation({ x: pointSurvol.x - depart.x, y: pointSurvol.y - depart.y, z: pointSurvol.z - depart.z });
+    if (!f) return null;
+    const n = outil === "copier" ? nbCopies(edit.copies, 1) : 1, seg = [];
+    for (const k of sel.b.slice(0, 400)) { let A = modele.noeuds[modele.barres[k].i], B = modele.noeuds[modele.barres[k].j]; for (let r = 0; r < n; r++) { A = f(A); B = f(B); seg.push([A, B]); } }
+    return seg;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pointSurvol?.x, pointSurvol?.y, pointSurvol?.z, depart, outil, sel, modele, edit.copies]);
+  useEffect(() => { const E = moteur.current; if (E?.o) { E.o = { ...E.o, survol, depart, outil, apercu }; E.majAide({ survol, depart, outil, modele, apercu }); } }, [survol, depart, outil, modele, apercu]);
+
   function calculer() {
     const r = analyser(modele);
     setRes(r); setService("resultats");
@@ -460,6 +591,16 @@ export default function Modeleur3D() {
       { id: "noeud", nom: "Nœud", ic: "noeud", actif: outil === "noeud", n: modele.noeuds.length || undefined, fn: () => choisirOutil("noeud") },
       { id: "noeud-barre", nom: "Nœud interne sur barre", ic: "noeud", fn: () => { setService("barres"); dire("Nœud interne : accrochez le milieu, les tiers ou les quarts d'une barre avec l'outil Nœud, ou sélectionnez des barres puis « Diviser en n parties »."); choisirOutil("noeud"); } },
       { id: "barres", nom: "Propriétés des barres", ic: "select", n: modele.barres.length || undefined, fn: () => setService("barres") }] },
+    { id: "modification", st: "structure", nom: "Modification", cmds: [
+      { id: "deplacer", nom: "Déplacer", ic: "deplacer", rac: "Ctrl+M", actif: outil === "deplacer", fn: () => outilEdition("deplacer") },
+      { id: "copier", nom: "Copier (une ou plusieurs fois)", ic: "copier", rac: "Ctrl+D", actif: outil === "copier", fn: () => outilEdition("copier") },
+      { id: "miroir", nom: "Miroir", ic: "miroir", actif: outil === "miroir", fn: () => outilEdition("miroir") },
+      { id: "rotation", nom: "Rotation", ic: "rotation", actif: outil === "rotation", fn: () => outilEdition("rotation") },
+      { id: "prolonger", nom: "Prolonger jusqu'à une barre", ic: "prolonger", actif: outil === "prolonger", fn: () => outilEdition("prolonger") },
+      { id: "diviser", nom: "Diviser une barre (nœuds internes)", ic: "noeud", fn: () => { setService("barres"); dire(sel.b.length ? "Indiquez le nombre de parties puis « Ajouter les nœuds »." : "Sélectionnez les barres à diviser."); } },
+      { id: "fusionner", nom: "Fusionner les nœuds confondus", ic: "fusionner", fn: fusionner },
+      { id: "inverser", nom: "Inverser le sens des barres", ic: "inverser", fn: inverserSel },
+      { id: "accrochage", nom: "Options d'accrochage", ic: "aimant", rac: "F3", fn: () => setService("modifier") }] },
     { id: "membres2d", st: "structure", nom: "Éléments 2D (panneaux de charge)", cmds: Object.entries(TYPES_PANNEAU).map(([k, t]) => ({ id: `pan-${k}`, nom: t.nom, ic: "panneau", rac: k === "dalle" ? "Ctrl+T" : undefined, n: (modele.panneaux ?? []).filter(P => P.type === k).length || undefined, actif: outil === "panneau" && typePan === k, fn: () => outilPanneau(k) })) },
     { id: "appuis", st: "structure", nom: "Appuis", cmds: Object.entries(APPUIS).filter(([k]) => k !== "libre").map(([k, a]) => ({ id: `appui-${k}`, nom: a.nom, ic: "appui", actif: outil === "appui" && appuiT === k, fn: () => { setAppuiT(k); choisirOutil("appui"); } })) },
     { id: "charges", st: "charges", nom: "Charges", cmds: [
@@ -666,6 +807,29 @@ export default function Modeleur3D() {
       <div className="m3d-boutons"><button type="button" className="copy accent" onClick={appliquerOptim}>Appliquer</button><button type="button" className="copy" onClick={() => setOptim(null)}>Ignorer</button></div>
     </div>}
   </>;
+  else if (service === "modifier") proprietes = <>
+    <h3>Outils de modification</h3>
+    <div className="m3d-outils-edit">
+      {OUTILS_EDIT.map(o => <button type="button" key={o} className={`m3d-cmd${outil === o ? " actif" : ""}`} onClick={() => outilEdition(o)}><Icone d={I[o]} /><span>{NOMS_EDIT[o]}</span></button>)}
+      <button type="button" className="m3d-cmd" onClick={fusionner}><Icone d={I.fusionner} /><span>Fusionner nœuds</span></button>
+      <button type="button" className="m3d-cmd" onClick={inverserSel}><Icone d={I.inverser} /><span>Inverser sens</span></button>
+    </div>
+    <div className="hint">{aSel ? `Sélection : ${sel.b.length} barre(s), ${sel.n.length} nœud(s) — les nœuds intermédiaires et les panneaux posés sur la sélection suivent.` : "Sélectionnez d'abord les éléments (clic, Ctrl + clic, fenêtre de gauche à droite, capture de droite à gauche)."}</div>
+    <div className="m3d-2">
+      {champ("m3d-ecop", "Copier : nombre de copies", edit.copies, v => setEdit({ ...edit, copies: v }), { type: "number", min: "1", max: "50" })}
+      <div><label htmlFor="m3d-egar">Miroir</label><select id="m3d-egar" value={edit.garder ? "1" : "0"} onChange={e => setEdit({ ...edit, garder: e.target.value === "1" })}><option value="1">Conserver l'original</option><option value="0">Sans copie</option></select></div>
+      {champ("m3d-eang", "Rotation : angle (°)", edit.angle, v => setEdit({ ...edit, angle: v }), { type: "number", step: "15" })}
+      <div><label htmlFor="m3d-eaxe">Axe de rotation</label><select id="m3d-eaxe" value={edit.axe} onChange={e => setEdit({ ...edit, axe: e.target.value })}>{["Z", "X", "Y"].map(a => <option key={a} value={a}>{`Parallèle à ${a}`}</option>)}</select></div>
+      {champ("m3d-erc", "Rotation : copies (0 = déplacer)", edit.copiesRot, v => setEdit({ ...edit, copiesRot: v }), { type: "number", min: "0", max: "50" })}
+    </div>
+    <div className="hint">Déplacer et copier : point de base puis destination, ou vecteur « @dx ; dy ; dz » dans la ligne de commande. Les charges réparties des barres copiées et les appuis des nœuds copiés suivent. Après un déplacement, les nœuds confondus sont fusionnés.</div>
+    <h3>Accrochage</h3>
+    <div className="m3d-cases">
+      <label><input type="checkbox" checked={acc.actif} onChange={e => setAcc({ ...acc, actif: e.target.checked })} /> Accrochage actif (F3)</label>
+      {[["noeud", "Nœuds"], ["grille", "Points de la grille"], ["milieu", "Milieux de barre"], ["division", "Tiers et quarts de barre"], ["intersection", "Intersections de barres"], ["proche", "Point quelconque sur une barre (au cm)"], ["ortho", "Mode orthogonal (F8) : parallèle à X, Y ou Z"]].map(([k, t]) =>
+        <label key={k}><input type="checkbox" checked={acc[k]} disabled={k !== "ortho" && !acc.actif} onChange={e => setAcc({ ...acc, [k]: e.target.checked })} /> {t}</label>)}
+    </div>
+  </>;
   else if (service === "fichier") proprietes = <>
     <h3>Fichier</h3>
     <div className="m3d-boutons"><button type="button" className="copy" onClick={exporter}>Enregistrer (JSON)</button><label className="copy m3d-import">Ouvrir…<input type="file" accept="application/json,.json" onChange={importer} hidden /></label></div>
@@ -724,7 +888,7 @@ export default function Modeleur3D() {
     </>}
   </>;
 
-  const TITRES = { projet: "Données du projet", grille: "Grille d'axes", generateur: "Générateur d'ossature", barres: "Barres", noeuds: "Nœuds et appuis", charges: "Charges", panneaux: "Panneaux de charge", combinaisons: "Combinaisons", reactions: "Réactions", optimisation: "Optimisation", fichier: "Fichier", resultats: "Résultats" };
+  const TITRES = { projet: "Données du projet", grille: "Grille d'axes", generateur: "Générateur d'ossature", barres: "Barres", noeuds: "Nœuds et appuis", charges: "Charges", panneaux: "Panneaux de charge", combinaisons: "Combinaisons", reactions: "Réactions", optimisation: "Optimisation", fichier: "Fichier", resultats: "Résultats", modifier: "Modification et accrochage" };
   const outilV = (ic, t, actif, fn) => <button type="button" className={`m3d-flot-btn${actif ? " actif" : ""}`} title={t} aria-label={t} aria-pressed={!!actif} onClick={fn}><Icone d={I[ic]} /></button>;
   return (
     <div className={`m3d${plein ? " plein" : ""}`} onKeyDown={onKey}>
@@ -779,7 +943,7 @@ export default function Modeleur3D() {
             {rect && <div className={`m3d-rect ${rect.x1 >= rect.x0 ? "fenetre" : "capture"}`} style={{ left: Math.min(rect.x0, rect.x1), top: Math.min(rect.y0, rect.y1), width: Math.abs(rect.x1 - rect.x0), height: Math.abs(rect.y1 - rect.y0) }} />}
             <div className="m3d-titre-res">{resOk && affichage === "taux" ? `Vérification EN 1993-1-1 — enveloppe des combinaisons — taux maximal ${fmt(res.tauxMax * 100, 0)} %`
               : resOk && affichage !== "modele" ? legende : `Cas actif : ${CAS[casActif].nom}`}</div>
-            {survol?.type === "p" && survol.accroche && <div className="m3d-infobulle">{`${survol.accroche === "milieu" ? "Milieu" : survol.accroche === "tiers" ? "Tiers" : "Quart"} de barre (${f2(survol.p.x)} ; ${f2(survol.p.y)} ; ${f2(survol.p.z)})`}</div>}
+            {survol?.type === "p" && survol.accroche && <div className="m3d-infobulle">{`${NOMS_ACC[survol.accroche] ?? ""} (${f2(survol.p.x)} ; ${f2(survol.p.y)} ; ${f2(survol.p.z)})`}</div>}
             {survol && (survol.type === "b" || survol.type === "n") && <div className="m3d-infobulle">{survol.type === "b"
               ? `B${survol.k + 1} · ${nomSection(modele.barres[survol.k]?.section)} · ${modele.barres[survol.k]?.groupe ?? ""}${resOk ? ` · ${fmt(res.verifs[survol.k]?.taux * 100, 0)} %` : ""}`
               : `N${survol.k + 1} (${f2(modele.noeuds[survol.k]?.x)} ; ${f2(modele.noeuds[survol.k]?.y)} ; ${f2(modele.noeuds[survol.k]?.z)}) · ${(APPUIS[modele.noeuds[survol.k]?.appui] ?? APPUIS.libre).nom}`}</div>}
@@ -791,6 +955,13 @@ export default function Modeleur3D() {
               {outilV("panneau", "Panneau de charge", outil === "panneau", () => outilPanneau())}
               {outilV("charge", "Charge", outil === "charge", () => choisirOutil("charge"))}
               {outilV("supprimer", "Supprimer (Suppr)", outil === "supprimer", () => (sel.b.length || sel.n.length ? supprimer(sel.n, sel.b) : choisirOutil("supprimer")))}
+              <span className="m3d-sep-h" />
+              {outilV("deplacer", "Déplacer (Ctrl+M)", outil === "deplacer", () => outilEdition("deplacer"))}
+              {outilV("copier", "Copier (Ctrl+D)", outil === "copier", () => outilEdition("copier"))}
+              {outilV("miroir", "Miroir", outil === "miroir", () => outilEdition("miroir"))}
+              {outilV("rotation", "Rotation", outil === "rotation", () => outilEdition("rotation"))}
+              {outilV("prolonger", "Prolonger jusqu'à une barre", outil === "prolonger", () => outilEdition("prolonger"))}
+              {outilV("fusionner", "Fusionner les nœuds confondus", false, fusionner)}
             </div>
             <div className="m3d-flot m3d-flot-h" role="toolbar" aria-label="Vue" onPointerDown={e => e.stopPropagation()}>
               {outilV("ajuster", "Ajuster", false, () => moteur.current?.vue(null, modele))}{outilV("iso", "Vue 3D", false, () => moteur.current?.vue("iso", modele))}
@@ -807,8 +978,16 @@ export default function Modeleur3D() {
               <label htmlFor="m3d-cmd">{invite}</label>
               <input id="m3d-cmd" ref={refCmd} value={cmd} onChange={e => setCmd(e.target.value)} autoComplete="off" spellCheck={false} placeholder="ex. 0 ; 0 ; 4   ou   @6 ; 0 ; 0" />
             </form>
-            <div className="m3d-etat">{modele.noeuds.length} nœuds · {modele.barres.length} barres{resOk ? ` · masse ${fmt(res.masse / 1000, 2)} t` : ""}
-              {sel.b.length + sel.n.length > 0 ? ` · sélection : ${sel.b.length} barre(s), ${sel.n.length} nœud(s)` : ""}</div>
+            <div className="m3d-pied-etat">
+              <div className="m3d-etat">{modele.noeuds.length} nœuds · {modele.barres.length} barres{resOk ? ` · masse ${fmt(res.masse / 1000, 2)} t` : ""}
+                {sel.b.length + sel.n.length > 0 ? ` · sélection : ${sel.b.length} barre(s), ${sel.n.length} nœud(s)` : ""}</div>
+              <div className="m3d-barre-acc" role="toolbar" aria-label="Accrochage">
+                <button type="button" className={`m3d-acc-tete${acc.actif ? " actif" : ""}`} aria-pressed={acc.actif} title="Accrochage (F3)" onClick={() => setAcc(a => ({ ...a, actif: !a.actif }))}><Icone d={I.aimant} /></button>
+                {[["noeud", "Nœud"], ["grille", "Grille"], ["milieu", "Milieu"], ["division", "1/3 · 1/4"], ["intersection", "Intersection"], ["proche", "Sur barre"]].map(([k, t]) =>
+                  <button type="button" key={k} className={`m3d-acc${acc[k] && acc.actif ? " actif" : ""}`} disabled={!acc.actif} aria-pressed={acc[k]} onClick={() => setAcc(a => ({ ...a, [k]: !a[k] }))}>{t}</button>)}
+                <button type="button" className={`m3d-acc${acc.ortho ? " actif" : ""}`} aria-pressed={acc.ortho} title="Mode orthogonal (F8)" onClick={() => setAcc(a => ({ ...a, ortho: !a.ortho }))}><Icone d={I.ortho} />Ortho</button>
+              </div>
+            </div>
           </div>
         </div>
 

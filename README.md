@@ -113,6 +113,25 @@ Modeleur de structures à barres (`app/modelisation/Modeleur3D.js`, calculs dans
 - **Grille d'axes** X, Y, Z saisie par travées (« 6 6 2*5 »), axes repérés A, B, C… et 1, 2, 3…, niveaux en cotes ; niveau de travail pour l'accrochage.
 - **Interface de travail** (organisation des logiciels de calcul de structures, rendu modernisé, sans en reprendre l'identité) : barre supérieure (projet, annuler / rétablir, stations Structure, Charges, Calcul, Résultats, Projet, recherche de commandes au clavier — Espace puis le nom —, cas actif, Calculer, Optimiser, plein écran) ; **panneau de saisie** à gauche par catégories (grilles et niveaux, éléments 1D, éléments 2D, appuis, charges, calcul, résultats, projet) avec filtre et raccourcis (Ctrl+G grille, Ctrl+B barre, Maj+B poutre, Ctrl+Maj+B poteau, Ctrl+T dalle, Ctrl+Entrée calcul) ; propriétés à droite, avec les données du projet quand rien n'est choisi ; outils de saisie et de vue flottants sur la vue ; ligne de commande (coordonnées « x ; y ; z » ou relatives « @dx ; dy ; dz », noms d'éléments) avec journal.
 - **Vue 3D WebGL** (`moteur3d.js`, three.js) : profilés extrudés à leur forme réelle (rendu volumique ou filaire), ombres portées, cube de navigation cliquable (faces, vue 3D), orbite au clic droit, déplacement au clic milieu, zoom à la molette vers le curseur ; sélection au clic, par fenêtre (glisser de gauche à droite) ou par capture (de droite à gauche), Ctrl ou Maj pour ajouter ; outils Barre, Nœud, Appui, Charge, Supprimer ; annuler / rétablir (Ctrl+Z / Ctrl+Y) ; plein écran ; génération d'une ossature (poteaux, poutres X et Y, charges de plancher, neige, vent) ; enregistrement JSON et sauvegarde dans le navigateur.
+- **Accrochage** (barre d'état sous la ligne de commande, ou panneau « Modification et accrochage ») :
+  - points accrochés : nœuds, points de la grille, milieux, tiers et quarts de barre, intersections de barres, point quelconque sur une barre (arrondi au centimètre) ;
+  - chaque type se coche ou se décoche ; F3 active ou coupe tout l'accrochage ;
+  - mode orthogonal (F8) : à partir du point de départ, le point est ramené parallèle à X, Y ou Z ;
+  - l'info-bulle indique le type de point accroché.
+- **Modification** (`lib/modele3d/edition.js`, testé) : barre d'outils verticale, catégorie « Modification » et ligne de commande. Les outils agissent sur la sélection : clic, Ctrl + clic, fenêtre ou capture, Ctrl+A pour tout sélectionner.
+  - **Déplacer** (Ctrl+M) et **Copier** (Ctrl+D, n copies) : point de base puis destination, avec aperçu orange des barres déplacées, ou vecteur « @dx ; dy ; dz » ;
+  - **Miroir** : ligne de symétrie en deux points (plan vertical ; deux points à la verticale donnent un plan horizontal), avec ou sans conservation de l'original ;
+  - **Rotation** : angle, axe parallèle à X, Y ou Z, et copies polaires ;
+  - **Prolonger** une barre jusqu'à la droite d'une autre barre ;
+  - **Fusionner** les nœuds confondus ;
+  - **Inverser** le sens des barres (rotules échangées).
+
+  Ce qui suit la transformation :
+  - les nœuds intermédiaires des barres ;
+  - les panneaux de charge dont les sommets sont sur les nœuds traités ;
+  - pour une copie : les charges réparties des barres copiées, les appuis de tous les nœuds copiés, et les forces des nœuds sélectionnés eux-mêmes.
+
+  Après un déplacement, les nœuds confondus sont fusionnés.
 - **Nœuds sur les barres sans les couper** : accrochage au milieu, aux tiers et aux quarts des barres ; « Diviser en n parties » ajoute des nœuds intermédiaires. Une barre qui se raccorde sur un nœud d'une autre barre la relie sans la couper : la barre reste un seul élément (sélection, propriétés, longueur de flambement, vérification) et le calcul la découpe en interne (`troncons`, `etatEn`) ; la flèche est mesurée par rapport à la corde de la barre entière. « Scinder aux nœuds » la coupe réellement si on le souhaite (`decouperBarres`).
 - **Sections** : tous les profilés de la bibliothèque (IPE, HEA, HEB, HEM, UPN), les tubes ronds, carrés et rectangulaires, et les autres profilés du fichier standard (`sectionsAutres.js`) : cornières à ailes égales, plats, ronds et carrés pleins, ébauches ; ces dernières sont vérifiées en élastique (section, tranchant, flambement sur l'axe faible, cornières sur l'axe v), sans déversement.
 - **Panneaux de charge** (`panneaux.js`) : dalles, couvertures et bardages sans rigidité, définis par deux coins opposés (rectangle horizontal ou vertical), trois sommets (rampant) ou sur tout un niveau. Charges par cas en kN/m² (gravité, normale au panneau, ±X, ±Y, ±Z ; neige par m² de projection horizontale). Sens porteur modifiable (arête 1, arête 2 ou deux directions à parts égales) : la charge va aux barres du plan parallèles aux lignes d'appui, par largeurs d'influence (milieu à milieu, rives reprises par la ligne la plus proche) ; bilan vérifié (charge reprise = charge appliquée). Les charges obtenues s'affichent sur les barres et entrent dans le calcul.

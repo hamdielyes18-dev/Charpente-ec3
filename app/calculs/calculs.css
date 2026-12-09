@@ -341,9 +341,27 @@ svg { max-width:100%; height:auto; }
 .m3d-fermer { border:0; background:none; font-size:1.1rem; line-height:1; color:#6b7a8c; cursor:pointer; padding:0 2px; }
 .m3d-donnees th { width:55%; text-align:right; }
 .m3d-flot { position:absolute; z-index:2; display:flex; gap:2px; padding:4px; background:rgba(255,255,255,.92); border:1px solid #d6e0eb; border-radius:11px; box-shadow:0 6px 18px rgba(16,32,54,.12); backdrop-filter:blur(6px); }
-.m3d-flot-v { left:10px; top:50%; transform:translateY(-50%); flex-direction:column; }
+.m3d-flot-v { left:10px; top:50%; transform:translateY(-50%); flex-direction:column; max-height:calc(100% - 110px); overflow-y:auto; scrollbar-width:none; }
+.m3d-sep-h { height:1px; width:22px; background:#dbe2ea; margin:4px auto; flex:none; }
 .m3d-flot-h { left:50%; bottom:12px; transform:translateX(-50%); align-items:center; }
+.m3d-acc-tete { display:grid; place-items:center; width:32px; height:30px; border:0; border-radius:8px; background:none; color:#7b8ea3; cursor:pointer; }
+.m3d-acc-tete.actif { background:#e7f5ff; color:#1971c2; }
+.m3d-acc { display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 9px; border:1px solid transparent; border-radius:7px; background:none; font:inherit; font-size:.74rem; font-weight:600; color:#5b6b7d; cursor:pointer; white-space:nowrap; }
+.m3d-acc svg { width:15px; height:15px; }
+.m3d-acc:hover:not(:disabled) { background:#f1f5f9; }
+.m3d-acc.actif { background:#e7f5ff; border-color:#a5d8ff; color:#1864ab; }
+.m3d-acc:disabled { opacity:.45; cursor:default; }
+.m3d-outils-edit { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:8px; }
+.m3d-outils-edit .m3d-cmd { font-size:.78rem; }
 .m3d-flot .m3d-sep { width:1px; height:22px; }
 .m3d-titre-res { left:60px; }
 .m3d-infobulle { right:auto; left:60px; bottom:auto; top:30px; }
 @media (max-width:980px) { .m3d-haut { flex-wrap:wrap; } .m3d-recherche { order:5; flex-basis:100%; } .m3d-haut-outils .m3d-station { display:none; } }
+/* barre d'état du modeleur : état du modèle à gauche, options d'accrochage à droite */
+.m3d-pied-etat { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:3px; }
+.m3d-pied-etat .m3d-etat { margin:0; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.m3d-barre-acc { display:flex; align-items:center; gap:2px; flex:none; font-family:Inter,system-ui,sans-serif; }
+.m3d-barre-acc .m3d-acc { height:24px; padding:0 7px; font-size:.7rem; }
+.m3d-barre-acc .m3d-acc-tete { width:26px; height:24px; }
+.m3d-barre-acc svg { width:15px; height:15px; }
+@media (max-width:1100px) { .m3d-pied-etat { flex-wrap:wrap; } .m3d-barre-acc { flex-wrap:wrap; } }

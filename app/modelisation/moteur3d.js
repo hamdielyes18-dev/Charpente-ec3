@@ -470,20 +470,27 @@ export class Moteur3D {
   }
 
   // Aides de saisie : point accroché, barre en cours (élastique)
-  majAide({ survol, depart, outil, modele } = this.o ?? {}) {
+  // apercu : segments [[A, B], …] des éléments déplacés, copiés ou symétrisés (orange, pointillés)
+  majAide({ survol, depart, outil, modele, apercu, centre } = this.o ?? {}) {
     vider(this.gAide);
     const r = Math.max(0.08, (this.D ?? 10) * 0.008);
     const p = survol?.type === "p" ? survol.p : survol?.type === "n" ? modele?.noeuds[survol.k] : null;
-    if (p && ["barre", "noeud"].includes(outil)) {
-      const m = new THREE.Mesh(new THREE.TorusGeometry(r * 1.6, r * 0.25, 8, 24), new THREE.MeshBasicMaterial({ color: 0x2f9e44, depthTest: false }));
+    const saisie = ["barre", "noeud", "panneau", "deplacer", "copier", "miroir", "rotation"].includes(outil);
+    const vert = ["deplacer", "copier", "miroir", "rotation"].includes(outil) ? 0xe8590c : 0x2f9e44, txt = vert === 0x2f9e44 ? "#2b8a3e" : "#d9480f";
+    if (p && saisie) {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(r * 1.6, r * 0.25, 8, 24), new THREE.MeshBasicMaterial({ color: vert, depthTest: false }));
       m.position.set(p.x, p.y, p.z); m.quaternion.copy(this.camera.quaternion); m.renderOrder = 20; this.gAide.add(m);
     }
-    if (depart && outil === "barre") {
-      const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.2, 14, 10), new THREE.MeshBasicMaterial({ color: 0x2f9e44, depthTest: false })); s.position.set(depart.x, depart.y, depart.z); s.renderOrder = 20; this.gAide.add(s);
+    if (depart && saisie && outil !== "noeud") {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(r * 1.2, 14, 10), new THREE.MeshBasicMaterial({ color: vert, depthTest: false })); s.position.set(depart.x, depart.y, depart.z); s.renderOrder = 20; this.gAide.add(s);
       if (p) {
-        const l = this.ligne([V(depart.x, depart.y, depart.z), V(p.x, p.y, p.z)], 0x2f9e44, 2.5, { pointille: true }); this.gAide.add(l);
-        this.gAide.add(this.label(`${fmt(Math.hypot(p.x - depart.x, p.y - depart.y, p.z - depart.z), 2)} m`, V((p.x + depart.x) / 2, (p.y + depart.y) / 2, (p.z + depart.z) / 2), { couleur: "#2b8a3e", px: 12 }));
+        const l = this.ligne([V(depart.x, depart.y, depart.z), V(p.x, p.y, p.z)], vert, 2.5, { pointille: true }); this.gAide.add(l);
+        this.gAide.add(this.label(`${fmt(Math.hypot(p.x - depart.x, p.y - depart.y, p.z - depart.z), 2)} m`, V((p.x + depart.x) / 2, (p.y + depart.y) / 2, (p.z + depart.z) / 2), { couleur: txt, px: 12 }));
       }
+    }
+    if (apercu?.length) {
+      const l = this.ligne(apercu.flatMap(([A, B]) => [V(A.x, A.y, A.z), V(B.x, B.y, B.z)]), 0xe8590c, 2.5, { segments: true, pointille: true, opacite: 0.9 });
+      l.renderOrder = 19; this.gAide.add(l);
     }
     this.rendre();
   }
