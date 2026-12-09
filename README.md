@@ -2,7 +2,10 @@
 
 Outil d'essai, à valider avant tout usage professionnel.
 
-- `/` : accueil (photo de charpente, logo ATM, six modules)
+- `/` : accueil. Le bandeau contient :
+  - le bouton « Choisir un domaine », qui fait défiler la page par script jusqu'aux domaines (sans ancre, pour la version page unique) ;
+  - une recherche instantanée parmi tous les éléments de calcul. Elle porte sur le titre, la norme, le domaine et la description, ignore les accents et se pilote au clavier : flèches, Entrée, Échap ;
+  - un bouton par domaine, qui ouvre ce domaine directement (`app/AccesRapide.js`).
 - `/calculs` : calculs (ouverture directe d'un onglet avec `/calculs#pont`, `#poutre`, etc.)
 
 ## Lancer

@@ -6,6 +6,7 @@ import Marque from "./Marque.js";
 import Fond from "./Fond.js";
 import Vue3D from "./Vue3D.js";
 import Assistant from "./Assistant.js";
+import AccesRapide, { BoutonDomaines } from "./AccesRapide.js";
 
 export const metadata = {
   title: "Votre guide génie civil — Accueil",
@@ -55,6 +56,32 @@ html, body { margin:0; color-scheme:light; }
 .accueil .btn.primaire { background:#fff; color:var(--marine); box-shadow:0 8px 24px rgba(0,0,0,.25); }
 .accueil .btn.primaire:hover { transform:translateY(-1px); box-shadow:0 12px 28px rgba(0,0,0,.3); }
 .accueil .btn.secondaire { color:#fff; border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.06); }
+.accueil button.btn, .accueil button.lien-barre { font:inherit; cursor:pointer; }
+.accueil button.btn { border:0; font-weight:700; }
+.accueil .acces { margin-top:22px; max-width:620px; }
+.accueil .acces-recherche { position:relative; display:flex; align-items:center; gap:10px; height:54px; padding:0 14px 0 16px; border-radius:14px;
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(8px); transition:border-color .15s, background .15s; }
+.accueil .acces-recherche:focus-within { border-color:#5cc8ff; background:rgba(10,24,38,.7); box-shadow:0 0 0 4px rgba(92,200,255,.18); }
+.accueil .acces-recherche > svg { width:20px; height:20px; color:#9cc3f0; flex:none; }
+.accueil .acces-recherche input { flex:1; min-width:0; height:100%; background:none; border:0; outline:none; color:#fff; font:inherit; font-size:1rem; }
+.accueil .acces-recherche input::placeholder { color:#a9c1d8; }
+.accueil .acces-effacer { background:none; border:0; color:#a9c1d8; font-size:1.4rem; cursor:pointer; line-height:1; padding:4px; }
+.accueil .acces-liste, .accueil .acces-vide { position:absolute; z-index:20; left:0; right:0; top:calc(100% + 8px); margin:0; padding:6px; list-style:none;
+  background:#0d1e2f; border:1px solid rgba(92,200,255,.35); border-radius:14px; box-shadow:0 18px 40px rgba(0,0,0,.45); }
+.accueil .acces-vide { padding:14px 16px; color:#a9c1d8; font-size:.9rem; }
+.accueil .acces-liste a { display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:10px; color:#fff; text-decoration:none; }
+.accueil .acces-liste a.actif { background:rgba(92,200,255,.16); }
+.accueil .acces-ic { width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:9px; background:rgba(92,200,255,.12); color:#5cc8ff; }
+.accueil .acces-ic svg { width:20px; height:20px; }
+.accueil .acces-t { flex:1; min-width:0; display:flex; flex-direction:column; }
+.accueil .acces-t small { color:#8fb0cc; font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.accueil .acces-domaines { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.accueil .acces-domaines button { display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 12px; border-radius:999px; cursor:pointer;
+  font:inherit; font-size:.84rem; font-weight:600; color:#e8f2fb; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.2); transition:background .15s, border-color .15s; }
+.accueil .acces-domaines button:hover, .accueil .acces-domaines button:focus-visible { background:rgba(92,200,255,.18); border-color:#5cc8ff; outline:none; }
+.accueil .acces-domaines svg { width:16px; height:16px; color:#5cc8ff; }
+.accueil .acces-domaines em { font-style:normal; font-size:.72rem; color:#8fb0cc; background:rgba(0,0,0,.25); border-radius:999px; padding:1px 7px; }
+.accueil .section, .accueil .pied { content-visibility:auto; contain-intrinsic-size:auto 900px; }
 .accueil .btn.secondaire:hover { background:rgba(255,255,255,.16); }
 .accueil .chiffres { display:flex; flex-wrap:wrap; gap:clamp(18px,4vw,48px); margin:40px 0 0; padding:22px 0 0;
   border-top:1px solid rgba(255,255,255,.2); }
@@ -144,7 +171,7 @@ export default function Accueil() {
       <header className="barre">
         <div className="barre-in">
           <Marque taille={44} clair />
-          <a className="lien-barre" href="#domaines">Choisir un calcul</a>
+          <BoutonDomaines className="lien-barre">Choisir un calcul</BoutonDomaines>
         </div>
       </header>
 
@@ -160,9 +187,10 @@ export default function Accueil() {
             Résultats instantanés, taux de travail de chaque vérification, détail des calculs et note copiable.
           </p>
           <div className="appels">
-            {/* Liens natifs (pas next/link) : le hash doit être présent au chargement pour ouvrir l'onglet. */}
-            <a className="btn primaire" href="#domaines">Choisir un domaine <span aria-hidden="true">→</span></a>
+            {/* Défilement par script : une ancre #domaines serait prise pour une rubrique par la version page unique. */}
+            <BoutonDomaines>Choisir un domaine <span aria-hidden="true">↓</span></BoutonDomaines>
           </div>
+          <AccesRapide />
           <dl className="chiffres">
             <div><dt>{DOMAINES.length}</dt><dd>domaines</dd></div>
             <div><dt>{DOMAINES.reduce((n, d) => n + d.modules.filter(m => m.pret).length, 0)}</dt><dd>éléments de calcul</dd></div>

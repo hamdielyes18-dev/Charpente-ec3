@@ -116,6 +116,12 @@ export default function Domaines() {
     allerA(refElements.current);
     refTitre.current?.focus({ preventScroll: true });
   }, [ouvert]);
+  // Accès direct depuis le bandeau (AccesRapide) : ouvre le domaine demandé (le défilement suit via l'effet ci-dessus)
+  useEffect(() => {
+    const f = e => { setOuvert(null); requestAnimationFrame(() => setOuvert(e.detail)); };
+    window.addEventListener("ouvrir-domaine", f);
+    return () => window.removeEventListener("ouvrir-domaine", f);
+  }, []);
   const retour = () => {
     const bouton = document.getElementById(`domaine-${ouvert}`);
     allerA(refDomaines.current);
