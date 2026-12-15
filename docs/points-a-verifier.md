@@ -163,6 +163,7 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Répartition du poids à parts égales sur les nœuds d'appui | Hypothèse | appuis non symétriques : ajouter des charges nodales ou ajuster le rayon d'appui |
 | Non ajoutés au modèle | Limite | vent sur le silo, vidange excentrée, actions dynamiques, pressions sur les parois (calculées dans le module Silos) |
 | Silo rectangulaire à angles arrondis | À vérifier | aire et périmètre corrigés ; dc = plus petit côté ; pressions de la norme établies pour un silo rectangulaire sans arrondi : effet des arrondis sur les pressions non démontré |
+| Silos : produits hors tableau E.1 | À renseigner | pas de valeurs publiques vérifiées trouvées (riz, avoine, colza, tournesol, lait en poudre, cacao, sel…) : produit personnalisé à saisir d'après essais ou fiche fournisseur |
 | Poids de l'enveloppe | Estimation | tôle d'épaisseur uniforme ; toit et équipements saisis à la main |
 
 ## Assistant Eurocodes

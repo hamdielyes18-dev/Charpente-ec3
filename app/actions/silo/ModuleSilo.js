@@ -3,7 +3,7 @@
 // Module Silos : actions des produits stockés (NF EN 1991-4). Calculs dans lib/ec3/silo.js.
 import { useMemo, useRef, useState } from "react";
 import { useVue3D } from "../../vue3d-donnees.js";
-import { calculerSilo, MATERIAUX_SILO, PAROIS_SILO, LIMITES } from "../../../lib/ec3/silo.js";
+import { calculerSilo, produitPerso, PERSO_DEFAUT, MATERIAUX_SILO, PAROIS_SILO, LIMITES } from "../../../lib/ec3/silo.js";
 import { fmt } from "../../../lib/format.js";
 import { BoutonCopier } from "../../calculs/commun/Resultats.js";
 
@@ -19,6 +19,7 @@ export default function ModuleSilo() {
   const [aac, setAac] = useState("2");
   const [forme, setForme] = useState("circulaire");
   const [dia, setDia] = useState("5"), [a, setA] = useState("4"), [b, setB] = useState("6");
+  const [perso, setPerso] = useState({ ...PERSO_DEFAUT });
   const [hv, setHv] = useState("14"), [rc, setRc] = useState("0");
   const [ef, setEf] = useState("0"), [eo, setEo] = useState("0");
   const [paroi, setParoi] = useState("1"), [paroiTremie, setParoiTremie] = useState("1");
@@ -28,9 +29,10 @@ export default function ModuleSilo() {
   const [cohesif, setCohesif] = useState(false), [vitesse, setVitesse] = useState("5");
   const refResultats = useRef(null), refDetail = useRef(null);
 
-  const d = { matId, aac: +aac, forme, dia: +dia, a: +a, b: +b, rc: +rc, hv: +hv, ef: +ef, eo: +eo, paroi: +paroi, paroiTremie: +paroiTremie,
+  const pp = matId === "perso" ? produitPerso(perso) : {};
+  const d = { matId, ...(pp.erreur ? { erreurProduit: pp.erreur } : pp.mat ? { mat: pp.mat } : {}), aac: +aac, forme, dia: +dia, a: +a, b: +b, rc: +rc, hv: +hv, ef: +ef, eo: +eo, paroi: +paroi, paroiTremie: +paroiTremie,
     vidange, construction, epaisseur: +epaisseur, tremie, beta: +beta, sortie: +sortie, cohesif, vitesseMontee: +vitesse };
-  const r = useMemo(() => calculerSilo(d), [matId, aac, forme, dia, a, b, rc, hv, ef, eo, paroi, paroiTremie, vidange, construction, epaisseur, tremie, beta, sortie, cohesif, vitesse]); // eslint-disable-line react-hooks/exhaustive-deps
+  const r = useMemo(() => calculerSilo(d), [matId, perso, aac, forme, dia, a, b, rc, hv, ef, eo, paroi, paroiTremie, vidange, construction, epaisseur, tremie, beta, sortie, cohesif, vitesse]); // eslint-disable-line react-hooks/exhaustive-deps
   const ok = !r.erreur;
   useVue3D("silo", { forme, dia: +dia, a: +a, b: +b, rc: +rc, hv: +hv, tremie, beta: +beta });
 
@@ -48,7 +50,18 @@ export default function ModuleSilo() {
             <label htmlFor="si-mat">Produit (tableau E.1)</label>
             <select id="si-mat" value={matId} onChange={e => setMatId(e.target.value)}>
               {GROUPES.map(([g, ids]) => <optgroup key={g} label={g}>{ids.map(i => <option key={i} value={i}>{nomMat(i)}</option>)}</optgroup>)}
+              <optgroup label="Votre produit"><option value="perso">Produit personnalisé (je saisis ses propriétés)</option></optgroup>
             </select>
+            {matId === "perso" && (
+              <div className="grid" style={{ marginTop: 8 }}>
+                <div><label htmlFor="si-p-nom">Nom du produit</label><input id="si-p-nom" value={perso.nom} onChange={e => setPerso({ ...perso, nom: e.target.value })} /></div>
+                {[["gu", "γ poids volumique haut (kN/m³)", "0.5"], ["phii", "φi frottement interne moyen (°)", "1"], ["phir", "φr angle de repos (°)", "1"], ["K", "K rapport de pression latérale moyen", "0.01"],
+                  ["mu", "μ frottement sur la paroi choisie (moyen)", "0.01"], ["aK", "aK (valeurs haute et basse de K)", "0.01"], ["amu", "aμ (valeurs haute et basse de μ)", "0.01"],
+                  ["aphi", "aφ (valeurs haute et basse de φi)", "0.01"], ["Cop", "Cop (charge localisée de vidange)", "0.1"]].map(([k, t, st]) => (
+                  <div key={k}><label htmlFor={`si-p-${k}`}>{t}</label><input id={`si-p-${k}`} type="number" step={st} value={perso[k]} onChange={e => setPerso({ ...perso, [k]: e.target.value })} /></div>))}
+                <div style={{ alignSelf: "end" }}><label><input type="checkbox" style={{ width: "auto", display: "inline-block", marginRight: 8 }} checked={!!perso.poudre} onChange={e => setPerso({ ...perso, poudre: e.target.checked })} /> Poudre fine (fluidisation possible)</label></div>
+                <div className="hint" style={{ gridColumn: "1 / -1" }}>À renseigner d'après des essais (EN 1991-4 annexe C), une fiche fournisseur ou un produit voisin du tableau E.1. Les coefficients a donnent les valeurs hautes (a × valeur moyenne) et basses (valeur moyenne ÷ a) ; à défaut, gardez les valeurs proposées, prudentes. Valeurs initiales : indicatives, à remplacer.</div>
+              </div>)}
             {ok && <div className="hint">γ = {fmt(r.mat.gu, 1)} kN/m³ (valeur haute) ; K<sub>m</sub> = {fmt(r.mat.K, 2)} ; φ<sub>i</sub> = {fmt(r.mat.phii, 0)}° ; φ<sub>r</sub> = {fmt(r.mat.phir, 0)}° ;
               C<sub>op</sub> = {fmt(r.mat.Cop, 1)}</div>}
           </div>

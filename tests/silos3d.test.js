@@ -104,3 +104,41 @@ test("positions des appuis : angles, cercle, périmètre", () => {
   const c = positionsAppuis({ ...silo("C", 0, 0, 6), nbAppuis: 8 }, 8);                    // cercle de rayon 2,5
   assert.ok(c.every(p => Math.abs(Math.hypot(p.x, p.y) - 2.5) < 1e-9));
 });
+
+import { transformer, translation, rotation, planMiroir } from "../lib/modele3d/edition.js";
+const tout = m => ({ n: m.noeuds.map((_, i) => i), b: m.barres.map((_, k) => k) });
+test("déplacer : le silo suit sa structure (ses nœuds d'appui sont traités)", () => {
+  const m = structure(), r = transformer(m, tout(m), translation({ x: 10, y: 0, z: 0 }));
+  assert.equal(r.modele.silos[0].x, 10); assert.equal(r.nb.silos, 1);
+  assert.deepEqual(noeudsAppui(r.modele.silos[0], r.modele.noeuds), [4, 5, 6, 7]);
+});
+test("copier : le silo est copié avec sa structure, avec son nom et ses réglages", () => {
+  const m = structure(), r = transformer(m, tout(m), translation({ x: 8, y: 0, z: 0 }), { copies: 2 });
+  assert.equal(r.modele.silos.length, 3); assert.deepEqual(r.modele.silos.map(s => s.x), [0, 8, 16]);
+  assert.deepEqual(r.modele.silos.map(s => s.nom), ["S1", "S2", "S3"]);
+  assert.equal(r.modele.silos[2].matId, "ble"); assert.equal(r.nb.silos, 2);
+  const a = analyser(r.modele); assert.ok(!a.erreur, a.erreur);
+});
+test("une sélection partielle (un seul poteau) ne déplace pas le silo", () => {
+  const m = structure(), r = transformer(m, { n: [0], b: [] }, translation({ x: 1, y: 0, z: 0 }));
+  assert.equal(r.modele.silos[0].x, 0); assert.equal(r.nb.silos, 0);
+});
+test("silo désigné seul : déplacé ou copié sans les nœuds", () => {
+  const m = structure(), r = transformer(m, { n: [], b: [], silos: [0] }, translation({ x: 0, y: 0, z: 3 }), { copies: 1 });
+  assert.equal(r.modele.silos.length, 2); assert.equal(r.modele.silos[1].z, 9); assert.equal(r.modele.noeuds.length, 8);
+});
+test("rotation d'un quart de tour : les côtés a et b d'un silo rectangulaire s'échangent ; miroir : centre symétrique", () => {
+  const m = structure(); m.silos[0].b = 6; m.silos[0].x = 1;
+  const r = transformer(m, { n: [], b: [], silos: [0] }, rotation({ x: 0, y: 0, z: 0 }, 90, "Z"));
+  assert.equal(r.modele.silos[0].a, 6); assert.equal(r.modele.silos[0].b, 4);
+  assert.ok(Math.abs(r.modele.silos[0].y - 1) < 1e-9 && Math.abs(r.modele.silos[0].x) < 1e-9);
+  const q = transformer(m, { n: [], b: [], silos: [0] }, planMiroir({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }));
+  assert.ok(Math.abs(q.modele.silos[0].x + 1) < 1e-9);
+});
+
+test("silo du modeleur avec produit personnalisé : poids = γ saisi × volume", () => {
+  const m = structure(), S = m.silos[0]; S.matId = "perso"; S.perso = { nom: "Croquettes", gu: 7, phir: 35, phii: 30, K: 0.5, mu: 0.3, aK: 1.2, amu: 1.2, aphi: 1.1, Cop: 0.5 };
+  const a = analyserSilo(S, m.noeuds);
+  assert.ok(!a.erreur && Math.abs(a.produit - 7 * 16 * (S.hv + a.r.g.ho)) < 1e-6);
+  S.perso.K = 9; assert.match(analyserSilo(S, m.noeuds).erreur, /Produit personnalisé/);
+});

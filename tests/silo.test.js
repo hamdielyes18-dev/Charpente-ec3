@@ -163,3 +163,13 @@ test("erreurs d'entrée", () => {
   assert.ok(calculerSilo({ ...base, hv: 1, dia: 8, tremie: "plat" }).erreur, "hc/dc ≤ 0,4 : silo de retenue");
   assert.ok(calculerSilo({ ...base, matId: "x" }).erreur);
 });
+
+import { produitPerso, PERSO_DEFAUT } from "../lib/ec3/silo.js";
+test("produit personnalisé : mêmes calculs qu'un produit du tableau E.1 de mêmes valeurs ; erreurs de saisie", () => {
+  const ble = matSilo("ble"), p = produitPerso({ gu: ble.gu, phir: ble.phir, phii: ble.phii, K: ble.K, mu: ble.mu[1], aK: ble.aK, amu: ble.amu, aphi: ble.aphi, Cop: ble.Cop });
+  const d = { forme: "circulaire", dia: 6, hv: 15, ef: 0, eo: 0, aac: 2, paroi: 1, vidange: "gravite", construction: "mince", tremie: "plat", cohesif: false };
+  const a = calculerSilo({ ...d, matId: "ble" }), b = calculerSilo({ ...d, mat: p.mat, matId: "perso" });
+  assert.ok(Math.abs(a.base.phf - b.base.phf) < 1e-9 && Math.abs(a.pvft - b.pvft) < 1e-9);
+  assert.match(produitPerso({ ...PERSO_DEFAUT, K: 3 }).erreur, /K/);
+  assert.match(calculerSilo({ ...d, matId: "perso", erreurProduit: "x" }).erreur, /x/);
+});

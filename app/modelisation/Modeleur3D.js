@@ -542,7 +542,8 @@ export default function Modeleur3D() {
   };
   // ---------- modification : déplacer, copier, miroir, rotation, prolonger ----------
   const NOMS_EDIT = { deplacer: "Déplacer", copier: "Copier", miroir: "Miroir", rotation: "Rotation", prolonger: "Prolonger" };
-  const aSel = sel.n.length + sel.b.length > 0;
+  const silosSel = !sel.n.length && !sel.b.length && selSilo !== null && modele.silos?.[selSilo] ? [selSilo] : [];   // silo choisi dans son panneau, sans autre sélection
+  const aSel = sel.n.length + sel.b.length + silosSel.length > 0;
   const outilEdition = o => {
     setService("modifier"); setDepart(null); setProlA(null);
     if (o === "prolonger") { setOutil(o); dire("Prolonger : cliquez la barre à prolonger (côté de l'extrémité à déplacer), puis la barre limite."); return; }
@@ -553,10 +554,10 @@ export default function Modeleur3D() {
         : `${NOMS_EDIT[o]} : cliquez le point de base, puis le point de destination (ou tapez @dx ; dy ; dz).`);
   };
   const appliquerEdition = (f, copies, quoi) => {
-    const r = transformer(modele, sel, f, { copies });
+    const r = transformer(modele, { ...sel, silos: silosSel }, f, { copies });
     setModele(r.modele); setSel(r.sel); setDepart(null); setOutil("select"); setSurvol(null);
-    const { noeuds, barres, panneaux } = r.nb;
-    dire(copies ? `${quoi} : ${barres} barre(s), ${noeuds} nœud(s)${panneaux ? `, ${panneaux} panneau(x)` : ""} créés.` : `${quoi} : ${barres} barre(s), ${noeuds} nœud(s)${panneaux ? `, ${panneaux} panneau(x)` : ""} ; nœuds confondus fusionnés.`);
+    const { noeuds, barres, panneaux, silos } = r.nb, ps = `${panneaux ? `, ${panneaux} panneau(x)` : ""}${silos ? `, ${silos} silo(s)` : ""}`;
+    dire(copies ? `${quoi} : ${barres} barre(s), ${noeuds} nœud(s)${ps} créés.` : `${quoi} : ${barres} barre(s), ${noeuds} nœud(s)${ps} ; nœuds confondus fusionnés.`);
   };
   const nbCopies = (v, min) => Math.min(Math.max(Math.round(lireNb(v)) || 0, min), 50);
   const editerPoint = p => {
@@ -838,7 +839,7 @@ export default function Modeleur3D() {
           {ch("m3d-sil-hv", "Hauteur de virole (m)", "hv")}
         </div>
         <div className="m3d-2">
-          <div><label htmlFor="m3d-sil-mat">Produit stocké</label><select id="m3d-sil-mat" value={S.matId} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.matId = v; }); }}>{MATERIAUX_SILO.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}</select></div>
+          <div><label htmlFor="m3d-sil-mat">Produit stocké</label><select id="m3d-sil-mat" value={S.matId} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.matId = v; }); }}>{MATERIAUX_SILO.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}<option value="perso">Produit personnalisé (je saisis ses propriétés)</option></select></div>
           <div><label htmlFor="m3d-sil-paroi">Paroi verticale</label><select id="m3d-sil-paroi" value={S.paroi} onChange={e => { const v = +e.target.value; modifierSilo(Q => { Q.paroi = v; Q.paroiTremie = v; }); }}>{PAROIS_SILO.map(([v, t], i) => <option key={v} value={i}>{t.split(" — ")[0]}</option>)}</select></div>
           <div><label htmlFor="m3d-sil-aac">Classe des actions</label><select id="m3d-sil-aac" value={S.aac} onChange={e => { const v = +e.target.value; modifierSilo(Q => { Q.aac = v; }); }}><option value="1">1 — petit silo</option><option value="2">2 — courant</option><option value="3">3 — grand (essais)</option></select></div>
           <div><label htmlFor="m3d-sil-tremie">Fond</label><select id="m3d-sil-tremie" value={S.tremie} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.tremie = v; }); }}><option value="plat">Fond plat</option><option value="conique">Trémie conique</option><option value="pyramidale">Trémie pyramidale</option><option value="coin">Trémie en coin</option></select></div>
@@ -850,6 +851,11 @@ export default function Modeleur3D() {
           {ch("m3d-sil-equip", "Toit et équipements (kN)", "equip")}
           {ch("m3d-sil-rempl", "Remplissage (%)", "remplissage")}
         </div>
+        {S.matId === "perso" && <div className="m3d-2">
+          <div><label htmlFor="m3d-sil-p-nom">Nom du produit</label><input id="m3d-sil-p-nom" value={S.perso?.nom ?? ""} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.perso = { ...Q.perso, nom: v }; }); }} /></div>
+          {[["gu", "γ poids volumique (kN/m³)"], ["phii", "φi frottement interne (°)"], ["phir", "φr angle de repos (°)"], ["K", "K pression latérale"], ["mu", "μ frottement paroi"], ["aK", "aK"], ["amu", "aμ"], ["aphi", "aφ"], ["Cop", "Cop"]].map(([k, t]) =>
+            champ(`m3d-sil-p-${k}`, t, S.perso?.[k] ?? "", v => { modifierSilo(Q => { Q.perso = { ...Q.perso, [k]: v }; }); }))}
+        </div>}
         {A?.erreur ? <div className="verdict ko"><span>✖</span><div>{A.erreur}</div></div> : A && <table className="m3d-resume"><tbody>
           <tr><th>Silo {A.r.classe}</th><td>h<sub>c</sub>/d<sub>c</sub> = {f2(A.r.el)}</td></tr>
           <tr><th>Produit (cas P)</th><td>{fmt(A.produit, 0)} kN ({fmt(A.produit / 9.81, 1)} t)</td></tr>
@@ -925,7 +931,7 @@ export default function Modeleur3D() {
       <button type="button" className="m3d-cmd" onClick={fusionner}><Icone d={I.fusionner} /><span>Fusionner nœuds</span></button>
       <button type="button" className="m3d-cmd" onClick={inverserSel}><Icone d={I.inverser} /><span>Inverser sens</span></button>
     </div>
-    <div className="hint">{aSel ? `Sélection : ${sel.b.length} barre(s), ${sel.n.length} nœud(s) — les nœuds intermédiaires et les panneaux posés sur la sélection suivent.` : "Sélectionnez d'abord les éléments (clic, Ctrl + clic, fenêtre de gauche à droite, capture de droite à gauche)."}</div>
+    <div className="hint">{aSel ? `Sélection : ${sel.b.length} barre(s), ${sel.n.length} nœud(s)${silosSel.length ? `, silo ${modele.silos[selSilo].nom}` : ""} — les nœuds intermédiaires, les panneaux et les silos posés sur la sélection suivent.` : "Sélectionnez d'abord les éléments (clic, Ctrl + clic, fenêtre de gauche à droite, capture de droite à gauche)."}</div>
     <div className="m3d-2">
       {champ("m3d-ecop", "Copier : nombre de copies", edit.copies, v => setEdit({ ...edit, copies: v }), { type: "number", min: "1", max: "50" })}
       <div><label htmlFor="m3d-egar">Miroir</label><select id="m3d-egar" value={edit.garder ? "1" : "0"} onChange={e => setEdit({ ...edit, garder: e.target.value === "1" })}><option value="1">Conserver l'original</option><option value="0">Sans copie</option></select></div>
