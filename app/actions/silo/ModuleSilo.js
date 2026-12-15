@@ -26,6 +26,11 @@ export default function ModuleSilo() {
   const [vidange, setVidange] = useState("gravite");
   const [construction, setConstruction] = useState("mince"), [epaisseur, setEpaisseur] = useState("4");
   const [tremie, setTremie] = useState("conique"), [beta, setBeta] = useState("30"), [sortie, setSortie] = useState("0.5");
+  // Explosion de poussières : champs de saisie seulement (aucun calcul de dimensionnement des évents ici)
+  const [expl, setExpl] = useState({ kst: "", pmax: "", pstat: "", pred: "", av: "", recul: "", dist: "", note: "" });
+  const majExpl = (k, v) => setExpl(e => ({ ...e, [k]: v }));
+  const explSaisie = [["kst", <>K<sub>st</sub> de la poussière (bar·m/s)</>], ["pmax", <>P<sub>max</sub> de la poussière (bar)</>], ["pstat", <>P<sub>stat</sub> d'ouverture de l'évent (kPa)</>],
+    ["pred", <>P<sub>red,max</sub> retenue pour la structure (kPa)</>], ["av", <>Surface d'évent A<sub>v</sub> (m²)</>], ["recul", "Force de recul de l'évent (kN)"], ["dist", "Distance de sécurité devant l'évent (m)"]];
   const [cohesif, setCohesif] = useState(false), [vitesse, setVitesse] = useState("5");
   const refResultats = useRef(null), refDetail = useRef(null);
 
@@ -205,9 +210,19 @@ export default function ModuleSilo() {
             <div>Hauteur équivalente h<sub>o</sub> = {fmt(r.g.ho, 2)} m ; z<sub>o</sub> = {fmt(r.zo, 2)} m (Janssen) ; section A = {fmt(r.g.A, 2)} m², périmètre U = {fmt(r.g.U, 2)} m.</div>
             <div>Vidange : C<sub>h</sub> = {fmt(r.fv.Ch, 3)} ; C<sub>w</sub> = {fmt(r.fv.Cw, 3)} {r.fv.ref ? `(${r.fv.ref})` : ""}.</div>
             <div>Pressions de Janssen : p<sub>hf</sub> = γ·K·z<sub>V</sub>, p<sub>hf</sub> = p<sub>ho</sub>·(1 − e<sup>−z/zo</sup>) pour un silo élancé (5.1 à 5.7) ; silos trapus et intermédiaires : 5.71 à 5.81.</div>
+            {explSaisie.some(([k]) => expl[k] !== "") && <div id="si-expl-recap">Explosion de poussières (valeurs saisies, non calculées) : {explSaisie.filter(([k]) => expl[k] !== "").map(([k, t], i) => <span key={k}>{i ? " ; " : ""}{t} = {expl[k]}</span>)}{expl.note ? ` ; référence : ${expl.note}` : ""}.</div>}
             <div>Valeurs caractéristiques, sans coefficient partiel : appliquer γ<sub>Q</sub> = 1,5 (EN 1990) à l'ELU.</div>
           </div>
         )}</div>
+      </div>
+
+      <div className="card"><h2>Explosion de poussières : données à renseigner</h2>
+        <div className="hint">Champs de saisie seulement : le dimensionnement des évents (surface, pression réduite, force de recul) n'est pas calculé ici. Reprenez les valeurs de la note de calcul d'évent
+          (NF EN 14491, fabricant d'évents ou bureau d'études) : elles sont rappelées dans le détail des calculs et à copier avec les résultats. La pression réduite P<sub>red,max</sub> relève d'une situation accidentelle, à vérifier à part.</div>
+        <div className="grid" id="si-expl">
+          {explSaisie.map(([k, t]) => <div key={k}><label htmlFor={`si-expl-${k}`}>{t}</label><input id={`si-expl-${k}`} type="number" min="0" step="any" value={expl[k]} onChange={e => majExpl(k, e.target.value)} /></div>)}
+          <div style={{ gridColumn: "1 / -1" }}><label htmlFor="si-expl-note">Référence de la note de calcul d'évent</label><input id="si-expl-note" type="text" value={expl.note} onChange={e => majExpl("note", e.target.value)} placeholder="ex. note du fabricant, indice, date" /></div>
+        </div>
       </div>
 
       <div className="note">
