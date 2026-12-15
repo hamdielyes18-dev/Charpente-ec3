@@ -17,7 +17,7 @@ import { geometriePanneau, TYPES_PANNEAU } from "../../lib/modele3d/panneaux.js"
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LETTRE = i => (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(64 + Math.floor(i / 26)) + String.fromCharCode(65 + i % 26));
-const COUL_CAS = { G: "#7c5c3b", Q: "#d9480f", S: "#1c7ed6", W: "#2b8a3e" };
+const COUL_CAS = { G: "#7c5c3b", Q: "#d9480f", P: "#a8741a", S: "#1c7ed6", W: "#2b8a3e" };
 export const COULEURS_GROUPES = ["#5b7fa6", "#8a6fb0", "#4f9a94", "#b07a4f", "#6b8e3d", "#a65b7f", "#4a6fa5", "#9a8a4f"];
 
 export function couleurTaux(t) {
@@ -320,6 +320,7 @@ export class Moteur3D {
     });
     // panneaux de charge (dalles, couvertures, bardages)
     this.dessinerPanneaux(modele, o.selPan, D, resultatsTrace);
+    this.dessinerSilos(modele, o.selSilo, resultatsTrace);
     // charges du cas actif (vue du modèle)
     if (!resultatsTrace) this.dessinerCharges(modele, casActif, D);
     // résultats
@@ -338,6 +339,36 @@ export class Moteur3D {
     g.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().normalize());
     g.position.copy(depart.clone().sub(dir.clone().normalize().multiplyScalar(long)));
     return g;
+  }
+
+  // Silos : virole translucide, trémie, niveau de produit, nom
+  dessinerSilos(modele, selSilo, discret) {
+    (modele.silos ?? []).forEach((S, k) => {
+      const sel = selSilo === k, circ = S.forme === "circulaire", dx = circ ? +S.dia : +S.a, dy = circ ? +S.dia : +S.b, hv = +S.hv;
+      if (!(dx > 0 && dy > 0 && hv > 0)) return;
+      const coul = sel ? "#f59f00" : "#a8741a", dc = Math.min(dx, dy);
+      const plat = S.tremie === "plat", beta = Math.min(Math.max(+S.beta || 30, 5), 80) * Math.PI / 180, so = Math.max(+S.sortie || 0, 0);
+      const hh = plat ? 0 : Math.min(Math.max(((dc - so) / 2) / Math.tan(beta), 0.1), 40);
+      const mat = (c, op) => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: discret ? op * 0.4 : op, roughness: 0.7, depthWrite: false, side: THREE.DoubleSide });
+      const ajouter = (geo, c, op, x, y, z, ech) => {
+        const m = new THREE.Mesh(geo, mat(c, op)); m.rotation.x = Math.PI / 2; m.position.set(S.x + x, S.y + y, z); if (ech) m.scale.set(...ech);
+        m.userData = { silo: k }; this.gPan.add(m);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: coul })); e.rotation.copy(m.rotation); e.position.copy(m.position); e.scale.copy(m.scale); this.gPan.add(e);
+      };
+      const corps = (h, f) => (circ ? new THREE.CylinderGeometry(dx / 2 * f, dx / 2 * f, h, 40) : new THREE.BoxGeometry(dx * f, h, dy * f));
+      const zc = +S.z + hv / 2;
+      ajouter(corps(hv, 1), "#cbd5e1", 0.18, 0, 0, zc);
+      const r = Math.min(Math.max(+S.remplissage || 0, 0), 100) / 100;
+      if (r > 0) ajouter(corps(hv * r, 0.97), "#e0b24d", 0.55, 0, 0, +S.z + hv * r / 2);
+      if (!plat) {
+        const rt = circ ? dx / 2 : dc / 2 / Math.SQRT1_2 * 1, rs = circ ? so / 2 : so / 2 / Math.SQRT1_2;
+        const g = new THREE.CylinderGeometry(rt, rs, hh, circ ? 40 : 4);
+        const m = new THREE.Mesh(g, mat("#cbd5e1", 0.3)); m.rotation.x = Math.PI / 2; m.rotation.y = circ ? 0 : Math.PI / 4;
+        m.position.set(S.x, S.y, +S.z - hh / 2); if (!circ) m.scale.set(dx / dc, 1, dy / dc);
+        m.rotation.order = "XZY"; this.gPan.add(m);
+      }
+      if (!discret) this.gPan.add(this.label(`${S.nom} · silo ${circ ? `⌀ ${dx}` : `${dx} × ${dy}`} m`, V(S.x, S.y, +S.z + hv + Math.max(0.3, hv * 0.04)), { couleur: sel ? "#c2410c" : "#343a40", fond: "rgba(255,255,255,.8)", px: 11 }));
+    });
   }
 
   // Panneaux : surface translucide, contour, double flèche du sens porteur, normale (couvertures et bardages), nom

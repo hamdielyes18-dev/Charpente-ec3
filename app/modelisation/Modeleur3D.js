@@ -10,6 +10,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmt } from "../../lib/format.js";
 import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, troncons, ELEMENTS, SECTIONS_MODELE as SECTIONS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
+import { AIDES } from "./aides3d.js";
+import { silo as nouveauSilo, analyserSilo } from "../../lib/modele3d/silos.js";
+import { MATERIAUX_SILO, PAROIS_SILO } from "../../lib/ec3/silo.js";
 import { TYPES_PANNEAU, panneau, avecPanneaux, appuisPanneau, geometriePanneau } from "../../lib/modele3d/panneaux.js";
 import { transformer, translation, rotation, planMiroir, fusionnerNoeuds, prolonger, inverser, plusProches, noeudsDeSelection } from "../../lib/modele3d/edition.js";
 import { Moteur3D, couleurTaux } from "./moteur3d.js";
@@ -43,6 +46,7 @@ const I = {
   projet: "M5 3h14v18H5zM8 7h8M8 11h8M8 15h5",
   recherche: "M11 4a7 7 0 110 14 7 7 0 010-14zM20 20l-4-4",
   image: "M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01",
+  silo: "M6 4h12v10l-4 5h-4l-4-5zM6 8h12M12 19v2",
   panneau: "M3 8l9-4 9 4-9 4zM3 8v8l9 4 9-4V8M8 10.5l8-3.5",
   charge: "M6 3v12M12 3v12M18 3v12M3 15l3 4 3-4M9 15l3 4 3-4M15 15l3 4 3-4",
   ajuster: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
@@ -99,6 +103,7 @@ export default function Modeleur3D() {
   const [rectB, setRectB] = useState({ b: "300", h: "500" }), [typeSec, setTypeSec] = useState("profil");
   const [appuiT, setAppuiT] = useState("encastre");
   const [typeEl, setTypeEl] = useState("poteau");
+  const [selSilo, setSelSilo] = useState(null);
   const [typePan, setTypePan] = useState("dalle"), [selPan, setSelPan] = useState(null), [ptsPan, setPtsPan] = useState([]);
   const [nivPan, setNivPan] = useState("");
   const [qv, setQv] = useState("-10"), [qdir, setQdir] = useState("Z"), [larg, setLarg] = useState("");
@@ -112,6 +117,34 @@ export default function Modeleur3D() {
   const [gen, setGen] = useState({ poteau: "HEB 200", poutreX: "IPE 300", poutreY: "IPE 240", g: "3", q: "2.5", s: "0.45", w: "0.6" });
 
   useVue3D("modele-3d", { nb: modele.barres.length });
+  // aide détaillée de chaque case : icône « i » (survol ou clavier) et info-bulle, d'après aides3d.js
+  const racine = useRef(null);
+  useEffect(() => {
+    const R = racine.current; if (!R) return;
+    const texte = e => {
+      if (e.id && AIDES[e.id]) return AIDES[e.id];
+      const al = e.getAttribute("aria-label") ?? "";
+      if (al && AIDES[al]) return AIDES[al];
+      if (al.startsWith("Charge ")) return AIDES[al] ?? AIDES["Charge G"];
+      if (al.startsWith("Direction ")) return AIDES.Direction;
+      if (al.startsWith("Projection horizontale")) return AIDES["Projection horizontale"];
+      const lab = (e.closest("label")?.textContent ?? "").replace(/\s+/g, " ").trim();
+      const k = Object.keys(AIDES).find(c => lab && lab.startsWith(c));
+      return k ? AIDES[k] : "";
+    };
+    R.querySelectorAll(".m3d-saisie input, .m3d-saisie select, .m3d-proprietes input, .m3d-proprietes select, #m3d-cmd").forEach(e => {
+      if (e.type === "file") return;
+      const t = texte(e); if (!t) return;
+      e.title = t;
+      const lab = e.id ? R.querySelector(`label[for="${e.id}"]`) : e.closest("label");
+      if (e.id === "m3d-cmd") return;
+      if (lab && !lab.querySelector(".m3d-aide")) {
+        const i = document.createElement("span"); i.className = "m3d-aide"; i.tabIndex = 0; i.setAttribute("role", "note"); i.dataset.aide = t; i.textContent = "i"; i.title = t;
+        lab.appendChild(i);
+      } else if (lab) { const i = lab.querySelector(".m3d-aide"); if (i && i.dataset.aide !== t) { i.dataset.aide = t; i.title = t; } }
+    });
+  });
+
   const dire = t => setJournal(j => [...j.slice(-30), t]);
   // modèle affiché : charges des panneaux réparties sur les barres porteuses (sinon modèle seul et message)
   const repPan = useMemo(() => avecPanneaux(modele), [modele]);
@@ -144,9 +177,9 @@ export default function Modeleur3D() {
   useEffect(() => { try { localStorage.setItem(CLE, JSON.stringify(modele)); } catch { /* rien */ } }, [modele]);
   useEffect(() => {
     const E = moteur.current; if (!E) return;
-    E.legende = ""; E.maj({ modele: modeleAff, res, affichage, combo, echelle, casActif, niveau, rendu, sel, survol, depart, outil, selPan }); setLegende(E.legende || "");
+    E.legende = ""; E.maj({ modele: modeleAff, res, affichage, combo, echelle, casActif, niveau, rendu, sel, survol, depart, outil, selPan, selSilo }); setLegende(E.legende || "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modeleAff, res, affichage, combo, echelle, casActif, niveau, rendu, selPan]);
+  }, [modeleAff, res, affichage, combo, echelle, casActif, niveau, rendu, selPan, selSilo]);
   useEffect(() => { const E = moteur.current; if (E?.o) { E.o = { ...E.o, sel }; E.majSelection(sel, survol); } }, [sel, survol]);
   useEffect(() => { const t = setTimeout(() => moteur.current?.redimensionner(), 40); return () => clearTimeout(t); }, [plein]);
 
@@ -217,7 +250,7 @@ export default function Modeleur3D() {
     const q = { ...depart }; q["xyz"[i]] = p["xyz"[i]];
     return { type: "p", p: q, d: h.d, accroche: "ortho" };
   };
-  const typesOutil = { deplacer: ["n", "p"], copier: ["n", "p"], miroir: ["n", "p"], rotation: ["n", "p"], prolonger: ["b"], panneau: ["n", "p"], select: ["n", "b"], barre: ["n", "p"], noeud: ["n", "p"], appui: ["n"], charge: ["n", "b"], supprimer: ["n", "b"] };
+  const typesOutil = { deplacer: ["n", "p"], copier: ["n", "p"], miroir: ["n", "p"], rotation: ["n", "p"], prolonger: ["b"], panneau: ["n", "p"], silo: ["n", "p"], select: ["n", "b"], barre: ["n", "p"], noeud: ["n", "p"], appui: ["n"], charge: ["n", "b"], supprimer: ["n", "b"] };
 
   // ---------- édition ----------
   const indexNoeud = (m, p) => {
@@ -265,6 +298,17 @@ export default function Modeleur3D() {
   };
   const modifierPanneau = f => { if (selPan === null) return; setModele(m => { m.panneaux = m.panneaux.map((P, k) => { if (k !== selPan) return P; const Q = structuredClone(P); f(Q); return Q; }); return m; }); };
   const supprimerPanneau = () => { if (selPan === null) return; setModele(m => { m.panneaux = m.panneaux.filter((_, k) => k !== selPan); return m; }); dire(`Panneau ${modele.panneaux[selPan]?.nom ?? ""} supprimé.`); setSelPan(null); };
+  // ---------- silos ----------
+  const creerSilo = p => {
+    const k = modele.silos?.length ?? 0, S = nouveauSilo(`S${k + 1}`, +f2(p.x).replace(",", "."), +f2(p.y).replace(",", "."), +f2(p.z).replace(",", "."));
+    S.x = Math.round(p.x * 1000) / 1000; S.y = Math.round(p.y * 1000) / 1000; S.z = Math.round(p.z * 1000) / 1000;
+    setModele(m => { m.silos = [...(m.silos ?? []), S]; return m; });
+    setSelSilo(k); setService("silos");
+    dire(`Silo ${S.nom} posé en (${f2(S.x)} ; ${f2(S.y)}) à la cote z = ${f2(S.z)} m : réglez ses dimensions et son produit dans les propriétés.`);
+  };
+  const modifierSilo = f => { if (selSilo === null) return; setModele(m => { m.silos = m.silos.map((S, k) => { if (k !== selSilo) return S; const Q = structuredClone(S); f(Q); return Q; }); return m; }); };
+  const supprimerSilo = () => { if (selSilo === null) return; setModele(m => { m.silos = m.silos.filter((_, k) => k !== selSilo); return m; }); dire(`Silo ${modele.silos[selSilo]?.nom ?? ""} supprimé.`); setSelSilo(null); };
+  const outilSilo = () => { setOutil("silo"); setDepart(null); setService("silos"); dire("Silo : cliquez le centre du silo, à la cote de la jonction virole/trémie (nœud ou point de la grille)."); };
   const panneauNiveau = () => {
     const g = modele.grille, z = +nivPan; if (!g || !Number.isFinite(z) || nivPan === "") return;
     const x0 = Math.min(...g.x), x1 = Math.max(...g.x), y0 = Math.min(...g.y), y1 = Math.max(...g.y);
@@ -341,6 +385,7 @@ export default function Modeleur3D() {
       ajouterBarre(depart, p, typeEl !== "poteau"); return;
     }
     if (outil === "panneau") { if (h) pointPanneau(h.type === "n" ? modele.noeuds[h.k] : h.p); return; }
+    if (outil === "silo") { if (h) creerSilo(h.type === "n" ? modele.noeuds[h.k] : h.p); return; }
     if (outil === "noeud" && h) { const p = h.type === "n" ? modele.noeuds[h.k] : h.p; setModele(mm => { indexNoeud(mm, p); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
     if (outil === "appui" && h?.type === "n") { setModele(mm => { mm.noeuds[h.k].appui = appuiT; return mm; }); dire(`Appui « ${APPUIS[appuiT].nom} » au nœud N${h.k + 1}.`); return; }
     if (outil === "charge" && h) { h.type === "b" ? chargeBarre(h.k) : chargeNoeud(h.k); return; }
@@ -423,6 +468,7 @@ export default function Modeleur3D() {
     if (["deplacer", "copier"].includes(outil) && rel && !depart) { const n = outil === "copier" ? nbCopies(edit.copies, 1) : 0; appliquerEdition(translation(p), n, `${outil === "copier" ? `Copie (${n} fois)` : "Déplacement"} de (${v.map(f2).join(" ; ")}) m`); return; }
     if (["deplacer", "copier", "miroir", "rotation"].includes(outil)) { editerPoint(p); return; }
     if (outil === "panneau") { pointPanneau(p); return; }
+    if (outil === "silo") { creerSilo(p); return; }
     if (outil === "noeud") { setModele(mm => { indexNoeud(mm, p); return mm; }); dire(`Nœud en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); return; }
     if (outil !== "barre") setOutil("barre");
     if (!depart) { setDepart(p); dire(`Départ en (${f2(p.x)} ; ${f2(p.y)} ; ${f2(p.z)}).`); } else ajouterBarre(depart, p, typeEl !== "poteau");
@@ -606,6 +652,7 @@ export default function Modeleur3D() {
     { id: "charges", st: "charges", nom: "Charges", cmds: [
       ...Object.keys(CAS).map(k => ({ id: `cas-${k}`, nom: `Cas ${k} — ${CAS[k].nom.split(" ")[0]}`, ic: "charge", n: nbCharges(k), actif: service === "charges" && casActif === k, fn: () => { setCasActif(k); setService("charges"); } })),
       { id: "charge", nom: "Charge sur barre ou nœud", ic: "charge", actif: outil === "charge", fn: () => choisirOutil("charge") },
+      { id: "silos", nom: "Silos (poids du produit stocké)", ic: "silo", actif: outil === "silo", n: modele.silos?.length || undefined, fn: outilSilo },
       { id: "panneaux", nom: "Panneaux de charge", ic: "panneau", n: modele.panneaux?.length || undefined, fn: () => setService("panneaux") },
       { id: "combinaisons", nom: "Combinaisons", ic: "calcul", n: combinaisons(presents).length, fn: () => setService("combinaisons") }] },
     { id: "calcul", st: "calcul", nom: "Calcul", cmds: [
@@ -741,7 +788,7 @@ export default function Modeleur3D() {
             <option value="1">{`Selon l'arête 1 (${axeTxt(gP.e1)})`}</option><option value="2">{`Selon l'arête 2 (${axeTxt(gP.e2)})`}</option><option value="deux">Deux directions (½ + ½)</option></select></div>
         </div>
         <table className="m3d-pancharges"><thead><tr><th>Cas</th><th>q (kN/m²)</th><th>Direction</th><th title="Par m² de projection horizontale (neige)">Proj.</th></tr></thead><tbody>
-          {Object.keys(CAS).map(c => { const v = P.charges?.[c] ?? { q: "", dir: c === "W" ? "n" : "grav" }; return <tr key={c}><th>{c}</th>
+          {Object.keys(CAS).filter(c => c !== "P").map(c => { const v = P.charges?.[c] ?? { q: "", dir: c === "W" ? "n" : "grav" }; return <tr key={c}><th>{c}</th>
             <td><input aria-label={`Charge ${c}`} value={v.q ?? ""} onChange={e => { const t = e.target.value; modifierPanneau(Q => { Q.charges = { ...(Q.charges ?? {}), [c]: { ...v, q: t === "" ? "" : lireNb(t) } }; }); }} /></td>
             <td><select aria-label={`Direction ${c}`} value={v.dir} onChange={e => { const t = e.target.value; modifierPanneau(Q => { Q.charges = { ...(Q.charges ?? {}), [c]: { ...v, dir: t } }; }); }}>
               <option value="grav">Gravité (−Z)</option><option value="n">Normale (flèche verte)</option><option value="X">+X global</option><option value="Y">+Y global</option><option value="Z">+Z global</option></select></td>
@@ -749,6 +796,47 @@ export default function Modeleur3D() {
         </tbody></table>
         <div className="hint">Valeur négative pour inverser le sens (dépression). La flèche verte indique la normale du panneau ; la double flèche, le sens porteur. Les charges réparties obtenues s'affichent sur les barres pour le cas actif.</div>
         <div className="m3d-boutons"><button type="button" className="copy" onClick={() => modifierPanneau(Q => { Q.pts = [Q.pts[2], Q.pts[1], Q.pts[0]]; if (Q.sens !== "deux") Q.sens = Q.sens === "2" ? "1" : "2"; })}>Inverser la normale</button><button type="button" className="copy" onClick={supprimerPanneau}>Supprimer</button></div>
+      </>}
+    </>;
+  }
+  else if (service === "silos") {
+    const S = selSilo !== null ? modele.silos?.[selSilo] : null, A = S ? analyserSilo(S, modele.noeuds) : null;
+    const ch = (id, lib, k, props = {}) => champ(id, lib, S[k], v => { const x = lireNb(v); modifierSilo(Q => { Q[k] = v === "" || !Number.isFinite(x) ? v : x; }); }, props);
+    const circ = S?.forme === "circulaire";
+    proprietes = <>
+      <h3>Silos</h3>
+      <div className="hint">Un silo est posé sur la structure : il lui transmet le poids du produit stocké (cas P) et le poids de son enveloppe (cas G), à parts égales sur les nœuds situés sous son emprise à la cote de la jonction virole/trémie. Les pressions sur les parois (EN 1991-4) se calculent dans le module Silos de la rubrique Actions.</div>
+      <div className="m3d-boutons"><button type="button" className={`copy${outil === "silo" ? " actif" : ""}`} onClick={outilSilo}>Poser un silo (clic)</button></div>
+      {(modele.silos?.length ?? 0) > 0 && <div className="m3d-groupes">{modele.silos.map((Q, k) => <button type="button" key={k} className={selSilo === k ? "actif" : ""} onClick={() => setSelSilo(k)}>{Q.nom}</button>)}</div>}
+      {S && <>
+        <div className="m3d-3">{[["x", "Centre X (m)"], ["y", "Centre Y (m)"], ["z", "Cote z d'appui (m)"]].map(([k, t]) => ch(`m3d-sil-${k}`, t, k))}</div>
+        <div className="m3d-2">
+          <div><label htmlFor="m3d-sil-forme">Section</label><select id="m3d-sil-forme" value={S.forme} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.forme = v; }); }}><option value="circulaire">Circulaire</option><option value="rectangulaire">Rectangulaire</option></select></div>
+          {circ ? ch("m3d-sil-dia", "Diamètre (m)", "dia") : ch("m3d-sil-a", "Côté a, selon X (m)", "a")}
+          {!circ && ch("m3d-sil-b", "Côté b, selon Y (m)", "b")}
+          {ch("m3d-sil-hv", "Hauteur de virole (m)", "hv")}
+        </div>
+        <div className="m3d-2">
+          <div><label htmlFor="m3d-sil-mat">Produit stocké</label><select id="m3d-sil-mat" value={S.matId} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.matId = v; }); }}>{MATERIAUX_SILO.map(m => <option key={m.id} value={m.id}>{m.nom}</option>)}</select></div>
+          <div><label htmlFor="m3d-sil-paroi">Paroi verticale</label><select id="m3d-sil-paroi" value={S.paroi} onChange={e => { const v = +e.target.value; modifierSilo(Q => { Q.paroi = v; Q.paroiTremie = v; }); }}>{PAROIS_SILO.map(([v, t], i) => <option key={v} value={i}>{t.split(" — ")[0]}</option>)}</select></div>
+          <div><label htmlFor="m3d-sil-aac">Classe des actions</label><select id="m3d-sil-aac" value={S.aac} onChange={e => { const v = +e.target.value; modifierSilo(Q => { Q.aac = v; }); }}><option value="1">1 — petit silo</option><option value="2">2 — courant</option><option value="3">3 — grand (essais)</option></select></div>
+          <div><label htmlFor="m3d-sil-tremie">Fond</label><select id="m3d-sil-tremie" value={S.tremie} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.tremie = v; }); }}><option value="plat">Fond plat</option><option value="conique">Trémie conique</option><option value="pyramidale">Trémie pyramidale</option><option value="coin">Trémie en coin</option></select></div>
+          {S.tremie !== "plat" && ch("m3d-sil-beta", "Demi-angle trémie β (°)", "beta")}
+          {S.tremie !== "plat" && ch("m3d-sil-sortie", "Largeur de sortie (m)", "sortie")}
+          {ch("m3d-sil-ep", "Épaisseur de tôle (mm)", "epaisseur")}
+          {ch("m3d-sil-rayon", "Rayon d'appui (m, 0 = emprise)", "rayonAppui")}
+          {ch("m3d-sil-equip", "Toit et équipements (kN)", "equip")}
+          {ch("m3d-sil-rempl", "Remplissage (%)", "remplissage")}
+        </div>
+        {A?.erreur ? <div className="verdict ko"><span>✖</span><div>{A.erreur}</div></div> : A && <table className="m3d-resume"><tbody>
+          <tr><th>Silo {A.r.classe}</th><td>h<sub>c</sub>/d<sub>c</sub> = {f2(A.r.el)}</td></tr>
+          <tr><th>Produit (cas P)</th><td>{fmt(A.produit, 0)} kN ({fmt(A.produit / 9.81, 1)} t)</td></tr>
+          <tr><th>Enveloppe (cas G)</th><td>{fmt(A.enveloppe, 0)} kN</td></tr>
+          <tr><th>Nœuds d'appui</th><td>{A.appuis.length ? `${A.appuis.length} : ${A.appuis.slice(0, 8).map(i => `N${i + 1}`).join(", ")}${A.appuis.length > 8 ? "…" : ""} (${fmt((A.produit + A.enveloppe) / A.appuis.length, 1)} kN chacun)` : "aucun : voir la cote z"}</td></tr>
+          <tr><th>Pression horizontale en pied</th><td>{fmt(A.r.base.phf, 1)} kPa (remplissage), {fmt(A.r.base.phe, 1)} kPa (vidange)</td></tr>
+        </tbody></table>}
+        <div className="hint">Les nœuds d'appui sont ceux situés à la cote z, sous l'emprise du silo (marge 10 cm) : dessinez un anneau de poutres et des poteaux sous le silo. La répartition est à parts égales : pour un appui non symétrique, ajoutez des charges nodales à la main. Les effets du vent sur le silo, de la vidange excentrée et des actions dynamiques ne sont pas ajoutés. Coefficients de combinaison du cas P pris égaux à 1 : à vérifier.</div>
+        <div className="m3d-boutons"><button type="button" className="copy" onClick={supprimerSilo}>Supprimer le silo</button></div>
       </>}
     </>;
   }
@@ -846,6 +934,7 @@ export default function Modeleur3D() {
         <tr><th>Nombre de nœuds</th><td>{modele.noeuds.length}</td></tr>
         <tr><th>Nombre de barres</th><td>{modele.barres.length}</td></tr>
         <tr><th>Panneaux de charge</th><td>{modele.panneaux?.length ?? 0}</td></tr>
+        <tr><th>Silos</th><td>{modele.silos?.length ?? 0}</td></tr>
         <tr><th>Appuis</th><td>{nbAppuis}</td></tr>
         <tr><th>Profilés utilisés</th><td>{profils.size}</td></tr>
         <tr><th>Cas de charge</th><td>{presents.length}</td></tr>
@@ -888,10 +977,10 @@ export default function Modeleur3D() {
     </>}
   </>;
 
-  const TITRES = { projet: "Données du projet", grille: "Grille d'axes", generateur: "Générateur d'ossature", barres: "Barres", noeuds: "Nœuds et appuis", charges: "Charges", panneaux: "Panneaux de charge", combinaisons: "Combinaisons", reactions: "Réactions", optimisation: "Optimisation", fichier: "Fichier", resultats: "Résultats", modifier: "Modification et accrochage" };
+  const TITRES = { projet: "Données du projet", grille: "Grille d'axes", generateur: "Générateur d'ossature", barres: "Barres", noeuds: "Nœuds et appuis", charges: "Charges", panneaux: "Panneaux de charge", silos: "Silos", combinaisons: "Combinaisons", reactions: "Réactions", optimisation: "Optimisation", fichier: "Fichier", resultats: "Résultats", modifier: "Modification et accrochage" };
   const outilV = (ic, t, actif, fn) => <button type="button" className={`m3d-flot-btn${actif ? " actif" : ""}`} title={t} aria-label={t} aria-pressed={!!actif} onClick={fn}><Icone d={I[ic]} /></button>;
   return (
-    <div className={`m3d${plein ? " plein" : ""}`} onKeyDown={onKey}>
+    <div ref={racine} className={`m3d${plein ? " plein" : ""}`} onKeyDown={onKey}>
       <header className="m3d-haut" role="toolbar" aria-label="Barre d'outils">
         <div className="m3d-marque"><span className="m3d-logo" aria-hidden="true"><Icone d={I.iso} /></span><div><strong>Modeleur 3D</strong><small>{`${modele.noeuds.length} nœuds · ${modele.barres.length} barres`}</small></div></div>
         <div className="m3d-haut-outils">
@@ -953,6 +1042,7 @@ export default function Modeleur3D() {
               {outilV("noeud", "Nœud", outil === "noeud", () => choisirOutil("noeud"))}
               {outilV("appui", "Appui", outil === "appui", () => choisirOutil("appui"))}
               {outilV("panneau", "Panneau de charge", outil === "panneau", () => outilPanneau())}
+              {outilV("silo", "Silo (produit stocké)", outil === "silo", outilSilo)}
               {outilV("charge", "Charge", outil === "charge", () => choisirOutil("charge"))}
               {outilV("supprimer", "Supprimer (Suppr)", outil === "supprimer", () => (sel.b.length || sel.n.length ? supprimer(sel.n, sel.b) : choisirOutil("supprimer")))}
               <span className="m3d-sep-h" />

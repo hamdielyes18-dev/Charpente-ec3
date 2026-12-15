@@ -1,0 +1,81 @@
+// Silos dans le modèle 3D : charges transmises à la structure porteuse.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { analyser, modeleVide } from "../lib/modele3d/modele.js";
+import { silo, analyserSilo, noeudsAppui, avecSilos } from "../lib/modele3d/silos.js";
+
+// 4 poteaux HEB 300 de 6 m, anneau carré de poutres IPE 300 à 6 m, silo carré de 4 m au-dessus
+function structure() {
+  const m = modeleVide();
+  const P = [[-2, -2], [2, -2], [2, 2], [-2, 2]];
+  P.forEach(([x, y]) => m.noeuds.push({ x, y, z: 0, appui: "encastre" }));
+  P.forEach(([x, y]) => m.noeuds.push({ x, y, z: 6, appui: "libre" }));
+  for (let k = 0; k < 4; k++) m.barres.push({ i: k, j: k + 4, section: "HEB 300", materiau: "S355", beta: 0 });
+  for (let k = 0; k < 4; k++) m.barres.push({ i: 4 + k, j: 4 + (k + 1) % 4, section: "IPE 300", materiau: "S355", beta: 0 });
+  const S = silo("S1", 0, 0, 6); S.forme = "rectangulaire"; S.a = 4; S.b = 4; S.hv = 8; S.matId = "ble"; S.tremie = "plat";
+  m.silos = [S];
+  return m;
+}
+
+test("le silo trouve ses nœuds d'appui à sa cote et sous son emprise", () => {
+  const m = structure();
+  assert.deepEqual(noeudsAppui(m.silos[0], m.noeuds), [4, 5, 6, 7]);
+  m.silos[0].z = 5;
+  assert.deepEqual(noeudsAppui(m.silos[0], m.noeuds), []);
+});
+
+test("charges : poids du produit (cas P) et de l'enveloppe (cas G) réparties à parts égales", () => {
+  const m = structure(), a = analyserSilo(m.silos[0], m.noeuds);
+  assert.ok(a.produit > 0 && a.enveloppe > 0);
+  const { modele } = avecSilos(m);
+  const P = modele.charges.P.nodales, G = modele.charges.G.nodales;
+  assert.equal(P.length, 4);
+  assert.ok(Math.abs(P.reduce((s, c) => s - c.F[2], 0) - a.produit) < 1e-9);
+  assert.ok(Math.abs(G.reduce((s, c) => s - c.F[2], 0) - a.enveloppe) < 1e-9);
+});
+
+test("poids du produit = γ·volume (fond plat, hauteur de virole + tas équivalent)", () => {
+  const m = structure(), S = m.silos[0], a = analyserSilo(S, m.noeuds);
+  const A = 16, vol = A * (S.hv + a.r.g.ho);
+  assert.ok(Math.abs(a.produit - a.r.mat.gu * vol) < 1e-6);
+});
+
+test("remplissage partiel : le poids du produit est proportionnel", () => {
+  const m = structure(); const a1 = analyserSilo(m.silos[0], m.noeuds); m.silos[0].remplissage = 50;
+  assert.ok(Math.abs(analyserSilo(m.silos[0], m.noeuds).produit - a1.produit / 2) < 1e-9);
+});
+
+test("les réactions d'appui reprennent le poids du silo (équilibre vertical)", () => {
+  const m = structure(), a = analyserSilo(m.silos[0], m.noeuds);
+  m.poidsPropre = false;
+  const r = analyser(m);
+  assert.ok(!r.erreur, r.erreur);
+  assert.ok(r.presents.includes("P"));
+  const sommeP = r.cas.P.reactions.reduce((s, v) => s + (v ? v[2] : 0), 0);
+  assert.ok(Math.abs(sommeP - a.produit) < 1e-6, `${sommeP} ≠ ${a.produit}`);
+  const sommeG = r.cas.G.reactions.reduce((s, v) => s + (v ? v[2] : 0), 0);
+  assert.ok(Math.abs(sommeG - a.enveloppe) < 1e-6);
+  assert.ok(r.combos.some(c => c.type === "ELU" && c.f.P === 1.5));
+  assert.equal(r.bilanSilos.length, 1);
+});
+
+test("erreurs : aucun appui sous le silo, silo de retenue", () => {
+  const m = structure(); m.silos[0].z = 3;
+  assert.match(analyser(m).erreur, /aucun nœud d'appui/);
+  const n = structure(); n.silos[0].hv = 0.5;
+  assert.match(analyser(n).erreur, /Silo S1/);
+});
+
+test("silo circulaire avec trémie : enveloppe plus lourde qu'un fond plat de même virole", () => {
+  const m = structure(); const S = m.silos[0]; S.forme = "circulaire"; S.dia = 3.5;
+  const plat = analyserSilo(S, m.noeuds); S.tremie = "conique"; S.beta = 30; S.sortie = 0.4;
+  const tr = analyserSilo(S, m.noeuds);
+  assert.ok(tr.enveloppe > 0 && tr.produit > plat.produit);
+});
+
+test("rayon d'appui : un silo circulaire sur un cadre carré plus large", () => {
+  const m = structure(); const S = m.silos[0]; S.forme = "circulaire"; S.dia = 3.5;
+  assert.deepEqual(noeudsAppui(S, m.noeuds), []);
+  S.rayonAppui = 3;
+  assert.deepEqual(noeudsAppui(S, m.noeuds), [4, 5, 6, 7]);
+});

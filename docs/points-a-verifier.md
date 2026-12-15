@@ -155,6 +155,15 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Silos : farine classée cohésive (case à cocher) | À vérifier | choix de l'utilisateur ; modifie Cb pour les silos élancés |
 | Silos : non traités | Limite | classe 3 (essais), excentrements > 0,25 dc, fond aéré ou fluidisé, parois ondulées, retenue (hc/dc ≤ 0,4), batteries, séisme, explosion ; valeurs caractéristiques sans coefficient partiel |
 
+## Modeleur 3D : silos
+
+| Point | Statut | Remarque |
+|---|---|---|
+| Coefficients ψ0 et ψ2 du cas P (produit stocké) pris égaux à 1 | À vérifier | valeur prudente ; à confirmer sur l'EN 1991-4 annexe A et l'annexe nationale |
+| Répartition du poids à parts égales sur les nœuds d'appui | Hypothèse | appuis non symétriques : ajouter des charges nodales ou ajuster le rayon d'appui |
+| Non ajoutés au modèle | Limite | vent sur le silo, vidange excentrée, actions dynamiques, pressions sur les parois (calculées dans le module Silos) |
+| Poids de l'enveloppe | Estimation | tôle d'épaisseur uniforme ; toit et équipements saisis à la main |
+
 ## Assistant Eurocodes
 
 | Point | Statut | Remarque |
