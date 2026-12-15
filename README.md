@@ -669,3 +669,5 @@ Compléments : poutre — entaille sur appui (§6.5.2, k_v de l'éq. 6.62, entai
 
 **Poutre acier** : interaction flexion – effort tranchant (EN 1993-1-1 §6.2.8, éq. 6.30) évaluée section par section
 lorsque V_Ed > 0,5V_pl,Rd ; tubes : (1 − ρ)·M_c,Rd. Tests des compléments : `tests/calculs-complementaires.test.js`.
+
+Les pages Eurocode transmises par l'utilisateur servent de référence (`docs/sources-eurocodes.md`). Les charges d'exploitation par catégorie d'usage sont dans une table commune (`lib/ec3/exploitation.js`), choisie par un sélecteur dans les modules dalle, balcon, escalier, plancher préfabriqué, descente de charges et le générateur du modeleur 3D.

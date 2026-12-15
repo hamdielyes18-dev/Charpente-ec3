@@ -11,7 +11,8 @@ export const AIDES = {
   "m3d-gen-poutreX": "Profilé des poutres parallèles à X, posées à chaque niveau entre poteaux. Exemple : IPE 300 pour 6 m de portée.",
   "m3d-gen-poutreY": "Profilé des poutres parallèles à Y. Souvent plus léger que les poutres X (solives ou poutres secondaires). Exemple : IPE 240.",
   "m3d-gen-g": "Charge permanente de plancher hors poids propre de l'ossature, en kN/m² : dalle, chape, revêtement, faux plafond. Béton de 12 cm sur bac collaborant : environ 3 kN/m².",
-  "m3d-gen-q": "Charge d'exploitation du plancher, en kN/m² (EN 1991-1-1). Habitation et bureaux : 2,5 ; commerces : 5 ; stockage : 7,5 et plus.",
+  "m3d-gen-cat": "Catégorie d'usage du plancher (EN 1991-1-1, annexe nationale) : renseigne la charge d'exploitation Q ci-dessous. Valeurs à vérifier.",
+  "m3d-gen-q": "Charge d'exploitation du plancher, en kN/m² (EN 1991-1-1). Habitation (planchers) : 1,5 ; bureaux : 2,5 ; réunion : 2,5 à 5 ; commerces : 5 ; stockage : 7,5 et plus (annexe nationale, catégories A à E).",
   "m3d-gen-s": "Charge de neige sur toiture, en kN/m² de projection horizontale (EN 1991-1-3). À la plupart des altitudes courantes : 0,45 à 0,9. Voir le module Neige et vent.",
   "m3d-gen-w": "Pression du vent sur façade, en kN/m² (EN 1991-1-4), appliquée normalement aux façades. À obtenir dans le module Vent par zones.",
   // --- section des barres

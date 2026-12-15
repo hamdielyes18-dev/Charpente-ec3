@@ -6,7 +6,7 @@ import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerDalle } from "../../../lib/ba/dalle.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
-import { Verdict, LigneVerif, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
+import { Verdict, LigneVerif, BoutonCopier, Champ, ChoixCategorie } from "../../calculs/commun/Resultats.js";
 import { PlanDalle, CoupeDalle } from "./GraphiquesDalle.js";
 
 const nombre = s => +s;
@@ -49,7 +49,7 @@ function LigneAciers({ nom, n, phi }) {
 
 export default function ModuleDalleBA() {
   const [lx, setLx] = useState("4"), [ly, setLy] = useState("5"), [h, setH] = useState("200");
-  const [g, setG] = useState("1.5"), [q, setQ] = useState("2.5"), [pp, setPp] = useState(true);
+  const [g, setG] = useState("1.5"), [q, setQ] = useState("2.5"), [pp, setPp] = useState(true), [catQ, setCatQ] = useState("B");
   const [fck, setFck] = useState("25"), [c, setC] = useState("25"), [phi, setPhi] = useState("10");
   const [bords, setBords] = useState({ x0: "appui", x1: "continu", y0: "appui", y1: "appui" });
   const [unSens, setUnSens] = useState(false);
@@ -86,8 +86,9 @@ export default function ModuleDalleBA() {
           <Choix id="bd-phi" label="Diamètre des barres" valeur={phi} onChange={setPhi} options={diam} />
           <Champ id="bd-g" label={<>Charges permanentes g<sub>k</sub> hors poids propre (kN/m²)</>} valeur={g} onChange={setG} min="0" step="0.25"
             aide="Revêtement, chape, cloisons, faux plafond…" />
-          <Champ id="bd-q" label={<>Charge d'exploitation q<sub>k</sub> (kN/m²)</>} valeur={q} onChange={setQ} min="0" step="0.5"
-            aide="Habitation 1,5 ; bureaux 2,5 ; commerces 5 (EN 1991-1-1, AN)." />
+          <ChoixCategorie id="bd-cat" valeur={catQ} codes={["A-plancher","B","C1","C2","C3","C4","C5","D1","D2","E1"]} onChoix={(code, c) => { setCatQ(code); if (c) { setQ(String(c.qk)); } }} />
+          <Champ id="bd-q" label={<>Charge d'exploitation q<sub>k</sub> (kN/m²)</>} valeur={q} onChange={v => { setQ(v); setCatQ(""); }} min="0" step="0.5"
+            aide="Renseignée par la catégorie d'usage ci-dessus (EN 1991-1-1, annexe nationale) ; modifiable." />
         </div>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 12, fontSize: ".88rem" }}>
           <label className="case"><input id="bd-pp" type="checkbox" checked={pp} onChange={e => setPp(e.target.checked)} /> <span>Ajouter le poids propre (25 kN/m³)</span></label>

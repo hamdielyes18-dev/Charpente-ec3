@@ -1,18 +1,21 @@
 "use client";
 
 // Module Descente de charges d'un poteau. Calculs dans lib/ba/descente.js.
+import { categorie } from "../../../lib/ec3/exploitation.js";
 import { useMemo, useRef, useState } from "react";
 import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerDescente, CATEGORIES, alphaN } from "../../../lib/ba/descente.js";
 import { fmt } from "../../../lib/format.js";
 import { BoutonCopier } from "../../calculs/commun/Resultats.js";
 
+// Catégorie de la descente → catégorie de la table commune (q renseigné au changement de catégorie ; C : C1 à C5 diffèrent, à saisir)
+const Q_PAR_CAT = { toiture: "H-etanche", A: "A-plancher", B: "B", D: "D1", E: "E1", F: "F" };
 const etage = (nom, o = {}) => ({
   nom, cat: "B", lx: "6", ly: "7", e: "0.20", gp: "1.5", q: "2.5", qp: "1.0",
   bx: "0.30", hx: "0.50", Lx: "5.6", by: "0.30", hy: "0.50", Ly: "6.6", pb: "0.40", ph: "0.40", pH: "3.0", ...o,
 });
 const DEPART = [
-  etage("Terrasse", { cat: "toiture", gp: "2.5", q: "1.0", qp: "0" }),
+  etage("Terrasse", { cat: "toiture", gp: "2.5", q: "0.8", qp: "0" }),
   etage("R+3"), etage("R+2"), etage("R+1"), etage("RdC", { pH: "3.5" }),
 ];
 
@@ -62,7 +65,7 @@ export default function ModuleDescenteBA() {
               <option value="an">Annexe nationale : αn = 0,5 + 1,36/n (à vérifier)</option>
               <option value="aucune">Aucune dégression</option>
             </select>
-            <div className="hint">S'applique aux catégories A à D ; toiture, E, F et cloisons q' non dégressives.</div>
+            <div className="hint">Le choix d'une catégorie renseigne q (EN 1991-1-1, annexe nationale ; catégorie C : 2,5 à 5 kN/m² selon C1 à C5, à saisir). S'applique aux catégories A à D ; toiture, E, F et cloisons q' non dégressives.</div>
           </div>
         </div>
         <div style={{ overflowX: "auto", marginTop: 12 }}>
@@ -76,7 +79,7 @@ export default function ModuleDescenteBA() {
             <tbody>{niveaux.map((n, i) => (
               <tr key={i}>
                 <td><input aria-label="Nom du niveau" value={n.nom} onChange={e => maj(i, "nom", e.target.value)} style={{ width: 80, padding: "3px 4px" }} /></td>
-                <td><select aria-label="Catégorie d'usage" value={n.cat} onChange={e => maj(i, "cat", e.target.value)} style={{ width: 150, padding: "3px 4px" }}>
+                <td><select aria-label="Catégorie d'usage" value={n.cat} onChange={e => { const t = Q_PAR_CAT[e.target.value]; setNiveaux(ns => ns.map((m, j) => (j === i ? { ...m, cat: e.target.value, ...(t ? { q: String(categorie(t).qk) } : {}) } : m))); }} style={{ width: 150, padding: "3px 4px" }}>
                   {CATEGORIES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></td>
                 {COLS.map(([c, t]) => (
                   <td key={c}><input type="number" aria-label={`${n.nom} ${typeof t === "string" ? t : c}`} id={`bdc-${i}-${c}`} value={n[c]} min="0" step="0.05"

@@ -175,3 +175,4 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 |---|---|---|
 | Réponses de l'assistant | À vérifier | générées par une IA sans accès au texte officiel des normes : numéros d'articles et valeurs d'AN à contrôler (rappel affiché sous la zone de saisie) |
 | Coût et abus de la route /api/assistant | À surveiller | pas de limitation de débit par visiteur : fixer un plafond de dépense sur la console Anthropic |
+| Charges d'exploitation par catégorie (table commune, sélecteur) | À vérifier | valeurs q_k et Q_k relevées sur la page EN 1991-1-1 d'icab.eu (annexe nationale) ; E1 = 7,5 kN/m² est la valeur européenne, valeur française non confirmée ; ψ de l'EN 1990 non relus sur la norme |

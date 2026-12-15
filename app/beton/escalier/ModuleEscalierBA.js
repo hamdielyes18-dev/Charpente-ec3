@@ -6,7 +6,7 @@ import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerEscalier } from "../../../lib/ba/escalier.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
-import { Verdict, LigneVerif, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
+import { Verdict, LigneVerif, BoutonCopier, Champ, ChoixCategorie } from "../../calculs/commun/Resultats.js";
 
 function Choix({ id, label, valeur, onChange, options, aide }) {
   return (
@@ -62,7 +62,7 @@ function Coupe({ r }) {
 export default function ModuleEscalierBA() {
   const [H, setH] = useState("1.36"), [n, setN] = useState("8"), [g, setG] = useState("280");
   const [l1, setL1] = useState("0"), [l2, setL2] = useState("0.9"), [e, setE] = useState("180"), [ep, setEp] = useState("180");
-  const [rev, setRev] = useState("1.5"), [q, setQ] = useState("2.5"), [fck, setFck] = useState("25");
+  const [rev, setRev] = useState("1.5"), [q, setQ] = useState("2.5"), [fck, setFck] = useState("25"), [catQ, setCatQ] = useState("A-escalier");
   const [c, setC] = useState("25"), [phi, setPhi] = useState("12"), [phiR, setPhiR] = useState("8");
   const refResultats = useRef(null), refDetail = useRef(null);
 
@@ -91,8 +91,9 @@ export default function ModuleEscalierBA() {
         <h2>2. Charges et matériaux</h2>
         <div className="grid">
           <Champ id="be-rev" label="Revêtement (kN/m²)" valeur={rev} onChange={setRev} min="0" step="0.1" />
-          <Champ id="be-q" label="Charge d'exploitation q (kN/m²)" valeur={q} onChange={setQ} min="0" step="0.5"
-            aide="Escaliers de logement : 2,5 kN/m² ; autres locaux : selon la catégorie (EN 1991-1-1)." />
+          <ChoixCategorie id="be-cat" valeur={catQ} codes={["A-escalier","B","C1","C2","C3","C4","C5","D1","D2"]} onChoix={(code, c) => { setCatQ(code); if (c) { setQ(String(c.qk)); } }} />
+          <Champ id="be-q" label="Charge d'exploitation q (kN/m²)" valeur={q} onChange={v => { setQ(v); setCatQ(""); }} min="0" step="0.5"
+            aide="Escaliers de logement : 2,5 kN/m² ; autres locaux : selon la catégorie (EN 1991-1-1) ; modifiable." />
           <Choix id="be-beton" label="Classe de béton" valeur={fck} onChange={setFck} options={CLASSES_BETON.map(v => [String(v.fck), v.nom])} />
           <Champ id="be-c" label="Enrobage nominal (mm)" valeur={c} onChange={setC} min="10" step="5" />
           <Choix id="be-phi" label="Aciers principaux" valeur={phi} onChange={setPhi} options={diam} />

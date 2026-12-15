@@ -12,6 +12,7 @@ import { fmt } from "../../lib/format.js";
 import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, troncons, ELEMENTS, SECTIONS_MODELE as SECTIONS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
 import { AIDES } from "./aides3d.js";
 import { climatSite, departementDePostal } from "../../lib/ec3/zonesClimat.js";
+import { ChoixCategorie } from "../calculs/commun/Resultats.js";
 import { chercherCommunes, chercherAltitude, suggererTerrain } from "../../lib/ec3/geoSite.js";
 import { TERRAIN } from "../../lib/ec3/charges.js";
 import { silo as nouveauSilo, analyserSilo, positionsAppuis } from "../../lib/modele3d/silos.js";
@@ -132,7 +133,7 @@ export default function Modeleur3D() {
   const [acc, setAcc] = useState({ actif: true, noeud: true, grille: true, milieu: true, division: true, intersection: true, proche: false, ortho: false });
   const [edit, setEdit] = useState({ copies: "1", angle: "90", axe: "Z", copiesRot: "0", garder: true });
   const [prolA, setProlA] = useState(null);
-  const [gen, setGen] = useState({ poteau: "HEB 200", poutreX: "IPE 300", poutreY: "IPE 240", g: "3", q: "2.5", s: "0.45", w: "0.6" });
+  const [gen, setGen] = useState({ poteau: "HEB 200", poutreX: "IPE 300", poutreY: "IPE 240", g: "3", q: "2.5", cat: "B", s: "0.45", w: "0.6" });
 
   useVue3D("modele-3d", { nb: modele.barres.length });
   // aide détaillée de chaque case : icône « i » (survol ou clavier) et info-bulle, d'après aides3d.js
@@ -744,7 +745,8 @@ export default function Modeleur3D() {
     <div className="m3d-2">
       {[["poteau", "Poteaux"], ["poutreX", "Poutres X"], ["poutreY", "Poutres Y"]].map(([k, t]) => <div key={k}><label htmlFor={`m3d-gen-${k}`}>{t}</label>
         <select id={`m3d-gen-${k}`} value={gen[k]} onChange={e => setGen({ ...gen, [k]: e.target.value })}>{FAMILLES.map(f => <optgroup key={f} label={f}>{SECTIONS.filter(p => familleSection(p) === f).map(p => <option key={p.n}>{p.n}</option>)}</optgroup>)}</select></div>)}
-      {[["g", "G plancher (kN/m²)"], ["q", "Q plancher (kN/m²)"], ["s", "Neige (kN/m²)"], ["w", "Vent façade (kN/m²)"]].map(([k, t]) => champ(`m3d-gen-${k}`, t, gen[k], v => setGen({ ...gen, [k]: v })))}
+      <ChoixCategorie id="m3d-gen-cat" valeur={gen.cat ?? ""} codes={["A-plancher", "B", "C1", "C2", "C3", "C4", "C5", "D1", "D2", "E1"]} onChoix={(code, c) => setGen({ ...gen, cat: code, ...(c ? { q: String(c.qk) } : {}) })} />
+      {[["g", "G plancher (kN/m²)"], ["q", "Q plancher (kN/m²)"], ["s", "Neige (kN/m²)"], ["w", "Vent façade (kN/m²)"]].map(([k, t]) => champ(`m3d-gen-${k}`, t, gen[k], v => setGen({ ...gen, [k]: v, ...(k === "q" ? { cat: "" } : {}) })))}
     </div>
     <div className="m3d-boutons"><button type="button" className="copy" disabled={!climatSite(modele.site)} title="Neige et vent calculés d'après le code postal de « Données du projet »" onClick={() => {
       const H = Math.max(...(modele.grille?.z ?? [6]), 3), c = climatSite(modele.site, { mu: 0.8, z: H });

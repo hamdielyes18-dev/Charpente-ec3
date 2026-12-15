@@ -10,7 +10,7 @@ import { POUTRELLES_DTA, ALVEOLAIRES_RECTOR, FABRICANTS_PREFA, SOURCE_RECTOR_DTA
   KP1_DA_USAGES, SOURCE_KP1_GP, SOURCE_KP1_DA, SOURCE_SEAC, SEAC_PREDALLES, SEAC_PLANCHER_PSE } from "../../../lib/prefa/gammes.js";
 import { CLASSES_BETON } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
-import { Verdict, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
+import { Verdict, BoutonCopier, Champ, ChoixCategorie } from "../../calculs/commun/Resultats.js";
 import { Choix, TableVerifs } from "../../beton/commun/Outils.js";
 
 // Poids indicatif d'une dalle alvéolée (kN/m²) interpolé sur les valeurs génériques selon la hauteur (À vérifier)
@@ -22,7 +22,7 @@ const poidsAlveolaire = h => {
 
 function ModulePlancherPrefa({ id, type }) {
   const k = { poutrelles: "pf", predalle: "pd", alveolaire: "pa" }[type];   // préfixe des identifiants (trois onglets)
-  const [L, setL] = useState("4.8"), [G2, setG2] = useState("1.4"), [Q, setQ] = useState("1.5"), [psi2, setPsi2] = useState("0.3");
+  const [L, setL] = useState("4.8"), [G2, setG2] = useState("1.4"), [Q, setQ] = useState("1.5"), [psi2, setPsi2] = useState("0.3"), [catQ, setCatQ] = useState("A-plancher");
   // Poutrelles
   const [produitP, setProduitP] = useState(POUTRELLES_DTA.find(p => p.montage === "16+4 Rectolight 2" && p.poutrelle === "134").id);
   const [expo, setExpo] = useState("XC1");
@@ -54,7 +54,8 @@ function ModulePlancherPrefa({ id, type }) {
           <Champ id={`${k}-L`} label="Portée entre nus d'appuis L (m)" valeur={L} onChange={setL} min="1" step="0.1" aide="Travée isostatique." />
           <Champ id={`${k}-G2`} label={<>Charges permanentes ajoutées G<sub>2</sub> (kN/m²)</>} valeur={G2} onChange={setG2} min="0" step="0.1"
             aide="Revêtements, chape, cloisons, plafond (hors poids propre du plancher)." />
-          <Champ id={`${k}-Q`} label="Charge d'exploitation Q (kN/m²)" valeur={Q} onChange={setQ} min="0" step="0.5" />
+          <ChoixCategorie id={`${k}-cat`} valeur={catQ} codes={["A-plancher","B","C1","C2","C3","C4","C5","D1","D2","E1"]} onChoix={(code, c) => { setCatQ(code); if (c) { setQ(String(c.qk)); setPsi2(String(c.psi2)); } }} />
+          <Champ id={`${k}-Q`} label="Charge d'exploitation Q (kN/m²)" valeur={Q} onChange={v => { setQ(v); setCatQ(""); }} min="0" step="0.5" />
           <Choix id={`${k}-psi2`} label={<>Coefficient ψ<sub>2</sub></>} valeur={psi2} onChange={setPsi2}
             options={[["0.3", "0,3 (habitation, bureaux)"], ["0.6", "0,6 (réunion, commerces, parkings)"], ["0.8", "0,8 (stockage)"]]} />
         </div>

@@ -6,7 +6,7 @@ import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerBalcon } from "../../../lib/ba/balcon.js";
 import { CLASSES_BETON, DIAMETRES } from "../../../lib/ba/materiaux.js";
 import { fmt } from "../../../lib/format.js";
-import { Verdict, LigneVerif, BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
+import { Verdict, LigneVerif, BoutonCopier, Champ, ChoixCategorie } from "../../calculs/commun/Resultats.js";
 
 function Choix({ id, label, valeur, onChange, options, aide }) {
   return (
@@ -50,7 +50,7 @@ function Coupe({ r }) {
 }
 
 export default function ModuleBalconBA() {
-  const [L, setL] = useState("1.2"), [e, setE] = useState("200"), [rev, setRev] = useState("1.0"), [q, setQ] = useState("3.5");
+  const [L, setL] = useState("1.2"), [e, setE] = useState("200"), [rev, setRev] = useState("1.0"), [q, setQ] = useState("3.5"), [catQ, setCatQ] = useState("A-balcon");
   const [P, setP] = useState("0.5"), [H, setH] = useState("1.0"), [hgc, setHgc] = useState("1.0");
   const [fck, setFck] = useState("25"), [c, setC] = useState("30"), [phi, setPhi] = useState("10"), [phiR, setPhiR] = useState("8");
   const refResultats = useRef(null), refDetail = useRef(null);
@@ -68,8 +68,9 @@ export default function ModuleBalconBA() {
           <Champ id="bb-L" label="Porte-à-faux L depuis le nu de l'appui (m)" valeur={L} onChange={setL} min="0.2" step="0.05" />
           <Champ id="bb-e" label="Épaisseur e (mm)" valeur={e} onChange={setE} min="100" step="10" />
           <Champ id="bb-rev" label="Revêtement et étanchéité (kN/m²)" valeur={rev} onChange={setRev} min="0" step="0.1" />
-          <Champ id="bb-q" label="Exploitation q (kN/m²)" valeur={q} onChange={setQ} min="0" step="0.5"
-            aide="Balcons : 3,5 kN/m² (NF EN 1991-1-1/NA, catégorie A)." />
+          <ChoixCategorie id="bb-cat" valeur={catQ} codes={["A-balcon","B","C1","C2","C3","C4","C5","D1","D2"]} onChoix={(code, c) => { setCatQ(code); if (c) { setQ(String(c.qk)); } }} />
+          <Champ id="bb-q" label="Exploitation q (kN/m²)" valeur={q} onChange={v => { setQ(v); setCatQ(""); }} min="0" step="0.5"
+            aide="Balcons d'habitation : 3,5 kN/m² (NF EN 1991-1-1/NA, catégorie A) ; autres usages : voir la catégorie." />
           <Champ id="bb-P" label="Poids du garde-corps P (kN/m)" valeur={P} onChange={setP} min="0" step="0.1" />
           <Champ id="bb-H" label="Effort horizontal sur garde-corps H (kN/m)" valeur={H} onChange={setH} min="0" step="0.1"
             aide="Valeur selon l'usage (NF EN 1991-1-1/NA, tableau 6.12 ; NF P01-012)." />
