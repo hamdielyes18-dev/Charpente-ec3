@@ -142,3 +142,28 @@ test("silo du modeleur avec produit personnalisé : poids = γ saisi × volume",
   assert.ok(!a.erreur && Math.abs(a.produit - 7 * 16 * (S.hv + a.r.g.ho)) < 1e-6);
   S.perso.K = 9; assert.match(analyserSilo(S, m.noeuds).erreur, /Produit personnalisé/);
 });
+
+test("neige sur le toit : s × aire en plan, répartie sur les appuis (cas S)", () => {
+  const m = structure(), S = m.silos[0]; S.neige = 0.5; S.qVent = 0;
+  const a = analyserSilo(S, m.noeuds); assert.ok(Math.abs(a.neige - 0.5 * 16) < 1e-9);
+  const { modele } = avecSilos(m); assert.ok(Math.abs(modele.charges.S.nodales.reduce((s, c) => s - c.F[2], 0) - 8) < 1e-9);
+  assert.equal(modele.charges.W?.nodales?.length ?? 0, 0);
+});
+test("vent sur le silo : force horizontale répartie + couple vertical de renversement, équilibre", () => {
+  const m = structure(), S = m.silos[0]; S.neige = 0; S.qVent = 1; S.cfVent = 1; S.dirVent = "+X"; S.tremie = "plat";
+  const a = analyserSilo(S, m.noeuds), F = 1 * 1 * 4 * S.hv;               // qp·cf·largeur·hauteur
+  assert.ok(Math.abs(a.vent.F - F) < 1e-9 && Math.abs(a.vent.moment - F * S.hv / 2) < 1e-9);
+  const W = avecSilos(m).modele.charges.W.nodales;
+  assert.ok(Math.abs(W.reduce((s, c) => s + c.F[0], 0) - F) < 1e-9);       // somme des forces horizontales
+  assert.ok(Math.abs(W.reduce((s, c) => s + c.F[2], 0)) < 1e-9);           // le couple n'ajoute aucune force verticale nette
+  const mom = W.reduce((s, c) => s + c.F[2] * (m.noeuds[c.n].x), 0);        // moment des forces verticales autour de Y
+  assert.ok(Math.abs(mom + F * S.hv / 2) < 1e-9);
+  const plus = W.find(c => m.noeuds[c.n].x > 0); assert.ok(plus.F[2] < 0);  // face au vent : appui chargé
+  S.dirVent = "-X"; const W2 = avecSilos(m).modele.charges.W.nodales; assert.ok(W2.every(c => c.F[0] < 0));
+  const r = analyser({ ...m, poidsPropre: false }); assert.ok(!r.erreur && r.presents.includes("W") && r.presents.includes("S") === false);
+});
+test("vent : appuis alignés perpendiculairement au vent : erreur explicite", () => {
+  const m = structure(), S = m.silos[0]; S.qVent = 1; S.dirVent = "+X"; S.rayonAppui = 0;
+  m.noeuds = m.noeuds.filter((n, i) => !(i === 4 || i === 7)); m.barres = [];     // il ne reste que deux nœuds à x = +2 (alignés selon Y)
+  assert.match(avecSilos(m).erreur ?? "", /alignés/);
+});

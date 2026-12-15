@@ -164,6 +164,7 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Non ajoutés au modèle | Limite | vent sur le silo, vidange excentrée, actions dynamiques, pressions sur les parois (calculées dans le module Silos) |
 | Silo rectangulaire à angles arrondis | À vérifier | aire et périmètre corrigés ; dc = plus petit côté ; pressions de la norme établies pour un silo rectangulaire sans arrondi : effet des arrondis sur les pressions non démontré |
 | Silos : produits hors tableau E.1 | À renseigner | pas de valeurs publiques vérifiées trouvées (riz, avoine, colza, tournesol, lait en poudre, cacao, sel…) : produit personnalisé à saisir d'après essais ou fiche fournisseur |
+| Silos : neige et vent | À vérifier | neige = s × aire en plan ; vent = qp·cf·largeur·hauteur (cf 0,8 cercle, 1,3 rectangle, valeurs de départ à confirmer sur l'EN 1991-1-4 §7.6 et §7.9 : élancement, rugosité, effets d'extrémité) ; qp et s saisis par l'utilisateur ; un seul sens de vent par modèle ; trémie : moitié de la hauteur |
 | Poids de l'enveloppe | Estimation | tôle d'épaisseur uniforme ; toit et équipements saisis à la main |
 
 ## Assistant Eurocodes

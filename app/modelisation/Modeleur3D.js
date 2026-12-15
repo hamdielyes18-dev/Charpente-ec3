@@ -848,6 +848,10 @@ export default function Modeleur3D() {
           {ch("m3d-sil-ep", "Épaisseur de tôle (mm)", "epaisseur")}
           {ch("m3d-sil-nb", "Nombre d'appuis", "nbAppuis", { type: "number", min: "3", max: "24", step: "1" })}
           {ch("m3d-sil-rayon", "Rayon d'appui (m, 0 = emprise)", "rayonAppui")}
+          {ch("m3d-sil-neige", "Neige sur le toit (kN/m²)", "neige")}
+          {ch("m3d-sil-qv", "Vent : pression de pointe qp (kN/m²)", "qVent")}
+          {ch("m3d-sil-cf", "Vent : coefficient cf (0 = auto)", "cfVent")}
+          <div><label htmlFor="m3d-sil-dv">Vent : direction</label><select id="m3d-sil-dv" value={S.dirVent ?? "+X"} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.dirVent = v; }); }}><option value="+X">Vers +X</option><option value="-X">Vers −X</option><option value="+Y">Vers +Y</option><option value="-Y">Vers −Y</option></select></div>
           {ch("m3d-sil-equip", "Toit et équipements (kN)", "equip")}
           {ch("m3d-sil-rempl", "Remplissage (%)", "remplissage")}
         </div>
@@ -862,9 +866,11 @@ export default function Modeleur3D() {
           <tr><th>Enveloppe (cas G)</th><td>{fmt(A.enveloppe, 0)} kN</td></tr>
           <tr><th>Nombre d'appuis</th><td>{A.appuis.length} sous le silo{+S.nbAppuis > 0 && A.appuis.length !== Math.round(+S.nbAppuis) ? ` (souhaité : ${Math.round(+S.nbAppuis)} : voir « Créer les appuis »)` : ""} ; {nbAppuis} appui(s) sur l'ensemble de la structure</td></tr>
           <tr><th>Nœuds d'appui</th><td>{A.appuis.length ? `${A.appuis.length} : ${A.appuis.slice(0, 8).map(i => `N${i + 1}`).join(", ")}${A.appuis.length > 8 ? "…" : ""} (${fmt((A.produit + A.enveloppe) / A.appuis.length, 1)} kN chacun)` : "aucun : voir la cote z"}</td></tr>
+          {A.neige > 0 && <tr><th>Neige (cas S)</th><td>{fmt(A.neige, 1)} kN sur le toit</td></tr>}
+          {A.vent.F > 0 && <tr><th>Vent (cas W)</th><td>F = {fmt(A.vent.F, 1)} kN (c<sub>f</sub> = {fmt(A.vent.cf, 2)}, largeur {fmt(A.vent.larg, 2)} m), moment de renversement {fmt(A.vent.moment, 0)} kN·m</td></tr>}
           <tr><th>Pression horizontale en pied</th><td>{fmt(A.r.base.phf, 1)} kPa (remplissage), {fmt(A.r.base.phe, 1)} kPa (vidange)</td></tr>
         </tbody></table>}
-        <div className="hint">Les nœuds d'appui sont ceux situés à la cote z, sous l'emprise du silo (marge 10 cm) : dessinez un anneau de poutres et des poteaux sous le silo. La répartition est à parts égales : pour un appui non symétrique, ajoutez des charges nodales à la main. Les effets du vent sur le silo, de la vidange excentrée et des actions dynamiques ne sont pas ajoutés. Coefficients de combinaison du cas P pris égaux à 1 : à vérifier.</div>
+        <div className="hint">Les nœuds d'appui sont ceux situés à la cote z, sous l'emprise du silo (marge 10 cm) : dessinez un anneau de poutres et des poteaux sous le silo. La répartition est à parts égales : pour un appui non symétrique, ajoutez des charges nodales à la main. La neige (cas S) s'applique sur l'aire en plan du toit, le vent (cas W) comme une force sur la virole et la trémie avec son moment de renversement ; la vidange excentrée et les actions dynamiques ne sont pas ajoutées. Coefficients de combinaison du cas P pris égaux à 1 : à vérifier.</div>
         <div className="m3d-boutons"><button type="button" className="copy" onClick={genererAppuis}>Créer les appuis</button><button type="button" className="copy" onClick={supprimerSilo}>Supprimer le silo</button></div>
       </>}
     </>;

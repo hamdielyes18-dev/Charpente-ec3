@@ -92,6 +92,10 @@ export const AIDES = {
   "m3d-sil-sortie": "Largeur de l'orifice de sortie, en mètres. Elle fixe la hauteur utile de la trémie et le volume de produit qu'elle contient.",
   "m3d-sil-ep": "Épaisseur moyenne de la tôle de l'enveloppe, en mm, utilisée pour estimer son poids propre (acier 78,5 kN/m³). Typique : 3 à 6 mm pour la virole, plus pour la trémie.",
   "m3d-sil-rayon": "Rayon, en mètres autour du centre du silo, dans lequel chercher les nœuds d'appui à la cote z. 0 : emprise du silo. À augmenter si les poteaux sont à l'extérieur du cylindre (silo circulaire posé sur un cadre carré).",
+  "m3d-sil-neige": "Charge de neige sur le toit du silo, en kN/m² de surface en plan (EN 1991-1-3 : μ × Ce × Ct × sk, avec μ = 0,8 pour un toit conique de faible pente). 0 : neige ignorée. Elle est transmise aux appuis dans le cas S.",
+  "m3d-sil-qv": "Pression dynamique de pointe qp du vent à la hauteur du silo, en kN/m² (EN 1991-1-4, module Vent par zones). 0 : vent ignoré. La force sur le silo est F = qp × cf × largeur × hauteur, transmise aux appuis dans le cas W.",
+  "m3d-sil-cf": "Coefficient de force du vent sur le silo (EN 1991-1-4 §7.9 pour le cylindre, §7.6 pour le prisme). 0 : valeur par défaut, 0,8 pour un silo circulaire et 1,3 pour un silo rectangulaire. Réduire pour un cylindre élancé à parois lisses, majorer si des équipements sont accrochés.",
+  "m3d-sil-dv": "Sens du vent sur le silo. Le cas W n'en contient qu'un seul : pour étudier les deux sens, changez-le (ou ajoutez un silo de contrôle). Le moment de renversement charge les appuis du côté du vent et soulage les autres.",
   "m3d-sil-equip": "Poids du toit, des passerelles, de l'escalier et des équipements, en kN, ajouté au cas G et réparti avec l'enveloppe.",
   "m3d-sil-rempl": "Taux de remplissage, en %. 100 : silo plein, cas de calcul usuel pour la structure porteuse. Une valeur plus faible allège le cas P (par exemple pour étudier un silo vide ou à moitié plein).",
   // --- optimisation et limites
