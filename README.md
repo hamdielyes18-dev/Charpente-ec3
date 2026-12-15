@@ -23,7 +23,7 @@ npm test         # tests des calculs (formules fermées et non-régression)
 Migration vers React terminée : les six modules sont en React, le script d'origine (`public/legacy/ec3.js`) est supprimé.
 Le module Silo rectangulaire a été retiré (décembre 2026) et remplacé par le module Ponts roulants.
 Un nouveau module **Silos** (EN 1991-4, rubrique Actions) a été ajouté : pressions de remplissage et de vidange (Janssen), charges localisées, trémie ou fond plat, silos circulaires et rectangulaires, produits agro-alimentaires, farine, pet food et poudres (tableau E.1). Points à vérifier et cas non traités : `docs/points-a-verifier.md`.
-Le modeleur 3D accepte aussi des **silos** (outil Silo) : le poids du produit (cas P) et de l'enveloppe (cas G) est transmis aux nœuds d'appui de la structure porteuse. Chaque case du modeleur 3D a maintenant une aide détaillée (icône « i », survol ou clavier ; textes dans `app/modelisation/aides3d.js`).
+Le modeleur 3D accepte aussi des **silos** (outil Silo) : le poids du produit (cas P) et de l'enveloppe (cas G) est transmis aux nœuds d'appui de la structure porteuse. Les silos rectangulaires peuvent avoir des **angles arrondis** (rayon saisi : aire et périmètre corrigés, EN 1991-4) et le nombre d'appuis du silo est réglable (bouton « Créer les appuis » : poteaux et anneau de poutres). Chaque case du modeleur 3D a maintenant une aide détaillée (icône « i », survol ou clavier ; textes dans `app/modelisation/aides3d.js`).
 Chaque module est séparé en deux couches :
 les calculs (fonctions pures, testées, sans affichage) et l'interface React.
 

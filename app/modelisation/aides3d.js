@@ -71,6 +71,8 @@ export const AIDES = {
   "m3d-sil-dia": "Diamètre intérieur du silo, en mètres. Exemple : 5 m pour une cellule de stockage de farine de 200 m³.",
   "m3d-sil-a": "Côté a du silo rectangulaire selon X, en mètres (côté intérieur). Le diamètre caractéristique dc est le plus petit des deux côtés.",
   "m3d-sil-b": "Côté b du silo rectangulaire selon Y, en mètres.",
+  "m3d-sil-rc": "Rayon des angles arrondis d'un silo rectangulaire, en mètres (0 = angles vifs). Il réduit la section et le périmètre : aire = a·b − (4 − π)·r², périmètre = 2(a + b) − (8 − 2π)·r. Maximum : la moitié du plus petit côté (silo à section en stade ou circulaire).",
+  "m3d-sil-nb": "Nombre de poteaux d'appui du silo (3 à 24). « Créer les appuis » les dispose autour du silo (aux angles pour 4 appuis, régulièrement sinon), avec des poteaux HEB 200 encastrés au sol et un anneau de poutres IPE 300. Le poids est réparti à parts égales entre eux.",
   "m3d-sil-hv": "Hauteur de la partie verticale (virole), en mètres, de la jonction à la surface du produit au repos. Plus le silo est élancé (hauteur/diamètre > 2), plus les pressions de Janssen sont élevées en pied.",
   "m3d-sil-mat": "Produit stocké (tableau E.1 de l'EN 1991-4) : poids volumique, angle de frottement, coefficient K. Le choix du produit fixe le poids stocké. En pet food, privilégiez « granulés » pour les croquettes ; des essais sont recommandés.",
   "m3d-sil-paroi": "Type de paroi (frottement produit-paroi) : D1 lisse (inox poli), D2 moyenne (acier doux), D3 rugueuse (béton, acier corrodé). Plus la paroi est rugueuse, plus le frottement reprend du poids sur la virole.",

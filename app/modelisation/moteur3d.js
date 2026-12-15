@@ -355,11 +355,22 @@ export class Moteur3D {
         m.userData = { silo: k }; this.gPan.add(m);
         const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: coul })); e.rotation.copy(m.rotation); e.position.copy(m.position); e.scale.copy(m.scale); this.gPan.add(e);
       };
-      const corps = (h, f) => (circ ? new THREE.CylinderGeometry(dx / 2 * f, dx / 2 * f, h, 40) : new THREE.BoxGeometry(dx * f, h, dy * f));
-      const zc = +S.z + hv / 2;
-      ajouter(corps(hv, 1), "#cbd5e1", 0.18, 0, 0, zc);
+      const rc = Math.min(Math.max(+S.rayonAngle || 0, 0), Math.min(dx, dy) / 2);
+      const formeRect = f => {                                    // rectangle à angles arrondis, centré, rétréci du facteur f
+        const w = dx * f / 2, h = dy * f / 2, r = rc * f, sh = new THREE.Shape();
+        sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); if (r > 0) sh.absarc(w - r, -h + r, r, -Math.PI / 2, 0); sh.lineTo(w, h - r); if (r > 0) sh.absarc(w - r, h - r, r, 0, Math.PI / 2);
+        sh.lineTo(-w + r, h); if (r > 0) sh.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI); sh.lineTo(-w, -h + r); if (r > 0) sh.absarc(-w + r, -h + r, r, Math.PI, 1.5 * Math.PI);
+        return sh;
+      };
+      const corps = (h, f, c, op, zBase) => {
+        if (circ) return ajouter(new THREE.CylinderGeometry(dx / 2 * f, dx / 2 * f, h, 40), c, op, 0, 0, zBase + h / 2);
+        const geo = new THREE.ExtrudeGeometry(formeRect(f), { depth: h, bevelEnabled: false, curveSegments: 10 });   // extrusion selon +Z, pas de rotation
+        const m = new THREE.Mesh(geo, mat(c, op)); m.position.set(S.x, S.y, zBase); m.userData = { silo: k }; this.gPan.add(m);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: coul })); e.position.copy(m.position); this.gPan.add(e);
+      };
+      corps(hv, 1, "#cbd5e1", 0.18, +S.z);
       const r = Math.min(Math.max(+S.remplissage || 0, 0), 100) / 100;
-      if (r > 0) ajouter(corps(hv * r, 0.97), "#e0b24d", 0.55, 0, 0, +S.z + hv * r / 2);
+      if (r > 0) corps(hv * r, 0.97, "#e0b24d", 0.55, +S.z);
       if (!plat) {
         const rt = circ ? dx / 2 : dc / 2 / Math.SQRT1_2 * 1, rs = circ ? so / 2 : so / 2 / Math.SQRT1_2;
         const g = new THREE.CylinderGeometry(rt, rs, hh, circ ? 40 : 4);

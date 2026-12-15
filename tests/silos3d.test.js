@@ -79,3 +79,28 @@ test("rayon d'appui : un silo circulaire sur un cadre carré plus large", () => 
   S.rayonAppui = 3;
   assert.deepEqual(noeudsAppui(S, m.noeuds), [4, 5, 6, 7]);
 });
+
+import { geometrie } from "../lib/ec3/silo.js";
+import { positionsAppuis } from "../lib/modele3d/silos.js";
+test("silo carré à angles arrondis : aire et périmètre", () => {
+  const g = geometrie({ forme: "rectangulaire", a: 4, b: 4, rc: 0.5, hv: 10 }, 35);
+  assert.ok(Math.abs(g.A - (16 - (4 - Math.PI) * 0.25)) < 1e-12);
+  assert.ok(Math.abs(g.U - (16 - (8 - 2 * Math.PI) * 0.5)) < 1e-12);
+  assert.equal(g.dc, 4);
+  const plein = geometrie({ forme: "rectangulaire", a: 4, b: 4, rc: 2, hv: 10 }, 35);       // rc = moitié du côté : cercle
+  assert.ok(Math.abs(plein.A - Math.PI * 4) < 1e-9 && Math.abs(plein.U - 4 * Math.PI) < 1e-9);
+  const trop = geometrie({ forme: "rectangulaire", a: 4, b: 6, rc: 9, hv: 10 }, 35);        // plafonné à min(a, b)/2
+  assert.equal(trop.rc, 2);
+});
+test("angles arrondis : le poids du produit diminue", () => {
+  const m = structure(), S = m.silos[0]; const v = analyserSilo(S, m.noeuds).produit; S.rayonAngle = 1;
+  assert.ok(analyserSilo(S, m.noeuds).produit < v);
+});
+test("positions des appuis : angles, cercle, périmètre", () => {
+  const S = silo("S", 1, 2, 6); S.forme = "rectangulaire"; S.a = 4; S.b = 6;
+  const q = positionsAppuis(S, 4); assert.deepEqual(q.map(p => [p.x, p.y]).sort(), [[-1, -1], [-1, 5], [3, -1], [3, 5]]);
+  const r = positionsAppuis({ ...S, nbAppuis: 6 }, 6); assert.equal(r.length, 6);
+  assert.ok(r.every(p => Math.abs(p.x - 1) <= 2 + 1e-9 && Math.abs(p.y - 2) <= 3 + 1e-9));
+  const c = positionsAppuis({ ...silo("C", 0, 0, 6), nbAppuis: 8 }, 8);                    // cercle de rayon 2,5
+  assert.ok(c.every(p => Math.abs(Math.hypot(p.x, p.y) - 2.5) < 1e-9));
+});

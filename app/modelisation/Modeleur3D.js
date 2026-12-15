@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmt } from "../../lib/format.js";
 import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, troncons, ELEMENTS, SECTIONS_MODELE as SECTIONS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
 import { AIDES } from "./aides3d.js";
-import { silo as nouveauSilo, analyserSilo } from "../../lib/modele3d/silos.js";
+import { silo as nouveauSilo, analyserSilo, positionsAppuis } from "../../lib/modele3d/silos.js";
 import { MATERIAUX_SILO, PAROIS_SILO } from "../../lib/ec3/silo.js";
 import { TYPES_PANNEAU, panneau, avecPanneaux, appuisPanneau, geometriePanneau } from "../../lib/modele3d/panneaux.js";
 import { transformer, translation, rotation, planMiroir, fusionnerNoeuds, prolonger, inverser, plusProches, noeudsDeSelection } from "../../lib/modele3d/edition.js";
@@ -308,6 +308,26 @@ export default function Modeleur3D() {
   };
   const modifierSilo = f => { if (selSilo === null) return; setModele(m => { m.silos = m.silos.map((S, k) => { if (k !== selSilo) return S; const Q = structuredClone(S); f(Q); return Q; }); return m; }); };
   const supprimerSilo = () => { if (selSilo === null) return; setModele(m => { m.silos = m.silos.filter((_, k) => k !== selSilo); return m; }); dire(`Silo ${modele.silos[selSilo]?.nom ?? ""} supprimé.`); setSelSilo(null); };
+  // crée les poteaux d'appui du silo (n nœuds sous le silo, poteaux jusqu'au sol, anneau de poutres entre les têtes)
+  const genererAppuis = () => {
+    const S = modele.silos?.[selSilo]; if (!S) return;
+    const n = Math.round(+S.nbAppuis);
+    if (!(n >= 3 && n <= 24)) { dire("Nombre d'appuis : entre 3 et 24."); return; }
+    const pos = positionsAppuis(S, n), z0 = +S.z;
+    setModele(mm => {
+      const hauts = pos.map(q => indexNoeud(mm, { x: +q.x.toFixed(3), y: +q.y.toFixed(3), z: z0 }));
+      hauts.forEach((i, k) => {
+        if (z0 > 1e-6) {
+          const j = indexNoeud(mm, { x: mm.noeuds[i].x, y: mm.noeuds[i].y, z: 0 }); mm.noeuds[j].appui = "encastre";
+          mm.barres.push(barreType("poteau", j, i, { section: "HEB 200", materiau: "S355" }));
+        } else mm.noeuds[i].appui = "encastre";
+        const i2 = hauts[(k + 1) % n];
+        if (n > 2 && i !== i2 && !mm.barres.some(b => (b.i === i && b.j === i2) || (b.i === i2 && b.j === i))) mm.barres.push(barreType("poutre", i, i2, { section: "IPE 300", materiau: "S355" }));
+      });
+      return mm;
+    });
+    dire(`${n} appuis créés sous ${S.nom} : poteaux HEB 200 encastrés au sol et anneau de poutres IPE 300 (profilés modifiables).`);
+  };
   const outilSilo = () => { setOutil("silo"); setDepart(null); setService("silos"); dire("Silo : cliquez le centre du silo, à la cote de la jonction virole/trémie (nœud ou point de la grille)."); };
   const panneauNiveau = () => {
     const g = modele.grille, z = +nivPan; if (!g || !Number.isFinite(z) || nivPan === "") return;
@@ -814,6 +834,7 @@ export default function Modeleur3D() {
           <div><label htmlFor="m3d-sil-forme">Section</label><select id="m3d-sil-forme" value={S.forme} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.forme = v; }); }}><option value="circulaire">Circulaire</option><option value="rectangulaire">Rectangulaire</option></select></div>
           {circ ? ch("m3d-sil-dia", "Diamètre (m)", "dia") : ch("m3d-sil-a", "Côté a, selon X (m)", "a")}
           {!circ && ch("m3d-sil-b", "Côté b, selon Y (m)", "b")}
+          {!circ && ch("m3d-sil-rc", "Rayon des angles (m)", "rayonAngle")}
           {ch("m3d-sil-hv", "Hauteur de virole (m)", "hv")}
         </div>
         <div className="m3d-2">
@@ -824,6 +845,7 @@ export default function Modeleur3D() {
           {S.tremie !== "plat" && ch("m3d-sil-beta", "Demi-angle trémie β (°)", "beta")}
           {S.tremie !== "plat" && ch("m3d-sil-sortie", "Largeur de sortie (m)", "sortie")}
           {ch("m3d-sil-ep", "Épaisseur de tôle (mm)", "epaisseur")}
+          {ch("m3d-sil-nb", "Nombre d'appuis", "nbAppuis", { type: "number", min: "3", max: "24", step: "1" })}
           {ch("m3d-sil-rayon", "Rayon d'appui (m, 0 = emprise)", "rayonAppui")}
           {ch("m3d-sil-equip", "Toit et équipements (kN)", "equip")}
           {ch("m3d-sil-rempl", "Remplissage (%)", "remplissage")}
@@ -832,11 +854,12 @@ export default function Modeleur3D() {
           <tr><th>Silo {A.r.classe}</th><td>h<sub>c</sub>/d<sub>c</sub> = {f2(A.r.el)}</td></tr>
           <tr><th>Produit (cas P)</th><td>{fmt(A.produit, 0)} kN ({fmt(A.produit / 9.81, 1)} t)</td></tr>
           <tr><th>Enveloppe (cas G)</th><td>{fmt(A.enveloppe, 0)} kN</td></tr>
+          <tr><th>Nombre d'appuis</th><td>{A.appuis.length} sous le silo{+S.nbAppuis > 0 && A.appuis.length !== Math.round(+S.nbAppuis) ? ` (souhaité : ${Math.round(+S.nbAppuis)} : voir « Créer les appuis »)` : ""} ; {nbAppuis} appui(s) sur l'ensemble de la structure</td></tr>
           <tr><th>Nœuds d'appui</th><td>{A.appuis.length ? `${A.appuis.length} : ${A.appuis.slice(0, 8).map(i => `N${i + 1}`).join(", ")}${A.appuis.length > 8 ? "…" : ""} (${fmt((A.produit + A.enveloppe) / A.appuis.length, 1)} kN chacun)` : "aucun : voir la cote z"}</td></tr>
           <tr><th>Pression horizontale en pied</th><td>{fmt(A.r.base.phf, 1)} kPa (remplissage), {fmt(A.r.base.phe, 1)} kPa (vidange)</td></tr>
         </tbody></table>}
         <div className="hint">Les nœuds d'appui sont ceux situés à la cote z, sous l'emprise du silo (marge 10 cm) : dessinez un anneau de poutres et des poteaux sous le silo. La répartition est à parts égales : pour un appui non symétrique, ajoutez des charges nodales à la main. Les effets du vent sur le silo, de la vidange excentrée et des actions dynamiques ne sont pas ajoutés. Coefficients de combinaison du cas P pris égaux à 1 : à vérifier.</div>
-        <div className="m3d-boutons"><button type="button" className="copy" onClick={supprimerSilo}>Supprimer le silo</button></div>
+        <div className="m3d-boutons"><button type="button" className="copy" onClick={genererAppuis}>Créer les appuis</button><button type="button" className="copy" onClick={supprimerSilo}>Supprimer le silo</button></div>
       </>}
     </>;
   }

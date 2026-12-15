@@ -19,7 +19,7 @@ export default function ModuleSilo() {
   const [aac, setAac] = useState("2");
   const [forme, setForme] = useState("circulaire");
   const [dia, setDia] = useState("5"), [a, setA] = useState("4"), [b, setB] = useState("6");
-  const [hv, setHv] = useState("14");
+  const [hv, setHv] = useState("14"), [rc, setRc] = useState("0");
   const [ef, setEf] = useState("0"), [eo, setEo] = useState("0");
   const [paroi, setParoi] = useState("1"), [paroiTremie, setParoiTremie] = useState("1");
   const [vidange, setVidange] = useState("gravite");
@@ -28,11 +28,11 @@ export default function ModuleSilo() {
   const [cohesif, setCohesif] = useState(false), [vitesse, setVitesse] = useState("5");
   const refResultats = useRef(null), refDetail = useRef(null);
 
-  const d = { matId, aac: +aac, forme, dia: +dia, a: +a, b: +b, hv: +hv, ef: +ef, eo: +eo, paroi: +paroi, paroiTremie: +paroiTremie,
+  const d = { matId, aac: +aac, forme, dia: +dia, a: +a, b: +b, rc: +rc, hv: +hv, ef: +ef, eo: +eo, paroi: +paroi, paroiTremie: +paroiTremie,
     vidange, construction, epaisseur: +epaisseur, tremie, beta: +beta, sortie: +sortie, cohesif, vitesseMontee: +vitesse };
-  const r = useMemo(() => calculerSilo(d), [matId, aac, forme, dia, a, b, hv, ef, eo, paroi, paroiTremie, vidange, construction, epaisseur, tremie, beta, sortie, cohesif, vitesse]); // eslint-disable-line react-hooks/exhaustive-deps
+  const r = useMemo(() => calculerSilo(d), [matId, aac, forme, dia, a, b, rc, hv, ef, eo, paroi, paroiTremie, vidange, construction, epaisseur, tremie, beta, sortie, cohesif, vitesse]); // eslint-disable-line react-hooks/exhaustive-deps
   const ok = !r.erreur;
-  useVue3D("silo", { forme, dia: +dia, a: +a, b: +b, hv: +hv, tremie, beta: +beta });
+  useVue3D("silo", { forme, dia: +dia, a: +a, b: +b, rc: +rc, hv: +hv, tremie, beta: +beta });
 
   const champ = (id, lib, val, set, pas = "0.1", min = "0") => (
     <div><label htmlFor={id}>{lib}</label><input id={id} type="number" min={min} step={pas} value={val} onChange={e => set(e.target.value)} /></div>
@@ -85,7 +85,7 @@ export default function ModuleSilo() {
             </select>
           </div>
           {forme === "circulaire" ? champ("si-dia", "Diamètre intérieur d (m)", dia, setDia, "0.1", "0.1")
-            : <>{champ("si-a", "Côté a (m)", a, setA, "0.1", "0.1")}{champ("si-b", "Côté b ≥ a (m)", b, setB, "0.1", "0.1")}</>}
+            : <>{champ("si-a", "Côté a (m)", a, setA, "0.1", "0.1")}{champ("si-b", "Côté b ≥ a (m)", b, setB, "0.1", "0.1")}{champ("si-rc", "Rayon des angles arrondis (m, 0 = angles vifs)", rc, setRc, "0.05")}</>}
           {champ("si-hv", "Hauteur de paroi verticale h (m)", hv, setHv, "0.1", "0.1")}
           {champ("si-ef", <>Excentrement du remplissage e<sub>f</sub> (m)</>, ef, setEf)}
           {champ("si-eo", <>Excentrement de la sortie e<sub>o</sub> (m)</>, eo, setEo)}
