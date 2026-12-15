@@ -93,8 +93,7 @@ Le module ouvert est transmis comme contexte. Les références incertaines sont 
 
 Migré sans changement de formule ni de valeur : les cinq résultats (s, qb, ce(z), qp, w) sont identiques à ceux du script
 d'origine sur cinq jeux de données (`tests/charges.test.js`). Le détail des calculs affiche en plus z0, zmin et kr, et signale
-quand z est remplacé par zmin. La recherche par code postal du cahier des charges n'est pas faite : elle attend le fichier
-`communes_charges_lookup.json`.
+quand z est remplacé par zmin. La recherche par code postal donne maintenant le département, sa zone de neige et sa région de vent (`lib/ec3/zonesClimat.js`, tableaux par département) ; un département partagé entre plusieurs zones prend par défaut la zone la plus défavorable, à corriger à la commune. La liste par communes (`communes_charges_lookup.json`) n'est pas disponible. Le code postal est aussi saisi dans « Données du projet » du modeleur 3D, qui en déduit la neige et le vent des silos et du générateur d'ossature.
 
 ## Module Assemblage boulonné
 

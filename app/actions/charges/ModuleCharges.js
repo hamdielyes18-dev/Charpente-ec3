@@ -4,6 +4,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useVue3D } from "../../vue3d-donnees.js";
 import { calculerCharges, ZONES_NEIGE, VB0, TERRAIN } from "../../../lib/ec3/charges.js";
+import { departementDePostal, neigeDefavorable, ventDefavorable } from "../../../lib/ec3/zonesClimat.js";
 import { fmt } from "../../../lib/format.js";
 import { BoutonCopier, Champ } from "../../calculs/commun/Resultats.js";
 
@@ -33,6 +34,10 @@ export default function ModuleCharges() {
   const [terrain, setTerrain] = useState("II");
   const [z, setZ] = useState("8");
   const [cpe, setCpe] = useState("0.8");
+  const [cp, setCp] = useState("");
+  const dep = departementDePostal(cp), choisirCp = v => {
+    setCp(v); const d = departementDePostal(v).dep; if (d) { setZone(neigeDefavorable(d.neige)); setRegion(ventDefavorable(d.vent)); }
+  };
   const refResultats = useRef(null), refDetail = useRef(null);
 
   const r = useMemo(() => calculerCharges({
@@ -54,6 +59,13 @@ export default function ModuleCharges() {
       <div className="card">
         <h2>1. Neige (EN 1991-1-3)</h2>
         <div className="grid">
+          <div style={{ gridColumn: "1 / -1" }}>
+            <label htmlFor="c-cp">Code postal du site (remplit la zone de neige et la région de vent)</label>
+            <input id="c-cp" inputMode="numeric" maxLength={5} placeholder="ex. 31000" value={cp} onChange={e => choisirCp(e.target.value.trim())} style={{ maxWidth: 200 }} />
+            {cp && dep.erreur && <div className="hint">{dep.erreur}</div>}
+            {dep.dep && <div className="hint"><strong>{dep.dep.code} — {dep.dep.nom}</strong> : zone de neige {dep.dep.neige.join(" / ")}, région de vent {dep.dep.vent.join(" / ")}.
+              {(dep.dep.neige.length > 1 || dep.dep.vent.length > 1) && " Le département compte plusieurs zones : la plus défavorable est choisie ; corrigez-la ci-dessous si votre commune est dans une autre zone."} À vérifier (annexes nationales de 2007, liste par communes depuis l'amendement A2). L'altitude reste à saisir.</div>}
+          </div>
           <div>
             <label htmlFor="c-zone">Zone de neige</label>
             <select id="c-zone" value={zone} onChange={e => setZone(e.target.value)}>

@@ -11,6 +11,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmt } from "../../lib/format.js";
 import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, troncons, ELEMENTS, SECTIONS_MODELE as SECTIONS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
 import { AIDES } from "./aides3d.js";
+import { climatSite, departementDePostal } from "../../lib/ec3/zonesClimat.js";
+import { TERRAIN } from "../../lib/ec3/charges.js";
 import { silo as nouveauSilo, analyserSilo, positionsAppuis } from "../../lib/modele3d/silos.js";
 import { MATERIAUX_SILO, PAROIS_SILO } from "../../lib/ec3/silo.js";
 import { TYPES_PANNEAU, panneau, avecPanneaux, appuisPanneau, geometriePanneau } from "../../lib/modele3d/panneaux.js";
@@ -728,6 +730,11 @@ export default function Modeleur3D() {
         <select id={`m3d-gen-${k}`} value={gen[k]} onChange={e => setGen({ ...gen, [k]: e.target.value })}>{FAMILLES.map(f => <optgroup key={f} label={f}>{SECTIONS.filter(p => familleSection(p) === f).map(p => <option key={p.n}>{p.n}</option>)}</optgroup>)}</select></div>)}
       {[["g", "G plancher (kN/m²)"], ["q", "Q plancher (kN/m²)"], ["s", "Neige (kN/m²)"], ["w", "Vent façade (kN/m²)"]].map(([k, t]) => champ(`m3d-gen-${k}`, t, gen[k], v => setGen({ ...gen, [k]: v })))}
     </div>
+    <div className="m3d-boutons"><button type="button" className="copy" disabled={!climatSite(modele.site)} title="Neige et vent calculés d'après le code postal de « Données du projet »" onClick={() => {
+      const H = Math.max(...(modele.grille?.z ?? [6]), 3), c = climatSite(modele.site, { mu: 0.8, z: H });
+      if (!c || c.erreur) { dire(c?.erreur ?? "Renseignez d'abord le code postal dans « Données du projet »."); return; }
+      setGen({ ...gen, s: String(+c.s.toFixed(2)), w: String(+(0.8 * c.qp).toFixed(2)) }); dire(`Site ${c.dep.code} : neige ${fmt(c.s, 2)} kN/m² (zone ${c.zone}, ${fmt(c.altitude, 0)} m) ; vent sur façade ${fmt(0.8 * c.qp, 2)} kN/m² (0,8 × qp à ${fmt(H, 1)} m, région ${c.region}).`);
+    }}>Neige et vent du site</button></div>
     <button type="button" className="copy accent" onClick={generer}>Générer</button>
   </>;
   else if (service === "barres") proprietes = <>
@@ -821,7 +828,7 @@ export default function Modeleur3D() {
     </>;
   }
   else if (service === "silos") {
-    const S = selSilo !== null ? modele.silos?.[selSilo] : null, A = S ? analyserSilo(S, modele.noeuds) : null;
+    const S = selSilo !== null ? modele.silos?.[selSilo] : null, A = S ? analyserSilo(S, modele.noeuds, modele.site) : null;
     const ch = (id, lib, k, props = {}) => champ(id, lib, S[k], v => { const x = lireNb(v); modifierSilo(Q => { Q[k] = v === "" || !Number.isFinite(x) ? v : x; }); }, props);
     const circ = S?.forme === "circulaire";
     proprietes = <>
@@ -848,8 +855,9 @@ export default function Modeleur3D() {
           {ch("m3d-sil-ep", "Épaisseur de tôle (mm)", "epaisseur")}
           {ch("m3d-sil-nb", "Nombre d'appuis", "nbAppuis", { type: "number", min: "3", max: "24", step: "1" })}
           {ch("m3d-sil-rayon", "Rayon d'appui (m, 0 = emprise)", "rayonAppui")}
-          {ch("m3d-sil-neige", "Neige sur le toit (kN/m²)", "neige")}
-          {ch("m3d-sil-qv", "Vent : pression de pointe qp (kN/m²)", "qVent")}
+          <div style={{ gridColumn: "1 / -1" }}><label><input type="checkbox" checked={S.climatAuto !== false} onChange={e => { const v = e.target.checked; modifierSilo(Q => { Q.climatAuto = v; }); }} /> Neige et vent du site (code postal de « Données du projet »)</label></div>
+          {(S.climatAuto === false || !climatSite(modele.site)) && ch("m3d-sil-neige", "Neige sur le toit (kN/m²)", "neige")}
+          {(S.climatAuto === false || !climatSite(modele.site)) && ch("m3d-sil-qv", "Vent : pression de pointe qp (kN/m²)", "qVent")}
           {ch("m3d-sil-cf", "Vent : coefficient cf (0 = auto)", "cfVent")}
           <div><label htmlFor="m3d-sil-dv">Vent : direction</label><select id="m3d-sil-dv" value={S.dirVent ?? "+X"} onChange={e => { const v = e.target.value; modifierSilo(Q => { Q.dirVent = v; }); }}><option value="+X">Vers +X</option><option value="-X">Vers −X</option><option value="+Y">Vers +Y</option><option value="-Y">Vers −Y</option></select></div>
           {ch("m3d-sil-equip", "Toit et équipements (kN)", "equip")}
@@ -866,6 +874,8 @@ export default function Modeleur3D() {
           <tr><th>Enveloppe (cas G)</th><td>{fmt(A.enveloppe, 0)} kN</td></tr>
           <tr><th>Nombre d'appuis</th><td>{A.appuis.length} sous le silo{+S.nbAppuis > 0 && A.appuis.length !== Math.round(+S.nbAppuis) ? ` (souhaité : ${Math.round(+S.nbAppuis)} : voir « Créer les appuis »)` : ""} ; {nbAppuis} appui(s) sur l'ensemble de la structure</td></tr>
           <tr><th>Nœuds d'appui</th><td>{A.appuis.length ? `${A.appuis.length} : ${A.appuis.slice(0, 8).map(i => `N${i + 1}`).join(", ")}${A.appuis.length > 8 ? "…" : ""} (${fmt((A.produit + A.enveloppe) / A.appuis.length, 1)} kN chacun)` : "aucun : voir la cote z"}</td></tr>
+          {A.site && <tr><th>Site {A.site.dep.code}</th><td>zone de neige {A.site.zone}, région de vent {A.site.region}, altitude {fmt(A.site.altitude, 0)} m : s = {fmt(A.site.s, 2)} kN/m², q<sub>p</sub> = {fmt(A.site.qp, 2)} kN/m² à {fmt(A.site.z, 1)} m</td></tr>}
+          {S.climatAuto !== false && !A.site && <tr><th>Site</th><td>aucun code postal : valeurs saisies. Renseignez-le dans « Données du projet ».</td></tr>}
           {A.neige > 0 && <tr><th>Neige (cas S)</th><td>{fmt(A.neige, 1)} kN sur le toit</td></tr>}
           {A.vent.F > 0 && <tr><th>Vent (cas W)</th><td>F = {fmt(A.vent.F, 1)} kN (c<sub>f</sub> = {fmt(A.vent.cf, 2)}, largeur {fmt(A.vent.larg, 2)} m), moment de renversement {fmt(A.vent.moment, 0)} kN·m</td></tr>}
           <tr><th>Pression horizontale en pied</th><td>{fmt(A.r.base.phf, 1)} kPa (remplissage), {fmt(A.r.base.phe, 1)} kPa (vidange)</td></tr>
@@ -962,7 +972,27 @@ export default function Modeleur3D() {
   </>;
   else if (service === "projet") {
     const profils = new Set(modele.barres.map(b => nomSection(b.section))), mats = new Set(modele.barres.map(b => b.materiau));
+    const site = modele.site ?? {}, majSite = (k, v) => setModele(m => { m.site = { ...(m.site ?? {}), [k]: v }; return m; });
+    const cs = climatSite(site, { mu: 0.8, z: 10 });
     proprietes = <>
+      <h3>Site de la construction</h3>
+      <div className="hint">Saisissez le code postal : le logiciel en déduit le département, la zone de neige et la région de vent (annexes nationales françaises), puis les charges de neige et de vent des silos.</div>
+      <div className="m3d-2">
+        {champ("m3d-site-cp", "Code postal", site.cp ?? "", v => majSite("cp", v.trim()), { inputMode: "numeric", maxLength: 5, placeholder: "ex. 31000" })}
+        {champ("m3d-site-alt", "Altitude du site (m)", site.altitude ?? "", v => majSite("altitude", v === "" ? "" : lireNb(v)), { placeholder: "ex. 150" })}
+        <div><label htmlFor="m3d-site-ter">Catégorie de terrain</label><select id="m3d-site-ter" value={site.terrain ?? "II"} onChange={e => majSite("terrain", e.target.value)}>{Object.entries(TERRAIN).map(([k, t]) => <option key={k} value={k}>{`${k} — ${t[2]}`}</option>)}</select></div>
+        {cs && !cs.erreur && cs.dep.neige.length > 1 && <div><label htmlFor="m3d-site-zn">Zone de neige (département partagé)</label><select id="m3d-site-zn" value={cs.zone} onChange={e => majSite("zoneNeige", e.target.value)}>{cs.dep.neige.map(z => <option key={z} value={z}>{z}</option>)}</select></div>}
+        {cs && !cs.erreur && cs.dep.vent.length > 1 && <div><label htmlFor="m3d-site-rv">Région de vent (département partagé)</label><select id="m3d-site-rv" value={cs.region} onChange={e => majSite("regionVent", e.target.value)}>{cs.dep.vent.map(r => <option key={r} value={r}>{r}</option>)}</select></div>}
+      </div>
+      {cs?.erreur && <div className="verdict ko"><span>✖</span><div>{cs.erreur}</div></div>}
+      {cs && !cs.erreur && <table className="m3d-prop"><tbody>
+        <tr><th>Département</th><td>{cs.dep.code} — {cs.dep.nom}</td></tr>
+        <tr><th>Zone de neige</th><td>{cs.zone}{cs.ambigu.neige ? ` (le département compte ${cs.dep.neige.join(" / ")} : zone la plus défavorable prise par défaut)` : ""} ; s<sub>k</sub> = {fmt(cs.sk, 2)} kN/m² à {fmt(cs.altitude, 0)} m</td></tr>
+        <tr><th>Région de vent</th><td>{cs.region}{cs.ambigu.vent ? ` (le département compte ${cs.dep.vent.join(" / ")} : région la plus défavorable prise par défaut)` : ""} ; v<sub>b,0</sub> = {cs.vb} m/s, q<sub>b</sub> = {fmt(cs.qb, 3)} kN/m²</td></tr>
+        <tr><th>Pression de pointe à 10 m</th><td>q<sub>p</sub> = {fmt(cs.qp, 2)} kN/m² (terrain {cs.terrain})</td></tr>
+      </tbody></table>}
+      <div className="hint">À vérifier : tableaux par département (annexes nationales de 2007) ; pour un département partagé entre plusieurs zones, la zone se décide à la commune ou au canton : choisissez-la ci-dessus. Aucune altitude déduite du code postal : saisissez-la.</div>
+      <h3>Données du projet</h3>
       <table className="m3d-prop m3d-donnees"><tbody>
         <tr><th>Normes</th><td>Eurocodes (EN 1990, EN 1993-1-1)</td></tr>
         <tr><th>Structure</th><td>Générale XYZ</td></tr>

@@ -167,3 +167,16 @@ test("vent : appuis alignés perpendiculairement au vent : erreur explicite", ()
   m.noeuds = m.noeuds.filter((n, i) => !(i === 4 || i === 7)); m.barres = [];     // il ne reste que deux nœuds à x = +2 (alignés selon Y)
   assert.match(avecSilos(m).erreur ?? "", /alignés/);
 });
+
+import { climatSite } from "../lib/ec3/zonesClimat.js";
+test("climat automatique : neige et vent d'un silo pris au code postal du projet", () => {
+  const m = structure(), S = m.silos[0]; S.neige = 99; S.qVent = 99; S.cfVent = 1; S.dirVent = "+X"; S.tremie = "plat";
+  m.site = { cp: "31000", altitude: 150, terrain: "IIIb" };
+  const c = climatSite(m.site, { mu: 0.8, z: S.z + S.hv });
+  const a = analyserSilo(S, m.noeuds, m.site);
+  assert.ok(Math.abs(a.neige - c.s * 16) < 1e-9 && Math.abs(a.vent.qp - c.qp) < 1e-12);
+  assert.ok(Math.abs(a.vent.F - c.qp * 1 * 4 * S.hv) < 1e-9);
+  S.climatAuto = false; const b = analyserSilo(S, m.noeuds, m.site);          // saisie manuelle prioritaire quand l'auto est coupé
+  assert.ok(Math.abs(b.neige - 99 * 16) < 1e-9);
+  m.site = { cp: "12" }; S.climatAuto = true; assert.match(avecSilos(m).erreur, /Code postal/);
+});
