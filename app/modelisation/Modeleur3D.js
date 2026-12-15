@@ -12,6 +12,7 @@ import { fmt } from "../../lib/format.js";
 import { analyser, optimiser, modeleBatiment, modeleVide, lireTravees, coordonnees, combinaisons, MATERIAUX, APPUIS, CAS, familleSection, vecteurAppui, decouperBarres, troncons, ELEMENTS, SECTIONS_MODELE as SECTIONS, barreType, appliquerType, tronconPoteau } from "../../lib/modele3d/modele.js";
 import { AIDES } from "./aides3d.js";
 import { climatSite, departementDePostal } from "../../lib/ec3/zonesClimat.js";
+import { chercherCommunes, chercherAltitude, suggererTerrain } from "../../lib/ec3/geoSite.js";
 import { TERRAIN } from "../../lib/ec3/charges.js";
 import { silo as nouveauSilo, analyserSilo, positionsAppuis } from "../../lib/modele3d/silos.js";
 import { MATERIAUX_SILO, PAROIS_SILO } from "../../lib/ec3/silo.js";
@@ -87,6 +88,21 @@ export default function Modeleur3D() {
   const [combo, setCombo] = useState(0);
   const [echelle, setEchelle] = useState(1);
   const [niveau, setNiveau] = useState("tous");
+  const [geo, setGeo] = useState({ etat: "", communes: [], message: "" });
+  // Localisation : communes du code postal, puis altitude (IGN, secours Open-Meteo) et terrain suggéré pour la commune choisie
+  const appliquerCommune = async (c) => {
+    setGeo(g => ({ ...g, etat: "alt", message: `Altitude de ${c.nom} en cours…` }));
+    const alt = await chercherAltitude(c.lon, c.lat), ter = suggererTerrain(c);
+    setModele(m => { m.site = { ...(m.site ?? {}), commune: c.nom, insee: c.code, terrain: ter.terrain, ...(alt.erreur ? {} : { altitude: alt.altitude }) }; return m; });
+    setGeo(g => ({ ...g, etat: "ok", message: `${c.nom} : ${alt.erreur ? alt.erreur : `altitude ${alt.altitude} m (${alt.source}, centre de la commune)`} ; terrain ${ter.terrain} suggéré — ${ter.motif}.` }));
+  };
+  const localiser = async (cp) => {
+    setGeo({ etat: "cp", communes: [], message: "Recherche des communes…" });
+    const r = await chercherCommunes(cp);
+    if (r.erreur) { setGeo({ etat: "err", communes: [], message: r.erreur }); return; }
+    setGeo({ etat: "ok", communes: r.communes, message: "" });
+    await appliquerCommune(r.communes[0]);
+  };
   const [casActif, setCasActif] = useState("G");
   const [service, setService] = useState("projet");
   const [station, setStation] = useState("toutes"), [filtre, setFiltre] = useState(""), [rech, setRech] = useState(""), [rechI, setRechI] = useState(0);
@@ -981,9 +997,12 @@ export default function Modeleur3D() {
         {champ("m3d-site-cp", "Code postal", site.cp ?? "", v => majSite("cp", v.trim()), { inputMode: "numeric", maxLength: 5, placeholder: "ex. 31000" })}
         {champ("m3d-site-alt", "Altitude du site (m)", site.altitude ?? "", v => majSite("altitude", v === "" ? "" : lireNb(v)), { placeholder: "ex. 150" })}
         <div><label htmlFor="m3d-site-ter">Catégorie de terrain</label><select id="m3d-site-ter" value={site.terrain ?? "II"} onChange={e => majSite("terrain", e.target.value)}>{Object.entries(TERRAIN).map(([k, t]) => <option key={k} value={k}>{`${k} — ${t[2]}`}</option>)}</select></div>
+        <div className="m3d-boutons"><button type="button" className="copy" id="m3d-site-loc" disabled={!/^\d{5}$/.test(site.cp ?? "") || geo.etat === "cp" || geo.etat === "alt"} onClick={() => localiser(site.cp)}>Localiser : altitude et terrain automatiques</button></div>
+        {geo.communes.length > 1 && <div><label htmlFor="m3d-site-com">Commune du code postal</label><select id="m3d-site-com" value={site.insee ?? ""} onChange={e => appliquerCommune(geo.communes.find(c => c.code === e.target.value))}>{geo.communes.map(c => <option key={c.code} value={c.code}>{c.nom}</option>)}</select></div>}
         {cs && !cs.erreur && cs.dep.neige.length > 1 && <div><label htmlFor="m3d-site-zn">Zone de neige (département partagé)</label><select id="m3d-site-zn" value={cs.zone} onChange={e => majSite("zoneNeige", e.target.value)}>{cs.dep.neige.map(z => <option key={z} value={z}>{z}</option>)}</select></div>}
         {cs && !cs.erreur && cs.dep.vent.length > 1 && <div><label htmlFor="m3d-site-rv">Région de vent (département partagé)</label><select id="m3d-site-rv" value={cs.region} onChange={e => majSite("regionVent", e.target.value)}>{cs.dep.vent.map(r => <option key={r} value={r}>{r}</option>)}</select></div>}
       </div>
+      {geo.message && <div className={geo.etat === "err" ? "verdict ko" : "hint"}>{geo.message} {geo.etat === "ok" && "À vérifier : le terrain est une estimation (densité de population), l'altitude est celle du centre de la commune."}</div>}
       {cs?.erreur && <div className="verdict ko"><span>✖</span><div>{cs.erreur}</div></div>}
       {cs && !cs.erreur && <table className="m3d-prop"><tbody>
         <tr><th>Département</th><td>{cs.dep.code} — {cs.dep.nom}</td></tr>
