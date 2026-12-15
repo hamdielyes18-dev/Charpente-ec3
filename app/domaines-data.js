@@ -19,6 +19,7 @@ const modules = [
 
 // Éléments de béton armé. pret: false → module pas encore construit : affiché sans lien, « en préparation ».
 const modulesBA = [
+  { id: "silo", pret: true, titre: "Silos : charges de stockage", norme: "EN 1991-4", texte: "Pressions de remplissage et de vidange sur parois et fond ou trémie : agro-alimentaire, farine, pet food, poudres. Charges localisées, poids et frottement." },
   { id: "ba-descente", pret: true, titre: "Descente de charges", norme: "EN 1991-1-1", texte: "Charges d'un poteau niveau par niveau : poids propres, revêtements, exploitation, dégression verticale, efforts ELU et ELS cumulés." },
   { id: "ba-poutre", pret: true, titre: "Poutre", norme: "EN 1992-1-1", texte: "Aciers longitudinaux (flexion ELU), cadres et étriers, contraintes, fissures et flèche à l'ELS. Appuis au choix." },
   { id: "ba-continue", pret: true, titre: "Poutre continue", norme: "EN 1992-1-1 §5.5", texte: "Travées de portées quelconques, cas de charge alternés, redistribution limitée des moments, aciers sur appuis et en travée, cadres." },
@@ -80,8 +81,8 @@ export const DOMAINES = [
     modules: choix(["modele-3d"]),
     texte: "Modeleur de structures à barres : grille d'axes, saisie à la souris, charges, calcul 3D, vérifications et optimisation des profilés." },
   { id: "actions", titre: "Actions sur les structures", norme: "Eurocodes 0 et 1", chemin: "/actions",
-    modules: choix(["charges", "vent", "ba-descente"]),
-    texte: "Neige et vent, coefficients de pression par zones, descente de charges des poteaux avec dégression." },
+    modules: choix(["charges", "vent", "silo", "ba-descente"]),
+    texte: "Neige et vent, coefficients de pression par zones, descente de charges des poteaux avec dégression, silos (EN 1991-4)." },
   { id: "charpente", titre: "Charpente métallique", norme: "Eurocode 3", chemin: "/calculs",
     modules: choix(["poutre", "poteau", "assemblage", "cornieres", "soudure", "pied", "pont", "portique", "treillis", "plancher", "couverture", "profils"]),
     texte: "Poutres, poteaux, assemblages boulonnés et soudés, attaches et pieds de poteaux, ponts roulants, portiques, treillis, planchers, couverture et bardage, profilés standard." },

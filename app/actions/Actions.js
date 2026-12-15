@@ -4,12 +4,14 @@
 import Rubrique from "../calculs/commun/Rubrique.js";
 import ModuleCharges from "./charges/ModuleCharges.js";
 import ModuleVent from "./vent/ModuleVent.js";
+import ModuleSilo from "./silo/ModuleSilo.js";
 import ModuleDescenteBA from "./descente/ModuleDescenteBA.js";
 
 export const ONGLETS_ACTIONS = [
   { id: "charges", titre: "Neige et vent", Module: ModuleCharges },
   { id: "vent", titre: "Vent par zones", Module: ModuleVent },
   { id: "ba-descente", titre: "Descente de charges", Module: ModuleDescenteBA },
+  { id: "silo", titre: "Silos", Module: ModuleSilo },
 ];
 
 export default function Actions({ accueil = "/" }) {

@@ -149,6 +149,12 @@ Les sources consultées en ligne (Dlubal, forums, compilations) ne remplacent pa
 | Vent : c_e(z) = k_r²·ln(z/z_0)·(ln(z/z_0) + 7) | Démontré | à partir des éq. 4.4, 4.5, 4.7 et 4.8 de l'EN 1991-1-4 (c_0 = k_I = 1) ; c_e(10 m, II) = 2,35 retrouvé (figure 4.2) |
 | Descente de charges : dégression α_n = 0,5 + 1,36/n (option AN) | À confirmer | expression usuelle de l'AN française, texte non consulté ; α_n de l'EN (ψ₀ = 0,7) par défaut |
 
+| Silos EN 1991-4 : valeurs du tableau E.1 | Lues sur le texte | relues sur l'image de la page ; produits réels (granulométrie, humidité, matières grasses) : essais recommandés |
+| Silos : pet food | À vérifier | assimilé à « aliment pour animaux » du tableau E.1 ; croquettes grasses et ségrégation non couvertes |
+| Silos : plafond de ζ (5.41), définitions de hc et ho, hauteur virtuelle des trémies pyramidale et en coin, htp du fond plat de silo trapu | À vérifier | sens de l'inégalité de ζ ambigu sur l'image du texte |
+| Silos : farine classée cohésive (case à cocher) | À vérifier | choix de l'utilisateur ; modifie Cb pour les silos élancés |
+| Silos : non traités | Limite | classe 3 (essais), excentrements > 0,25 dc, fond aéré ou fluidisé, parois ondulées, retenue (hc/dc ≤ 0,4), batteries, séisme, explosion ; valeurs caractéristiques sans coefficient partiel |
+
 ## Assistant Eurocodes
 
 | Point | Statut | Remarque |

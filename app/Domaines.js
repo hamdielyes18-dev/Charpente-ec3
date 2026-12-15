@@ -33,6 +33,7 @@ export const ICONES = {
   // Actions
   charges: <svg viewBox="0 0 24 24" {...trait}><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8" /></svg>,
   vent: <svg viewBox="0 0 24 24" {...trait}><path d="M10 21V12l5-4 5 4v9z" /><path d="M2 10h5M2 14h6M2 18h6" /><path d="M6 8l2 2-2 2" /></svg>,
+  "silo": <svg viewBox="0 0 24 24" {...trait}><path d="M6 4h12v10l-4 5h-4l-4-5z" /><path d="M6 8h12M12 19v2" /></svg>,
   "ba-descente": <svg viewBox="0 0 24 24" {...trait}><path d="M4 6h16M4 12h16M4 18h16M12 3v18" /><path d="M10 9l2 2 2-2M10 15l2 2 2-2" /></svg>,
   // Charpente métallique
   poutre: <svg viewBox="0 0 24 24" {...trait}><path d="M2 8h20M2 11h20M4 11l-2 4h4zM20 11l-2 4h4z" /><path d="M7 4v3M12 4v3M17 4v3" /></svg>,

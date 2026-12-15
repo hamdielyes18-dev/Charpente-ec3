@@ -19,6 +19,7 @@ const MATIERES = {
   bois: "repeating-linear-gradient(90deg,#d9a96d 0 7px,#c99257 7px 11px,#dcae74 11px 19px,#bf8549 19px 21px)",
   sol: "rgba(156,128,92,.38)", sol2: "rgba(132,106,74,.5)", sol3: "rgba(112,90,62,.6)",
   eau: "linear-gradient(180deg,rgba(90,180,240,.55),rgba(40,120,200,.6))",
+  farine: "linear-gradient(180deg,rgba(236,214,160,.7),rgba(206,170,100,.75))",
   neige: "linear-gradient(180deg,#ffffff,#e8f1f8)",
   plaque: "linear-gradient(180deg,#c3ceda,#97a6b5)",
   charge: "#f59e0b",
